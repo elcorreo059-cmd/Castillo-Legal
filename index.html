@@ -295,7 +295,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <div class="ph">
         <div><h2>Admisión de Casos</h2><p>Prospectos, consultas iniciales y conflictos</p></div>
         <div class="ph-a">
-          <button class="btn btn-p" onclick="openLeadModal()">+ Nueva Consulta</button>
+          <button class="btn" onclick="openConflictCheckModal()">⚖️ Verificar Conflicto</button><button class="btn btn-p" onclick="openLeadModal()">+ Nueva Consulta</button>
         </div>
       </div>
       <div class="card"><div class="tw"><table>
@@ -313,7 +313,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             <button class="tab on" id="mViewKanbanBtn" onclick="setMatterView('kanban')">Kanban</button>
             <button class="tab" id="mViewTableBtn" onclick="setMatterView('table')">Tabla</button>
           </div>
-          <button class="btn btn-p" onclick="openMatterModal()">+ Nuevo</button>
+          <button class="btn" onclick="openMasterImporter()">📥 Importar Maestro</button><button class="btn btn-p" onclick="openMatterModal()">+ Nuevo</button>
         </div>
       </div>
       <div id="mattersKanban" class="kb"></div>
@@ -391,7 +391,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <div><h2>Documentos</h2><p>Biblioteca de documentos del despacho</p></div>
         <div class="ph-a">
           <select id="docMatterFilter" style="width:auto" onchange="renderDocs()"><option value="">Todos los expedientes</option></select>
-          <button class="btn btn-p" onclick="openUploadModal()">📎 Subir documento</button>
+          <button class="btn" onclick="openTemplateModal()">📄 Plantillas</button><button class="btn btn-p" onclick="openUploadModal()">📎 Subir documento</button>
         </div>
       </div>
       <div class="card"><div class="card-b" id="docsList"></div></div>
@@ -438,23 +438,149 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
     <!-- 12. CONFIGURACIÓN -->
     <section class="view" id="v-settings">
-      <div class="ph"><div><h2>Configuración</h2><p>Datos del despacho y gestión de usuarios</p></div></div>
-      <div class="card">
-        <div class="card-h"><h3>Datos del despacho</h3></div>
-        <div class="card-b">
-          <div class="g2">
-            <div class="fg"><label>Nombre</label><input type="text" id="setName"></div>
-            <div class="fg"><label>RNC</label><input type="text" id="setRNC"></div>
+      <div class="ph"><div><h2>Configuración</h2><p>Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div></div>
+      <div class="tabs" style="flex-wrap:wrap">
+        <button class="tab on" id="stTabFirm" onclick="setSettingsTab('firm')">Despacho</button>
+        <button class="tab" id="stTabSupa" onclick="setSettingsTab('supabase')">Conexión Supabase</button>
+        <button class="tab" id="stTabUsers" onclick="setSettingsTab('users')">Usuarios y Permisos</button>
+        <button class="tab" id="stTabFlows" onclick="setSettingsTab('flows')">Flujos y Plazos</button>
+        <button class="tab" id="stTabTemplates" onclick="setSettingsTab('templates')">Plantillas y Modelos</button>
+        <button class="tab" id="stTabImport" onclick="setSettingsTab('import')">Importar Maestro</button>
+      </div>
+
+      <!-- TAB 1: DESPACHO -->
+      <div id="stPaneFirm">
+        <div class="card">
+          <div class="card-h"><h3>Datos del Despacho</h3></div>
+          <div class="card-b">
+            <div class="g2">
+              <div class="fg"><label>Nombre del despacho</label><input type="text" id="setName"></div>
+              <div class="fg"><label>RNC</label><input type="text" id="setRNC"></div>
+            </div>
+            <div class="g3">
+              <div class="fg"><label>Teléfono</label><input type="tel" id="setPhone" placeholder="809-555-0000"></div>
+              <div class="fg"><label>Correo del despacho</label><input type="email" id="setEmail" placeholder="contacto@despacho.com"></div>
+              <div class="fg"><label>Tarifa/hora predeterminada (RD$)</label><input type="number" id="setDefaultRate" value="5000"></div>
+            </div>
+            <div class="fg"><label>Dirección</label><input type="text" id="setAddress" placeholder="Santo Domingo, República Dominicana"></div>
+            <button class="btn btn-p" onclick="saveSettings()">Guardar configuración</button>
           </div>
-          <button class="btn btn-p" onclick="saveSettings()">Guardar configuración</button>
         </div>
       </div>
-      <div class="card" id="teamSettingsCard" style="display:none">
-        <div class="card-h"><h3>Equipo y Roles</h3></div>
-        <div class="tw"><table>
-          <thead><tr><th>Nombre</th><th>Rol actual</th><th>Cambiar rol</th></tr></thead>
-          <tbody id="teamBody"></tbody>
-        </table></div>
+
+      <!-- TAB 2: SUPABASE -->
+      <div id="stPaneSupabase" style="display:none">
+        <div class="card">
+          <div class="card-h"><h3>Credenciales y Estado de Supabase</h3><button class="btn btn-sm btn-p" onclick="diagnoseSupabase()">Probar conexión</button></div>
+          <div class="card-b">
+            <div class="g2">
+              <div class="fg"><label>Supabase Project URL</label><input type="text" id="cfgSupaUrl"></div>
+              <div class="fg"><label>Supabase Anon / Publishable Key</label><input type="text" id="cfgSupaKey"></div>
+            </div>
+            <div class="inl" style="flex-wrap:wrap;margin-bottom:14px">
+              <button class="btn btn-p" onclick="saveSupabaseConfig()">Guardar y reconectar</button>
+              <button class="btn" onclick="resetSupabaseConfig()">Restaurar predeterminado</button>
+              <button class="btn" onclick="copySupabaseSQL()">Copiar SQL de tablas y permisos</button>
+            </div>
+            <div id="supaDiagResult"><div class="empty">Pulsa "Probar conexión" para verificar el estado de cada tabla en Supabase.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: USUARIOS Y PERMISOS -->
+      <div id="stPaneUsers" style="display:none">
+        <div class="card" id="teamSettingsCard">
+          <div class="card-h"><h3>Equipo y Roles</h3></div>
+          <div class="tw"><table>
+            <thead><tr><th>Nombre</th><th>Rol actual</th><th>Cambiar rol</th></tr></thead>
+            <tbody id="teamBody"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Matriz de Accesos y Funciones por Rol</h3><button class="btn btn-sm" onclick="resetRolePerms()">Restaurar por defecto</button></div>
+          <div class="tw"><table>
+            <thead><tr><th>Función / Módulo</th><th>Admin</th><th>Abogado</th><th>Paralegal</th><th>Secretaria</th><th>Asistente</th></tr></thead>
+            <tbody id="permsMatrixBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- TAB: FLUJOS Y PLAZOS (ADMIN) -->
+      <div id="stPaneFlows" style="display:none">
+        <div class="card">
+          <div class="card-h">
+            <h3>Editor de Flujos Automáticos y Plazos</h3>
+            <div class="inl">
+              <select id="wfPracticeSelect" style="width:auto" onchange="renderWorkflowEditor()">
+                <option>Civil</option><option>Penal</option><option>Inmobiliario</option><option>Laboral</option><option>Societario</option>
+              </select>
+              <button class="btn btn-sm" onclick="resetWorkflows()">Restaurar predeterminados</button>
+            </div>
+          </div>
+          <div class="card-b">
+            <p style="color:var(--tx2);margin-bottom:12px">Define las tareas, días de plazo (desde la apertura del expediente) y prioridad que se generarán automáticamente al crear un expediente en cada materia.</p>
+            <div id="wfStepsList"></div>
+            <div class="inl" style="margin-top:12px">
+              <button class="btn" onclick="addWorkflowStep()">+ Agregar paso</button>
+              <button class="btn btn-p" onclick="saveWorkflowEditor()">Guardar flujo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PLANTILLAS Y MODELOS (ADMIN) -->
+      <div id="stPaneTemplates" style="display:none">
+        <div class="card">
+          <div class="card-h">
+            <h3>Gestión de Plantillas y Modelos de Documentos</h3>
+            <div class="inl">
+              <button class="btn btn-sm" onclick="document.getElementById('tplUploadFile').click()">Subir modelo (.txt/.html)</button>
+              <input type="file" id="tplUploadFile" accept=".txt,.md,.html" style="display:none" onchange="uploadTemplateModel(event)">
+              <button class="btn btn-sm btn-p" onclick="newTemplateModel()">+ Nueva plantilla</button>
+            </div>
+          </div>
+          <div class="card-b">
+            <p style="color:var(--tx2);margin-bottom:12px">Usa variables entre llaves dobles como <code>{{CLIENTE}}</code>, <code>{{CONTRAPARTE}}</code>, <code>{{MONTO}}</code> o <code>{{TRIBUNAL}}</code>. El generador automático creará un formulario dinámico con cada campo que definas aquí.</p>
+            <div class="g2">
+              <div>
+                <div class="fg"><label>Seleccionar plantilla a editar</label><select id="admTplSelect" onchange="loadAdminTemplateEditor()"></select></div>
+                <div class="fg"><label>Título del modelo</label><input type="text" id="admTplTitle"></div>
+                <div class="inl">
+                  <button class="btn btn-p" onclick="saveAdminTemplate()">Guardar plantilla</button>
+                  <button class="btn btn-d" onclick="deleteAdminTemplate()">Eliminar</button>
+                </div>
+              </div>
+              <div class="fg" style="margin:0">
+                <label>Cuerpo del documento (con variables <code>{{CAMPO}}</code>)</label>
+                <textarea id="admTplBody" rows="12" style="font-family:monospace;font-size:12px"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: IMPORTADOR MAESTRO -->
+      <div id="stPaneImport" style="display:none">
+        <div class="card">
+          <div class="card-h">
+            <h3>Importador Maestro de Casos</h3>
+            <button class="btn btn-sm" onclick="downloadMasterTemplate()">Descargar plantilla CSV</button>
+          </div>
+          <div class="card-b">
+            <p style="color:var(--tx2);margin-bottom:12px">Sube un archivo CSV (exportado desde Excel o Google Sheets) o pega tus filas directamente. El sistema detectará y acomodará automáticamente <strong>Clientes</strong>, <strong>Expedientes</strong>, <strong>Tareas</strong> y <strong>Eventos de Calendario</strong>.</p>
+            <div class="g2" style="margin-bottom:12px">
+              <div class="dz" onclick="document.getElementById('masterFile').click()">
+                <strong>Subir archivo CSV / TSV</strong><br><small>Columnas sugeridas: Cliente, Expediente, Materia, Etapa, Prioridad, Accion pendiente, Fecha, Lugar, Notas</small>
+                <input type="file" id="masterFile" accept=".csv,.tsv,.txt" style="display:none" onchange="handleMasterFile(event)">
+              </div>
+              <div class="fg" style="margin:0">
+                <label>O pega filas desde Excel / Google Sheets aquí:</label>
+                <textarea id="masterPaste" rows="4" placeholder="Cliente&#9;Expediente&#9;Materia&#9;Accion pendiente&#9;Fecha&#9;Notas" oninput="parseMasterText(this.value)"></textarea>
+              </div>
+            </div>
+            <div id="masterPreview"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -470,8 +596,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 /* ==========================================================
    CONFIGURACIÓN DE SUPABASE
    ========================================================== */
-const SUPABASE_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
+const DEFAULT_SUPABASE_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
+function getStoredSupa() {
+  try {
+    return {
+      url: localStorage.getItem('cl_supa_url') || DEFAULT_SUPABASE_URL,
+      key: localStorage.getItem('cl_supa_key') || DEFAULT_SUPABASE_ANON_KEY
+    };
+  } catch (e) {
+    return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+  }
+}
+const _supaCfg = getStoredSupa();
+const SUPABASE_URL = _supaCfg.url;
+const SUPABASE_ANON_KEY = _supaCfg.key;
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentSession = null;
@@ -679,12 +818,25 @@ function currentUser() {
   return { role: 'paralegal', name: metaName };
 }
 
+const DEFAULT_ROLE_PERMS = {
+  admin: { seeFinancials: true, deleteMatter: true, deleteContact: true, deleteTask: true, deleteInvoice: true, importMaster: true, manageUsers: true },
+  abogado: { seeFinancials: true, deleteMatter: true, deleteContact: true, deleteTask: true, deleteInvoice: true, importMaster: true, manageUsers: false },
+  paralegal: { seeFinancials: false, deleteMatter: false, deleteContact: false, deleteTask: false, deleteInvoice: false, importMaster: true, manageUsers: false },
+  secretaria: { seeFinancials: false, deleteMatter: false, deleteContact: false, deleteTask: false, deleteInvoice: false, importMaster: true, manageUsers: false },
+  asistente: { seeFinancials: false, deleteMatter: false, deleteContact: false, deleteTask: false, deleteInvoice: false, importMaster: false, manageUsers: false }
+};
+function getRolePerms() {
+  try {
+    const raw = localStorage.getItem('cl_role_perms');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMS));
+}
 function can(action) {
-  const role = currentUser().role;
+  const role = currentUser().role || 'paralegal';
   if (role === 'admin') return true;
-  if (role === 'abogado') return action !== 'manageUsers';
-  const restricted = ['seeFinancials', 'deleteMatter', 'deleteContact', 'deleteTask', 'deleteInvoice', 'manageUsers'];
-  return !restricted.includes(action);
+  const perms = getRolePerms();
+  return !!(perms[role] && perms[role][action]);
 }
 
 function applyRoleUI() {
@@ -880,7 +1032,7 @@ function openLeadModal(id = '') {
     <div class="mbox">
       <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Consulta de Admisión</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
-        <div class="fg"><label>Nombre del prospecto *</label><input id="lName" value="${esc(l?.name || '')}"></div>
+        <div class="fg"><label>Nombre del prospecto *</label><input id="lName" value="${esc(l?.name || '')}" oninput="liveConflictHint(this.value,'leadConflictHint')"></div><div id="leadConflictHint"></div>
         <div class="g2">
           <div class="fg"><label>Teléfono</label><input id="lPhone" value="${esc(l?.phone || '')}"></div>
           <div class="fg"><label>Correo</label><input type="email" id="lEmail" value="${esc(l?.email || '')}"></div>
@@ -969,7 +1121,7 @@ function renderMatters(filter = '') {
               <div class="kacts">
                 ${idx > 0 ? `<button class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx-1]}')">←</button>` : ''}
                 ${idx < STAGES.length - 1 ? `<button class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx+1]}')">→</button>` : ''}
-                <button class="kbtn" onclick="openMatterModal('${m.id}')">Editar</button>
+                <button class="kbtn" onclick="openMatterLog('${m.id}')">Bitácora</button><button class="kbtn" onclick="openMatterModal('${m.id}')">Editar</button>
                 ${can('deleteMatter') ? `<button class="kbtn" style="color:var(--red)" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
               </div>
             </div>
@@ -989,7 +1141,7 @@ function renderMatters(filter = '') {
         <td><span class="pill pill-b">${esc(m.stage || 'Admisión')}</span></td>
         <td><span class="pill ${m.priority==='Alta'?'pill-r':m.priority==='Media'?'pill-a':'pill-x'}">${esc(m.priority || 'Media')}</span></td>
         <td>
-          <button class="btn btn-sm" onclick="openMatterModal('${m.id}')">Editar</button>
+          <button class="btn btn-sm" onclick="openMatterLog('${m.id}')">Bitácora</button><button class="btn btn-sm" onclick="openMatterModal('${m.id}')">Editar</button>
           ${can('deleteMatter') ? `<button class="btn btn-sm btn-d" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
         </td>
       </tr>
@@ -1000,6 +1152,7 @@ function renderMatters(filter = '') {
 async function moveMatterStage(id, newStage) {
   try {
     await saveToSupabase('matters', { stage: newStage }, id);
+    addAuditLog(id, 'Etapa cambiada a: ' + newStage);
     await loadAllData();
     toast('Movido a ' + newStage, 'ok');
   } catch (e) { toast('Error: ' + e.message, 'err'); }
@@ -1025,6 +1178,7 @@ function openMatterModal(id = '') {
           <div class="fg"><label>Fecha Apertura</label><input type="date" id="mOpenDate" value="${esc(m?.openDate || today())}"></div>
         </div>
         <div class="fg"><label>Descripción / Objeto</label><textarea id="mDesc" rows="3">${esc(m?.description || '')}</textarea></div>
+        ${!id ? `<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy-900);font-weight:600;margin-top:6px;cursor:pointer"><input type="checkbox" id="mAutoFlow" checked style="width:auto"> Generar flujo automático de tareas según la materia</label>` : ''}
       </div>
       <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveMatter('${id}')">Guardar</button></div>
     </div>
@@ -1045,7 +1199,16 @@ async function saveMatter(id) {
     description: document.getElementById('mDesc').value.trim()
   };
   try {
-    await saveToSupabase('matters', data, id || null);
+    const autoFlow = !id && document.getElementById('mAutoFlow')?.checked;
+    if (!id && autoFlow) {
+      const { data: createdM, error: mErr } = await sb.from('matters').insert({ ...data, firm_id: currentFirmId }).select().single();
+      if (mErr) throw mErr;
+      await applyMatterWorkflow(createdM.id, data.practice);
+      addAuditLog(createdM.id, 'Expediente creado con flujo automático (' + data.practice + ')');
+    } else {
+      await saveToSupabase('matters', data, id || null);
+      if (id) addAuditLog(id, 'Expediente actualizado (' + data.code + ')');
+    }
     closeModal();
     await loadAllData();
     toast('Expediente guardado', 'ok');
@@ -1286,7 +1449,7 @@ function openContactModal(id = '') {
     <div class="mbox">
       <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Contacto</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
-        <div class="fg"><label>Nombre *</label><input id="cName" value="${esc(c?.name || '')}"></div>
+        <div class="fg"><label>Nombre *</label><input id="cName" value="${esc(c?.name || '')}" oninput="liveConflictHint(this.value,'contactConflictHint')"></div><div id="contactConflictHint"></div>
         <div class="g2">
           <div class="fg"><label>Rol</label><select id="cRole">${['Cliente','Contraparte','Abogado contrario','Alguacil','Perito'].map(r => `<option ${c?.role===r?'selected':''}>${r}</option>`).join('')}</select></div>
           <div class="fg"><label>Cédula/RNC</label><input id="cIdNum" value="${esc(c?.idNum || '')}"></div>
@@ -1589,9 +1752,46 @@ function exportMattersCSV() {
 /* ==========================================================
    12. CONFIGURACIÓN Y EQUIPO
    ========================================================== */
+function setSettingsTab(tab) {
+  const map = { firm: ['stTabFirm', 'stPaneFirm'], supabase: ['stTabSupa', 'stPaneSupabase'], users: ['stTabUsers', 'stPaneUsers'], flows: ['stTabFlows', 'stPaneFlows'], templates: ['stTabTemplates', 'stPaneTemplates'], import: ['stTabImport', 'stPaneImport'] };
+  Object.entries(map).forEach(([k, [tId, pId]]) => {
+    document.getElementById(tId)?.classList.toggle('on', k === tab);
+    const pane = document.getElementById(pId);
+    if (pane) pane.style.display = k === tab ? 'block' : 'none';
+  });
+  if (tab === 'supabase') {
+    document.getElementById('cfgSupaUrl').value = SUPABASE_URL;
+    document.getElementById('cfgSupaKey').value = SUPABASE_ANON_KEY;
+  }
+  if (tab === 'users') renderPermissionsMatrix();
+  if (tab === 'flows') renderWorkflowEditor();
+  if (tab === 'templates') renderAdminTemplatesList();
+}
+
+function openMasterImporter() {
+  go('settings', document.querySelector('[data-view=settings]'));
+  setSettingsTab('import');
+}
+
+function loadExtraFirmSettings() {
+  try {
+    const ex = JSON.parse(localStorage.getItem('cl_firm_extra') || '{}');
+    if (document.getElementById('setPhone')) document.getElementById('setPhone').value = ex.phone || '';
+    if (document.getElementById('setEmail')) document.getElementById('setEmail').value = ex.email || '';
+    if (document.getElementById('setDefaultRate')) document.getElementById('setDefaultRate').value = ex.rate || '5000';
+    if (document.getElementById('setAddress')) document.getElementById('setAddress').value = ex.address || '';
+  } catch (e) {}
+}
+
 function renderTeam() {
+  loadExtraFirmSettings();
+  renderPermissionsMatrix();
   const tb = document.getElementById('teamBody');
-  if (!tb || !can('manageUsers')) return;
+  if (!tb) return;
+  if (!can('manageUsers')) {
+    tb.innerHTML = '<tr><td colspan="3"><div class="empty">Solo un Administrador puede gestionar usuarios y roles.</div></td></tr>';
+    return;
+  }
   tb.innerHTML = DB.team.map(u => `
     <tr>
       <td><strong>${esc(u.name || 'Usuario')}</strong></td>
@@ -1603,6 +1803,49 @@ function renderTeam() {
       </td>
     </tr>
   `).join('') || '<tr><td colspan="3"><div class="empty">Sin miembros registrados.</div></td></tr>';
+}
+
+function renderPermissionsMatrix() {
+  const tb = document.getElementById('permsMatrixBody');
+  if (!tb) return;
+  const perms = getRolePerms();
+  const roles = ['admin', 'abogado', 'paralegal', 'secretaria', 'asistente'];
+  const actions = [
+    ['seeFinancials', 'Ver Finanzas (Facturación, Fondos, Tiempo)'],
+    ['importMaster', 'Usar Importador Maestro'],
+    ['deleteMatter', 'Eliminar Expedientes'],
+    ['deleteContact', 'Eliminar Contactos'],
+    ['deleteTask', 'Eliminar Tareas'],
+    ['deleteInvoice', 'Eliminar Facturas'],
+    ['manageUsers', 'Administrar Usuarios y Roles']
+  ];
+  const isAdm = can('manageUsers');
+  tb.innerHTML = actions.map(([act, label]) => `
+    <tr>
+      <td><strong>${esc(label)}</strong></td>
+      ${roles.map(r => `
+        <td style="text-align:center">
+          <input type="checkbox" ${perms[r]?.[act] ? 'checked' : ''} ${(r === 'admin' || !isAdm) ? 'disabled' : ''} onchange="toggleRolePerm('${r}','${act}',this.checked)">
+        </td>
+      `).join('')}
+    </tr>
+  `).join('');
+}
+
+function toggleRolePerm(role, action, val) {
+  if (!can('manageUsers') || role === 'admin') return;
+  const perms = getRolePerms();
+  if (!perms[role]) perms[role] = {};
+  perms[role][action] = val;
+  try { localStorage.setItem('cl_role_perms', JSON.stringify(perms)); } catch (e) {}
+  toast('Permiso actualizado para ' + role, 'ok');
+}
+
+function resetRolePerms() {
+  if (!can('manageUsers')) return;
+  try { localStorage.removeItem('cl_role_perms'); } catch (e) {}
+  renderPermissionsMatrix();
+  toast('Permisos restaurados', 'ok');
 }
 
 async function changeUserRole(profileId, newRole) {
@@ -1620,12 +1863,236 @@ async function saveSettings() {
   const name = document.getElementById('setName').value.trim();
   const rnc = document.getElementById('setRNC').value.trim();
   try {
+    localStorage.setItem('cl_firm_extra', JSON.stringify({
+      phone: document.getElementById('setPhone')?.value.trim() || '',
+      email: document.getElementById('setEmail')?.value.trim() || '',
+      rate: document.getElementById('setDefaultRate')?.value || '5000',
+      address: document.getElementById('setAddress')?.value.trim() || ''
+    }));
+  } catch (e) {}
+  try {
     const { error } = await sb.from('firms').update({ name, rnc }).eq('id', currentFirmId);
     if (error) throw error;
     document.getElementById('firmNameSide').textContent = name || 'Castillo Legal';
     document.getElementById('firmNameSide2').textContent = name || 'Castillo Legal';
     toast('Configuración guardada', 'ok');
   } catch (e) { toast('Error: ' + e.message, 'err'); }
+}
+
+function saveSupabaseConfig() {
+  const url = document.getElementById('cfgSupaUrl').value.trim();
+  const key = document.getElementById('cfgSupaKey').value.trim();
+  if (!url || !key) return toast('URL y Key requeridas', 'err');
+  try {
+    localStorage.setItem('cl_supa_url', url);
+    localStorage.setItem('cl_supa_key', key);
+    toast('Credenciales guardadas. Recargando...', 'ok');
+    setTimeout(() => location.reload(), 800);
+  } catch (e) { toast('No se pudo guardar en localStorage', 'err'); }
+}
+
+function resetSupabaseConfig() {
+  try {
+    localStorage.removeItem('cl_supa_url');
+    localStorage.removeItem('cl_supa_key');
+    toast('Restaurado. Recargando...', 'ok');
+    setTimeout(() => location.reload(), 800);
+  } catch (e) {}
+}
+
+async function diagnoseSupabase() {
+  const box = document.getElementById('supaDiagResult');
+  if (!box) return;
+  box.innerHTML = '<div class="empty">Verificando tablas en Supabase...</div>';
+  const tables = ['firms','profiles','contacts','matters','tasks','events','leads','time_entries','expenses','invoices','funds','documents'];
+  const rows = [];
+  for (const t of tables) {
+    const t0 = performance.now();
+    const { error } = await sb.from(t).select('id', { count: 'exact', head: true });
+    const ms = Math.round(performance.now() - t0);
+    rows.push({ table: t, ok: !error, msg: error ? error.message : 'Conectada', ms });
+  }
+  box.innerHTML = `<div class="tw"><table><thead><tr><th>Tabla</th><th>Estado</th><th>Detalle</th><th class="num">Latencia</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><strong>${esc(r.table)}</strong></td><td><span class="pill ${r.ok?'pill-g':'pill-r'}">${r.ok?'OK':'Error'}</span></td><td>${esc(r.msg)}</td><td class="num">${r.ms} ms</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function copySupabaseSQL() {
+  const sql = `GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;`;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(sql).then(() => toast('SQL copiado al portapapeles', 'ok')).catch(() => toast('No se pudo copiar', 'err'));
+  } else {
+    const ta = document.createElement('textarea'); ta.value = sql; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    toast('SQL copiado', 'ok');
+  }
+}
+
+/* ==========================================================
+   IMPORTADOR MAESTRO DE CASOS (CSV / EXCEL PASTE)
+   ========================================================== */
+let parsedMasterRows = [];
+
+function downloadMasterTemplate() {
+  const csv = [
+    ['Cliente','Telefono','Correo','Cedula','Expediente','Numero Caso','Materia','Etapa','Prioridad','Accion pendiente','Fecha','Hora','Lugar','Notas'].join(','),
+    ['Juan Perez','809-555-1234','juan@ejemplo.com','001-0000000-1','EXP-2026-010','2026-00451','Civil','En trámite','Alta','Depositar escrito de conclusiones','2026-12-18','09:00','Primera Sala Civil DN','Cobro de pesos e indemnización'].join(',')
+  ].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'plantilla_maestro_castillo_legal.csv';
+  a.click();
+  toast('Plantilla descargada', 'ok');
+}
+
+function handleMasterFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('masterPaste').value = e.target.result || '';
+    parseMasterText(e.target.result || '');
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function splitDelimitedLine(line, delim) {
+  const out = []; let cur = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (ch === delim && !inQ) {
+      out.push(cur.trim()); cur = '';
+    } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function normHeader(h) {
+  return String(h || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function parseMasterText(raw) {
+  const box = document.getElementById('masterPreview');
+  const lines = String(raw || '').split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) {
+    parsedMasterRows = [];
+    if (box) box.innerHTML = lines.length ? '<div class="empty">Agrega al menos una fila de datos debajo del encabezado.</div>' : '';
+    return;
+  }
+  const headLine = lines[0];
+  const delim = headLine.includes('\t') ? '\t' : (headLine.split(';').length > headLine.split(',').length ? ';' : ',');
+  const headers = splitDelimitedLine(headLine, delim).map(normHeader);
+
+  const findCol = keys => headers.findIndex(h => keys.some(k => h.includes(k)));
+  const idx = {
+    client: findCol(['cliente','nombre','parte','titular']),
+    phone: findCol(['tel','cel','whatsapp']),
+    email: findCol(['correo','email','mail']),
+    idNum: findCol(['cedula','rnc','dni','identificacion']),
+    code: findCol(['expediente','codigo','ref']),
+    caseNum: findCol(['caso','tribunal num','numero']),
+    practice: findCol(['materia','area','practica']),
+    stage: findCol(['etapa','estado','fase']),
+    priority: findCol(['prioridad','urgencia']),
+    task: findCol(['accion','pendiente','tarea','diligencia']),
+    date: findCol(['fecha','plazo','audiencia','vencimiento']),
+    time: findCol(['hora']),
+    location: findCol(['lugar','tribunal','juzgado','sala']),
+    notes: findCol(['nota','observacion','descripcion','resumen','detalle'])
+  };
+
+  parsedMasterRows = lines.slice(1).map((line, i) => {
+    const cols = splitDelimitedLine(line, delim);
+    const get = k => (idx[k] >= 0 ? (cols[idx[k]] || '').trim() : '');
+    const client = get('client') || ('Cliente ' + (i + 1));
+    const code = get('code') || ('EXP-' + new Date().getFullYear() + '-' + String(DB.matters.length + i + 1).padStart(3, '0'));
+    return {
+      client, phone: get('phone'), email: get('email'), idNum: get('idNum'),
+      code, caseNum: get('caseNum'),
+      practice: get('practice') || 'Civil',
+      stage: STAGES.includes(get('stage')) ? get('stage') : 'Admisión',
+      priority: ['Alta','Media','Baja'].includes(get('priority')) ? get('priority') : 'Media',
+      task: get('task'), date: get('date'), time: get('time'), location: get('location'),
+      notes: get('notes')
+    };
+  });
+
+  const nTasks = parsedMasterRows.filter(r => r.task).length;
+  const nEvents = parsedMasterRows.filter(r => r.date && /^\d{4}-\d{2}-\d{2}/.test(r.date)).length;
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;padding:10px 12px;background:var(--blue-t);border:1px solid var(--blue-l);border-radius:6px">
+      <div><strong>${parsedMasterRows.length}</strong> expedientes · <strong>${nTasks}</strong> tareas · <strong>${nEvents}</strong> eventos de calendario listos para acomodar</div>
+      <button class="btn btn-p" onclick="runMasterImport()">Importar y Acomodar Todo</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Cliente</th><th>Expediente</th><th>Materia</th><th>Acción / Tarea</th><th>Fecha</th><th>Notas</th></tr></thead>
+      <tbody>${parsedMasterRows.slice(0, 15).map(r => `<tr><td>${esc(r.client)}</td><td><strong>${esc(r.code)}</strong></td><td>${esc(r.practice)}</td><td>${esc(r.task||'—')}</td><td>${esc(r.date||'—')}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody>
+    </table></div>
+  `;
+}
+
+async function runMasterImport() {
+  if (!parsedMasterRows.length) return toast('No hay filas para importar', 'err');
+  if (!currentFirmId) return toast('Sin firma asignada', 'err');
+  toast('Importando maestro...');
+  let createdContacts = 0, createdMatters = 0, createdTasks = 0, createdEvents = 0;
+
+  try {
+    for (const r of parsedMasterRows) {
+      let contact = DB.contacts.find(c => (c.name||'').toLowerCase() === r.client.toLowerCase());
+      if (!contact) {
+        const { data: nc, error: cErr } = await sb.from('contacts').insert({
+          firm_id: currentFirmId, name: r.client, role: 'Cliente',
+          phone: r.phone, email: r.email, id_num: r.idNum
+        }).select().single();
+        if (cErr) throw cErr;
+        contact = nc;
+        DB.contacts.push(contact);
+        createdContacts++;
+      }
+
+      const { data: nm, error: mErr } = await sb.from('matters').insert({
+        firm_id: currentFirmId, code: r.code, case_number: r.caseNum,
+        client_id: contact.id, practice: r.practice, stage: r.stage,
+        priority: r.priority, open_date: today(), description: r.notes || r.client
+      }).select().single();
+      if (mErr) throw mErr;
+      createdMatters++;
+
+      if (r.task) {
+        const { error: tErr } = await sb.from('tasks').insert({
+          firm_id: currentFirmId, matter_id: nm.id, title: r.task,
+          due_date: /^\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date.slice(0,10) : today(),
+          priority: r.priority
+        });
+        if (!tErr) createdTasks++;
+      }
+
+      if (r.date && /^\d{4}-\d{2}-\d{2}/.test(r.date)) {
+        const { error: eErr } = await sb.from('events').insert({
+          firm_id: currentFirmId, matter_id: nm.id,
+          title: r.task ? `${r.code}: ${r.task}` : `Audiencia / Plazo ${r.code}`,
+          date: r.date.slice(0,10), time: r.time || null,
+          type: 'Plazo procesal', location: r.location || ''
+        });
+        if (!eErr) createdEvents++;
+      }
+    }
+
+    document.getElementById('masterPaste').value = '';
+    document.getElementById('masterPreview').innerHTML = '';
+    parsedMasterRows = [];
+    await loadAllData();
+    toast(`Importado: ${createdMatters} expedientes, ${createdContacts} clientes, ${createdTasks} tareas, ${createdEvents} eventos`, 'ok');
+  } catch (e) {
+    toast('Error al importar: ' + e.message, 'err');
+  }
 }
 
 function toggleUserMenu() {
@@ -1691,6 +2158,579 @@ sb.auth.onAuthStateChange(async (_event, session) => {
   }
 });
 
+/* ==========================================================
+   VERIFICACIÓN DE CONFLICTOS DE INTERÉS
+   ========================================================== */
+function findConflicts(query) {
+  const q = normHeader(query);
+  if (!q || q.length < 3) return [];
+  const hits = [];
+  DB.contacts.forEach(c => {
+    const n = normHeader(c.name), idn = normHeader(c.idNum);
+    if (n.includes(q) || (idn && idn.includes(q))) {
+      const linked = DB.matters.filter(m => m.clientId === c.id).map(m => m.code).join(', ');
+      hits.push({ source: 'Contacto (' + c.role + ')', name: c.name, detail: (c.idNum ? 'Cédula/RNC: ' + c.idNum + ' · ' : '') + (linked ? 'Expedientes: ' + linked : 'Sin expedientes') });
+    }
+  });
+  DB.leads.forEach(l => {
+    if (normHeader(l.name).includes(q)) {
+      hits.push({ source: 'Admisión (' + (l.status || 'Nuevo') + ')', name: l.name, detail: l.practice || '' });
+    }
+  });
+  return hits;
+}
+
+function liveConflictHint(val, targetId) {
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  const hits = findConflicts(val);
+  if (!hits.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div style="background:var(--amb-bg);border:1px solid var(--amb-bd);color:var(--amb);padding:8px 10px;border-radius:6px;font-size:11.5px;margin-bottom:10px">
+    <strong>⚠️ Posible conflicto detectado (${hits.length}):</strong><br>
+    ${hits.slice(0, 3).map(h => `• <strong>${esc(h.name)}</strong> — ${esc(h.source)} ${h.detail ? '(' + esc(h.detail) + ')' : ''}`).join('<br>')}
+  </div>`;
+}
+
+function openConflictCheckModal() {
+  openModal(`
+    <div class="mbox">
+      <div class="mh"><h3>Verificador de Conflictos de Interés</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mb">
+        <div class="fg"><label>Nombre, empresa o Cédula/RNC a verificar</label><input id="cfQuery" placeholder="Escribe al menos 3 letras..." oninput="runConflictModalSearch(this.value)"></div>
+        <div id="cfResults"><div class="empty">Ingresa un nombre o documento para cruzar contra clientes, contrapartes y consultas.</div></div>
+      </div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div>
+    </div>
+  `);
+}
+
+function runConflictModalSearch(val) {
+  const box = document.getElementById('cfResults');
+  if (!box) return;
+  if (val.trim().length < 3) { box.innerHTML = '<div class="empty">Escribe al menos 3 caracteres...</div>'; return; }
+  const hits = findConflicts(val);
+  box.innerHTML = hits.length
+    ? hits.map(h => `<div class="drow"><div><strong>${esc(h.name)}</strong><br><small style="color:var(--tx2)">${esc(h.detail)}</small></div><span class="pill pill-a">${esc(h.source)}</span></div>`).join('')
+    : '<div style="background:var(--grn-bg);color:var(--grn);padding:12px;border-radius:6px;font-weight:600;text-align:center">✓ Sin conflictos encontrados en la base del despacho.</div>';
+}
+
+/* ==========================================================
+   FLUJOS AUTOMÁTICOS DE TAREAS POR MATERIA (WORKFLOWS)
+   ========================================================== */
+const DEFAULT_WORKFLOWS = {
+  'Civil': [
+    { title: 'Recopilar pruebas y documentos base', days: 3, priority: 'Alta' },
+    { title: 'Redactar y depositar demanda / instancia', days: 7, priority: 'Media' },
+    { title: 'Notificar acto de alguacil a contraparte', days: 12, priority: 'Media' },
+    { title: 'Preparar conclusiones y audiencia', days: 20, priority: 'Alta' }
+  ],
+  'Penal': [
+    { title: 'Revisar expediente / querella y medida de coerción', days: 1, priority: 'Alta' },
+    { title: 'Solicitar copias certificadas en Fiscalía', days: 4, priority: 'Media' },
+    { title: 'Preparar teoría del caso y pruebas', days: 10, priority: 'Media' },
+    { title: 'Asistir a audiencia preliminar / juicio', days: 20, priority: 'Alta' }
+  ],
+  'Inmobiliario': [
+    { title: 'Verificar certificación de estado jurídico del inmueble', days: 3, priority: 'Alta' },
+    { title: 'Revisar deslinde / plano catastral y título', days: 7, priority: 'Media' },
+    { title: 'Depositar instancia ante Registro de Títulos / Tribunal de Tierras', days: 14, priority: 'Media' },
+    { title: 'Seguimiento a emisión de certificado', days: 30, priority: 'Baja' }
+  ],
+  'Laboral': [
+    { title: 'Calcular prestaciones laborales y derechos adquiridos', days: 2, priority: 'Alta' },
+    { title: 'Redactar y depositar demanda laboral', days: 5, priority: 'Alta' },
+    { title: 'Asistir a audiencia de conciliación', days: 12, priority: 'Media' },
+    { title: 'Audiencia de producción y discusión de pruebas', days: 25, priority: 'Alta' }
+  ],
+  'Societario': [
+    { title: 'Verificar disponibilidad de nombre en ONAPI', days: 2, priority: 'Alta' },
+    { title: 'Redactar estatutos sociales y asamblea constitutiva', days: 6, priority: 'Media' },
+    { title: 'Registrar en Cámara de Comercio (Registro Mercantil)', days: 12, priority: 'Media' },
+    { title: 'Solicitar RNC ante DGII', days: 18, priority: 'Media' }
+  ]
+};
+
+function getWorkflows() {
+  try {
+    const raw = localStorage.getItem('cl_workflows');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_WORKFLOWS));
+}
+
+function renderWorkflowEditor() {
+  const practice = document.getElementById('wfPracticeSelect')?.value || 'Civil';
+  const wfs = getWorkflows();
+  const steps = wfs[practice] || [];
+  const box = document.getElementById('wfStepsList');
+  if (!box) return;
+  const isAdm = can('manageUsers');
+  box.innerHTML = steps.map((st, i) => `
+    <div class="g3" style="align-items:end;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--bd)">
+      <div class="fg" style="margin:0"><label>Paso ${i+1}: Tarea</label><input class="wf-title" value="${esc(st.title)}" ${!isAdm?'disabled':''}></div>
+      <div class="fg" style="margin:0"><label>Plazo (días desde apertura)</label><input type="number" class="wf-days" min="0" value="${Number(st.days||3)}" ${!isAdm?'disabled':''}></div>
+      <div class="inl">
+        <div class="fg" style="margin:0;flex:1"><label>Prioridad</label><select class="wf-pri" ${!isAdm?'disabled':''}>${['Alta','Media','Baja'].map(pr=>`<option ${st.priority===pr?'selected':''}>${pr}</option>`).join('')}</select></div>
+        ${isAdm ? `<button class="btn btn-sm btn-d" style="margin-bottom:2px" onclick="removeWorkflowStep(${i})">✕</button>` : ''}
+      </div>
+    </div>
+  `).join('') || '<div class="empty">Sin pasos configurados para esta materia.</div>';
+}
+
+function addWorkflowStep() {
+  if (!can('manageUsers')) return toast('Solo administradores pueden editar flujos', 'err');
+  const practice = document.getElementById('wfPracticeSelect').value;
+  const wfs = getWorkflows();
+  if (!wfs[practice]) wfs[practice] = [];
+  wfs[practice].push({ title: 'Nueva diligencia', days: 5, priority: 'Media' });
+  localStorage.setItem('cl_workflows', JSON.stringify(wfs));
+  renderWorkflowEditor();
+}
+
+function removeWorkflowStep(idx) {
+  if (!can('manageUsers')) return;
+  const practice = document.getElementById('wfPracticeSelect').value;
+  const wfs = getWorkflows();
+  wfs[practice].splice(idx, 1);
+  localStorage.setItem('cl_workflows', JSON.stringify(wfs));
+  renderWorkflowEditor();
+}
+
+function saveWorkflowEditor() {
+  if (!can('manageUsers')) return toast('Solo administradores pueden guardar flujos', 'err');
+  const practice = document.getElementById('wfPracticeSelect').value;
+  const titles = [...document.querySelectorAll('#wfStepsList .wf-title')];
+  const days = [...document.querySelectorAll('#wfStepsList .wf-days')];
+  const pris = [...document.querySelectorAll('#wfStepsList .wf-pri')];
+  const wfs = getWorkflows();
+  wfs[practice] = titles.map((el, i) => ({
+    title: el.value.trim() || ('Paso ' + (i+1)),
+    days: parseInt(days[i].value, 10) || 1,
+    priority: pris[i].value || 'Media'
+  }));
+  localStorage.setItem('cl_workflows', JSON.stringify(wfs));
+  toast('Flujo de ' + practice + ' guardado', 'ok');
+}
+
+function resetWorkflows() {
+  if (!can('manageUsers')) return toast('Solo administradores', 'err');
+  localStorage.removeItem('cl_workflows');
+  renderWorkflowEditor();
+  toast('Flujos restaurados', 'ok');
+}
+
+async function applyMatterWorkflow(matterId, practice) {
+  const wfs = getWorkflows();
+  const steps = wfs[practice] || wfs['Civil'] || [];
+  const baseDate = new Date();
+  for (let i = 0; i < steps.length; i++) {
+    const d = Number(steps[i].days || (i + 1) * 3);
+    const due = new Date(baseDate.getTime() + d * 86400000).toISOString().slice(0, 10);
+    await sb.from('tasks').insert({
+      firm_id: currentFirmId, matter_id: matterId, title: steps[i].title,
+      due_date: due, priority: steps[i].priority || 'Media'
+    });
+  }
+}
+
+/* ==========================================================
+   PLANTILLAS DE ESCRITOS Y AUTOMATIZACIÓN DE DOCUMENTOS
+   ========================================================== */
+const DEFAULT_DOC_TEMPLATES = {
+  poder: {
+    title: 'Poder Especial de Representación',
+    body: `ACTO DE PODER ESPECIAL
+
+En la ciudad de Santo Domingo, República Dominicana, hoy {{FECHA}}, quien suscribe, {{CLIENTE}}, titular de la cédula/RNC No. {{CEDULA}}, con teléfono {{TELEFONO}} y correo {{EMAIL}}, otorga PODER ESPECIAL tan amplio y suficiente como en derecho fuere necesario a favor de {{DESPACHO}} (RNC {{RNC_DESPACHO}}), para que le represente en todo lo relativo al caso {{EXPEDIENTE}} ({{CASO_NUM}}) en materia {{MATERIA}}, incluyendo facultad de transigir, desistir, recibir valores y ejercer todos los recursos ordinarios y extraordinarios.
+
+Firma del Poderdante: ___________________________
+{{CLIENTE}}`
+  },
+  intimacion: {
+    title: 'Intimación de Pago / Puesta en Mora',
+    body: `INTIMACIÓN DE PAGO Y PUESTA EN MORA
+
+Fecha: {{FECHA}}
+Referencia: {{EXPEDIENTE}}
+
+Por medio de la presente, {{DESPACHO}} (RNC {{RNC_DESPACHO}}), actuando en nombre y representación de {{CLIENTE}} ({{CEDULA}}), intima formalmente a {{CONTRAPARTE}} al cumplimiento inmediato de la obligación por valor de {{MONTO_ADEUDADO}}, derivada de {{DESCRIPCION}}, otorgando un plazo franco de {{PLAZO_DIAS}} días hábiles antes de proceder por las vías judiciales correspondientes.
+
+Atentamente,
+{{ABOGADO}}
+{{DESPACHO}}`
+  },
+  cuota_litis: {
+    title: 'Contrato de Servicios Legales y Honorarios',
+    body: `CONTRATO DE SERVICIOS PROFESIONALES
+
+Entre {{DESPACHO}}, RNC {{RNC_DESPACHO}}, representado por {{ABOGADO}}, y {{CLIENTE}}, cédula/RNC {{CEDULA}}, se conviene la prestación de servicios legales para el expediente {{EXPEDIENTE}} en materia {{MATERIA}} ({{DESCRIPCION}}).
+
+1. Objeto: Representación y asistencia legal integral ante {{TRIBUNAL}} ({{CASO_NUM}}).
+2. Honorarios: Se acuerda una tarifa base de RD$ {{TARIFA}}/hora o iguala de {{MONTO_IGUALA}}, más los gastos reembolsables debidamente justificados.
+
+Hecho y firmado en Santo Domingo, el {{FECHA}}.
+
+___________________________          ___________________________
+{{DESPACHO}}                         {{CLIENTE}}`
+  }
+,
+  acto_venta: {
+    title: 'Acto de Venta (Inmueble / Mueble)',
+    body: `ACTO DE VENTA BAJO FIRMA PRIVADA
+
+ENTRE: De una parte, {{VENDEDOR}}, titular de la cédula/RNC No. {{VENDEDOR_CEDULA}}, teléfono {{VENDEDOR_TELEFONO}}, en lo adelante denominado EL VENDEDOR; y de la otra parte, {{COMPRADOR}}, titular de la cédula/RNC No. {{COMPRADOR_CEDULA}}, teléfono {{COMPRADOR_TELEFONO}}, en lo adelante denominado EL COMPRADOR.
+
+PRIMERO: EL VENDEDOR vende, cede y transfiere con todas las garantías de derecho a favor de EL COMPRADOR, el bien descrito como: {{OBJETO_VENTA}}.
+SEGUNDO: El precio convenido y pactado es la suma de {{PRECIO_VENTA}}, pagaderos de la siguiente forma: {{FORMA_PAGO}}.
+TERCERO: Para lo no previsto en el presente acto, las partes se remiten al derecho común vigente en la República Dominicana (Exp. {{EXPEDIENTE}}).
+
+Hecho y firmado en Santo Domingo, hoy {{FECHA}}.
+
+___________________________          ___________________________
+EL VENDEDOR                          EL COMPRADOR
+{{VENDEDOR}}                         {{COMPRADOR}}`
+  },
+  alquiler: {
+    title: 'Contrato de Alquiler / Arrendamiento',
+    body: `CONTRATO DE ALQUILER
+
+ENTRE: {{PROPIETARIO}}, cédula/RNC No. {{PROPIETARIO_CEDULA}}, teléfono {{PROPIETARIO_TELEFONO}}, en lo adelante EL PROPIETARIO; y {{INQUILINO}}, cédula/RNC No. {{INQUILINO_CEDULA}}, teléfono {{INQUILINO_TELEFONO}}, en lo adelante EL INQUILINO.
+
+PRIMERO: EL PROPIETARIO alquila a EL INQUILINO el inmueble ubicado en {{DIRECCION_INMUEBLE}}.
+SEGUNDO: El canon de arrendamiento mensual es de {{CANON_MENSUAL}}, con un depósito en garantía equivalente a {{DEPOSITO_MESES}} mes(es) y una duración de {{PLAZO_MESES}} meses a partir del {{FECHA}}.
+TERCERO: EL INQUILINO se obliga a mantener el inmueble en buen estado y a no subarrendar sin autorización escrita.
+
+Firmado en Santo Domingo, el {{FECHA}}.
+
+___________________________          ___________________________
+EL PROPIETARIO                       EL INQUILINO
+{{PROPIETARIO}}                      {{INQUILINO}}`
+  },
+  pagare: {
+    title: 'Pagaré / Reconocimiento de Deuda',
+    body: `PAGARÉ DE RECONOCIMIENTO DE DEUDA
+
+Por valor recibido, yo, {{DEUDOR}}, titular de la cédula/RNC No. {{DEUDOR_CEDULA}}, teléfono {{DEUDOR_TELEFONO}}, reconozco deber y me obligo a pagar incondicionalmente a la orden de {{ACREEDOR}}, cédula/RNC No. {{ACREEDOR_CEDULA}}, la suma de {{MONTO_DEUDA}}, más un interés de {{TASA_INTERES}}%, con fecha límite de pago el {{FECHA_VENCIMIENTO}}.
+
+En caso de incumplimiento, el presente pagaré será exigible de inmediato con los gastos legales y honorarios correspondientes (Ref. {{EXPEDIENTE}}).
+
+Firmado en Santo Domingo, hoy {{FECHA}}.
+
+___________________________
+EL DEUDOR: {{DEUDOR}}`
+  }
+};
+
+function getDocTemplates() {
+  try {
+    const raw = localStorage.getItem('cl_doc_templates');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DOC_TEMPLATES));
+}
+
+function saveDocTemplatesMap(map) {
+  localStorage.setItem('cl_doc_templates', JSON.stringify(map));
+}
+
+function renderAdminTemplatesList(selectedKey = '') {
+  const sel = document.getElementById('admTplSelect');
+  if (!sel) return;
+  const tpls = getDocTemplates();
+  const keys = Object.keys(tpls);
+  sel.innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(tpls[k].title)}</option>`).join('');
+  if (selectedKey && tpls[selectedKey]) sel.value = selectedKey;
+  loadAdminTemplateEditor();
+}
+
+function loadAdminTemplateEditor() {
+  const key = document.getElementById('admTplSelect')?.value;
+  const tpls = getDocTemplates();
+  if (!key || !tpls[key]) return;
+  document.getElementById('admTplTitle').value = tpls[key].title;
+  document.getElementById('admTplBody').value = tpls[key].body;
+}
+
+function newTemplateModel() {
+  if (!can('manageUsers')) return toast('Solo administradores pueden crear modelos', 'err');
+  const tpls = getDocTemplates();
+  const key = 'tpl_' + Date.now();
+  tpls[key] = { title: 'Nuevo Modelo de Documento', body: 'En Santo Domingo, hoy {{FECHA}}, {{CLIENTE}} ({{CEDULA}})...' };
+  saveDocTemplatesMap(tpls);
+  renderAdminTemplatesList(key);
+  toast('Nuevo modelo creado. Edita el título y cuerpo.', 'ok');
+}
+
+function uploadTemplateModel(ev) {
+  if (!can('manageUsers')) return toast('Solo administradores pueden subir modelos', 'err');
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const tpls = getDocTemplates();
+    const key = 'tpl_' + Date.now();
+    const title = file.name.replace(/\.[^.]+$/, '');
+    tpls[key] = { title, body: String(e.target.result || '') };
+    saveDocTemplatesMap(tpls);
+    renderAdminTemplatesList(key);
+    toast('Modelo "' + title + '" cargado', 'ok');
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function saveAdminTemplate() {
+  if (!can('manageUsers')) return toast('Solo administradores pueden modificar modelos', 'err');
+  const key = document.getElementById('admTplSelect')?.value;
+  const title = document.getElementById('admTplTitle')?.value.trim();
+  const body = document.getElementById('admTplBody')?.value || '';
+  if (!key || !title) return toast('Título obligatorio', 'err');
+  const tpls = getDocTemplates();
+  tpls[key] = { title, body };
+  saveDocTemplatesMap(tpls);
+  renderAdminTemplatesList(key);
+  toast('Plantilla guardada', 'ok');
+}
+
+function deleteAdminTemplate() {
+  if (!can('manageUsers')) return toast('Solo administradores', 'err');
+  const key = document.getElementById('admTplSelect')?.value;
+  const tpls = getDocTemplates();
+  if (Object.keys(tpls).length <= 1) return toast('Debe quedar al menos una plantilla', 'err');
+  delete tpls[key];
+  saveDocTemplatesMap(tpls);
+  renderAdminTemplatesList();
+  toast('Plantilla eliminada', 'ok');
+}
+
+let docParties = [];
+const DOC_ROLES = ['COMPRADOR','VENDEDOR','PROPIETARIO','INQUILINO','DEUDOR','ACREEDOR','PODERDANTE','APODERADO','DEMANDANTE','DEMANDADO','FIADOR','TESTIGO','CLIENTE'];
+
+function openTemplateModal() {
+  const tpls = getDocTemplates();
+  docParties = [];
+  openModal(`
+    <div class="mbox xl">
+      <div class="mh">
+        <h3>Generador Automático de Documentos</h3>
+        <div class="inl">
+          ${can('manageUsers') ? `<button class="btn btn-sm" onclick="closeModal();go('settings',document.querySelector('[data-view=settings]'));setSettingsTab('templates')">Editar modelos</button>` : ''}
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+      </div>
+      <div class="mb">
+        <div class="g2">
+          <div class="fg"><label>1. Selecciona la plantilla</label><select id="tplSelect" onchange="buildDynamicTemplateForm()">${Object.entries(tpls).map(([k,v])=>`<option value="${esc(k)}">${esc(v.title)}</option>`).join('')}</select></div>
+          <div class="fg"><label>2. Vincular Expediente (opcional)</label><select id="tplMatter" onchange="buildDynamicTemplateForm()"><option value="">Sin expediente...</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)} — ${esc(contactName(m.clientId))}</option>`).join('')}</select></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-h" style="min-height:38px;padding:6px 12px">
+            <h3 style="font-size:12px">Vincular Clientes / Partes y su Calidad en el Documento</h3>
+            <button class="btn btn-sm btn-p" onclick="addDocParty()">+ Agregar parte</button>
+          </div>
+          <div class="card-b" style="padding:10px 12px" id="docPartiesBox">
+            <div class="empty" style="padding:8px">Pulsa "+ Agregar parte" para asignar clientes como Comprador, Vendedor, Propietario, Inquilino, Deudor, Acreedor, etc.</div>
+          </div>
+        </div>
+
+        <div class="g2" style="align-items:start">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--navy-900);margin-bottom:8px;text-transform:uppercase">3. Formulario de datos requeridos</div>
+            <div id="tplDynamicForm" style="max-height:320px;overflow-y:auto;padding-right:4px"></div>
+          </div>
+          <div class="fg" style="margin:0">
+            <label>4. Documento generado (listo para exportar)</label>
+            <textarea id="tplOutput" rows="15" style="font-family:Georgia,serif;line-height:1.55"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="mf">
+        <button class="btn" onclick="copyTemplateText()">Copiar texto</button>
+        <button class="btn btn-p" onclick="downloadTemplateDoc()">Descargar Word (.doc)</button>
+      </div>
+    </div>
+  `);
+  buildDynamicTemplateForm();
+}
+
+function addDocParty() {
+  const firstContact = DB.contacts[0]?.id || '';
+  docParties.push({ contactId: firstContact, role: 'COMPRADOR' });
+  renderDocParties();
+  buildDynamicTemplateForm();
+}
+
+function removeDocParty(idx) {
+  docParties.splice(idx, 1);
+  renderDocParties();
+  buildDynamicTemplateForm();
+}
+
+function updateDocParty(idx, field, val) {
+  if (!docParties[idx]) return;
+  docParties[idx][field] = val;
+  buildDynamicTemplateForm();
+}
+
+function renderDocParties() {
+  const box = document.getElementById('docPartiesBox');
+  if (!box) return;
+  if (!docParties.length) {
+    box.innerHTML = '<div class="empty" style="padding:8px">Pulsa "+ Agregar parte" para asignar clientes como Comprador, Vendedor, Propietario, Inquilino, Deudor, Acreedor, etc.</div>';
+    return;
+  }
+  box.innerHTML = docParties.map((p, i) => `
+    <div class="g3" style="align-items:center;margin-bottom:6px">
+      <select onchange="updateDocParty(${i},'contactId',this.value)">
+        <option value="">Seleccionar contacto...</option>
+        ${DB.contacts.map(c=>`<option value="${c.id}" ${p.contactId===c.id?'selected':''}>${esc(c.name)} (${esc(c.role)})</option>`).join('')}
+      </select>
+      <select onchange="updateDocParty(${i},'role',this.value)">
+        ${DOC_ROLES.map(r=>`<option value="${r}" ${p.role===r?'selected':''}>${r}</option>`).join('')}
+      </select>
+      <button class="btn btn-sm btn-d" style="width:auto;justify-self:start" onclick="removeDocParty(${i})">Quitar</button>
+    </div>
+  `).join('');
+}
+
+function buildDynamicTemplateForm() {
+  const key = document.getElementById('tplSelect')?.value;
+  const tpls = getDocTemplates();
+  const tpl = tpls[key] || Object.values(tpls)[0];
+  const mId = document.getElementById('tplMatter')?.value || '';
+  const m = DB.matters.find(x => x.id === mId);
+  const c = m ? DB.contacts.find(x => x.id === m.clientId) : null;
+
+  const known = {
+    FECHA: fmtDate(today()),
+    CLIENTE: c?.name || '',
+    CEDULA: c?.idNum || '',
+    TELEFONO: c?.phone || '',
+    EMAIL: c?.email || '',
+    EXPEDIENTE: m?.code || '',
+    CASO_NUM: m?.caseNumber || '',
+    MATERIA: m?.practice || '',
+    DESCRIPCION: m?.description || '',
+    DESPACHO: document.getElementById('setName')?.value || document.getElementById('firmNameSide')?.textContent || 'Castillo Legal',
+    RNC_DESPACHO: document.getElementById('setRNC')?.value || '',
+    ABOGADO: currentUser().name || '',
+    TARIFA: document.getElementById('setDefaultRate')?.value || '5000'
+  };
+
+  docParties.forEach(p => {
+    const ct = DB.contacts.find(x => x.id === p.contactId);
+    if (!ct || !p.role) return;
+    const r = p.role.toUpperCase();
+    known[r] = ct.name || '';
+    known[r + '_CEDULA'] = ct.idNum || '';
+    known[r + '_TELEFONO'] = ct.phone || '';
+    known[r + '_EMAIL'] = ct.email || '';
+  });
+
+  const vars = [...new Set([...tpl.body.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)].map(x => x[1]))];
+  const formBox = document.getElementById('tplDynamicForm');
+  if (formBox) {
+    formBox.innerHTML = vars.map(v => `
+      <div class="fg" style="margin-bottom:8px">
+        <label>${esc(v.replaceAll('_', ' '))}</label>
+        <input type="text" class="tpl-var-inp" data-var="${esc(v)}" value="${esc(known[v] || '')}" placeholder="Ingresa ${esc(v.toLowerCase().replaceAll('_',' '))}..." oninput="renderDynamicTemplatePreview()">
+      </div>
+    `).join('') || '<div class="empty">Esta plantilla no tiene campos variables.</div>';
+  }
+  renderDynamicTemplatePreview();
+}
+
+function renderDynamicTemplatePreview() {
+  const key = document.getElementById('tplSelect')?.value;
+  const tpls = getDocTemplates();
+  const tpl = tpls[key] || Object.values(tpls)[0];
+  let txt = tpl.body;
+  document.querySelectorAll('#tplDynamicForm .tpl-var-inp').forEach(inp => {
+    const v = inp.getAttribute('data-var');
+    const val = inp.value || `[${v}]`;
+    txt = txt.replaceAll(`{{${v}}}`, val);
+  });
+  const out = document.getElementById('tplOutput');
+  if (out) out.value = txt;
+}
+
+function copyTemplateText() {
+  const txt = document.getElementById('tplOutput')?.value || '';
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast('Escrito copiado', 'ok'));
+  } else {
+    document.getElementById('tplOutput')?.select();
+    document.execCommand('copy');
+    toast('Escrito copiado', 'ok');
+  }
+}
+
+function downloadTemplateDoc() {
+  const txt = document.getElementById('tplOutput')?.value || '';
+  const key = document.getElementById('tplSelect')?.value || 'documento';
+  const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Georgia,serif;white-space:pre-wrap;line-height:1.6;margin:40px">${esc(txt)}</body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'application/msword' }));
+  a.download = `${key}_${today()}.doc`;
+  a.click();
+  toast('Documento Word descargado', 'ok');
+}
+
+/* ==========================================================
+   BITÁCORA DE AUDITORÍA Y COMUNICACIONES POR EXPEDIENTE
+   ========================================================== */
+function getAuditLogs(matterId) {
+  try {
+    const all = JSON.parse(localStorage.getItem('cl_audit_logs') || '[]');
+    return matterId ? all.filter(x => x.matterId === matterId) : all;
+  } catch (e) { return []; }
+}
+
+function addAuditLog(matterId, text, channel = 'Sistema') {
+  try {
+    const all = getAuditLogs();
+    all.unshift({
+      id: Date.now(),
+      matterId,
+      channel,
+      text,
+      user: currentUser().name || 'Usuario',
+      at: new Date().toLocaleString('es-DO')
+    });
+    localStorage.setItem('cl_audit_logs', JSON.stringify(all.slice(0, 300)));
+  } catch (e) {}
+}
+
+function openMatterLog(matterId) {
+  const m = DB.matters.find(x => x.id === matterId);
+  const logs = getAuditLogs(matterId);
+  openModal(`
+    <div class="mbox lg">
+      <div class="mh"><h3>Bitácora y Comunicaciones — ${esc(m?.code || '')}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mb">
+        <div class="g3" style="margin-bottom:10px">
+          <div class="fg"><label>Canal</label><select id="logChan"><option>Llamada</option><option>WhatsApp</option><option>Correo</option><option>Reunión</option><option>Nota interna</option></select></div>
+          <div class="fg" style="grid-column:span 2"><label>Detalle de comunicación o gestión</label><input id="logText" placeholder="Ej. Se informó al cliente sobre la fecha de audiencia..."></div>
+        </div>
+        <button class="btn btn-p" style="margin-bottom:14px" onclick="saveMatterComm('${matterId}')">Registrar en bitácora</button>
+        <div style="max-height:280px;overflow-y:auto;border-top:1px solid var(--bd);padding-top:8px">
+          ${logs.map(l => `<div class="drow"><div><strong>${esc(l.text)}</strong><br><small style="color:var(--tx2)">${esc(l.user)} · ${esc(l.at)}</small></div><span class="pill ${l.channel==='Sistema'?'pill-x':'pill-b'}">${esc(l.channel)}</span></div>`).join('') || '<div class="empty">Aún no hay registros en la bitácora de este expediente.</div>'}
+        </div>
+      </div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div>
+    </div>
+  `);
+}
+
+function saveMatterComm(matterId) {
+  const text = document.getElementById('logText')?.value.trim();
+  const channel = document.getElementById('logChan')?.value || 'Nota interna';
+  if (!text) return toast('Escribe un detalle', 'err');
+  addAuditLog(matterId, text, channel);
+  toast('Registrado en bitácora', 'ok');
+  openMatterLog(matterId);
+}
+
 Object.assign(window, {
   setAuthMode, handleAuthSubmit, doLogout, go, openModal, closeModal,
   confirmDelete, execDelete, globalSearch, toggleUserMenu, saveSettings, changeUserRole,
@@ -1702,7 +2742,14 @@ Object.assign(window, {
   setTimeTab, openTimeModal, saveTimeEntry, openExpenseModal, saveExpense,
   openUploadModal, handleFileUpload, renderDocs,
   openInvoiceModal, saveInvoice, markInvoicePaid,
-  openFundModal, saveFund, exportMattersCSV, renderContacts
+  openFundModal, saveFund, exportMattersCSV, renderContacts,
+  setSettingsTab, openMasterImporter, diagnoseSupabase, saveSupabaseConfig, resetSupabaseConfig, copySupabaseSQL,
+  toggleRolePerm, resetRolePerms, downloadMasterTemplate, handleMasterFile, parseMasterText, runMasterImport,
+  liveConflictHint, openConflictCheckModal, runConflictModalSearch,
+  renderWorkflowEditor, addWorkflowStep, removeWorkflowStep, saveWorkflowEditor, resetWorkflows,
+  renderAdminTemplatesList, loadAdminTemplateEditor, newTemplateModel, uploadTemplateModel, saveAdminTemplate, deleteAdminTemplate,
+  addDocParty, removeDocParty, updateDocParty, openTemplateModal, buildDynamicTemplateForm, renderDynamicTemplatePreview, copyTemplateText, downloadTemplateDoc,
+  openMatterLog, saveMatterComm
 });
 </script>
 </body>
