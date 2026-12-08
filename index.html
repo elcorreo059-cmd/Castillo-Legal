@@ -590,15 +590,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <div id="stPaneImport" style="display:none">
         <div class="card">
           <div class="card-h">
-            <h3>Importador Maestro de Casos</h3>
-            <button class="btn btn-sm" onclick="downloadMasterTemplate()">Descargar plantilla CSV</button>
+            <h3>Importador Maestro de Casos (Excel / CSV)</h3>
+            <button class="btn btn-sm" onclick="downloadMasterTemplate()">Descargar plantilla Excel (.xlsx)</button>
           </div>
           <div class="card-b">
-            <p style="color:var(--tx2);margin-bottom:12px">Sube un archivo CSV (exportado desde Excel o Google Sheets) o pega tus filas directamente. El sistema detectará y acomodará automáticamente <strong>Clientes</strong>, <strong>Expedientes</strong>, <strong>Tareas</strong> y <strong>Eventos de Calendario</strong>.</p>
+            <p style="color:var(--tx2);margin-bottom:12px">Sube directamente tu archivo <strong>Excel (.xlsx / .xls)</strong> con el formato de <em>Tablero Maestro</em> (o un CSV/TSV) o pega las filas. El sistema dividirá y acomodará automáticamente <strong>Clientes</strong>, <strong>Expedientes</strong>, <strong>Tareas / Próximas Acciones</strong>, <strong>Calendario</strong>, <strong>Facturas / Presupuestos</strong> y <strong>Carpetas Drive</strong>.</p>
             <div class="g2" style="margin-bottom:12px">
               <div class="dz" onclick="document.getElementById('masterFile').click()">
-                <strong>Subir archivo CSV / TSV</strong><br><small>Columnas sugeridas: Cliente, Expediente, Materia, Etapa, Prioridad, Accion pendiente, Fecha, Lugar, Notas</small>
-                <input type="file" id="masterFile" accept=".csv,.tsv,.txt" style="display:none" onchange="handleMasterFile(event)">
+                <strong>Subir Excel (.xlsx, .xls) o CSV</strong><br><small>Compatible con "Tablero Maestro" (ID Caso, Cliente, Materia, Asunto, Fase, Próxima Acción, Fecha Límite, Presupuesto, Link Drive...)</small>
+                <input type="file" id="masterFile" accept=".xlsx,.xls,.csv,.tsv,.txt" style="display:none" onchange="handleMasterFile(event)">
               </div>
               <div class="fg" style="margin:0">
                 <label>O pega filas desde Excel / Google Sheets aquí:</label>
@@ -616,6 +616,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <div id="modals"></div>
 <div class="toast" id="toast"></div>
 
+<!-- SHEETJS (EXCEL .XLSX) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <!-- SUPABASE SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1962,26 +1964,85 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;`;
 let parsedMasterRows = [];
 
 function downloadMasterTemplate() {
-  const csv = [
-    ['Cliente','Telefono','Correo','Cedula','Expediente','Numero Caso','Materia','Etapa','Prioridad','Accion pendiente','Fecha','Hora','Lugar','Notas'].join(','),
-    ['Juan Perez','809-555-1234','juan@ejemplo.com','001-0000000-1','EXP-2026-010','2026-00451','Civil','En trámite','Alta','Depositar escrito de conclusiones','2026-12-18','09:00','Primera Sala Civil DN','Cobro de pesos e indemnización'].join(',')
-  ].join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'plantilla_maestro_castillo_legal.csv';
-  a.click();
-  toast('Plantilla descargada', 'ok');
+  const headers = ['ID Caso','Cliente','Materia','Asunto / Proceso','Institución / Tribunal','Fase Procesal','Última Actuación','Próxima Acción','Fecha Límite','Estatus de Plazo','Persona a Cargo','Ubicación Física','Notas y Observaciones','Presupuesto Acordado (RD$)','Total Pagado (RD$)','Balance Pendiente (RD$)','Estado de Pago','Link Carpeta Drive'];
+  const sample = ['CLF-2026-001','JUAN PEREZ','CIVIL','DEMANDA EN COBRO DE PESOS','Primera Sala Civil DN','En Trámite','2026-12-01','Depositar escrito de conclusiones','2026-12-20','EN PLAZO','Lic. Castillo','Archivo A-1','Audiencia fijada a las 9:00 AM',75000,25000,50000,'Abonado',''];
+  if (window.XLSX) {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, sample]);
+    XLSX.utils.book_append_sheet(wb, ws, 'Tablero Maestro');
+    XLSX.writeFile(wb, 'Plantilla_Tablero_Maestro_Castillo_Law.xlsx');
+    toast('Plantilla Excel descargada', 'ok');
+  } else {
+    const csv = [headers.join(','), sample.join(',')].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'Plantilla_Tablero_Maestro_Castillo_Law.csv';
+    a.click();
+    toast('Plantilla CSV descargada', 'ok');
+  }
+}
+
+function excelCellToDate(val) {
+  if (!val) return '';
+  if (val instanceof Date && !isNaN(val)) return val.toISOString().slice(0, 10);
+  if (typeof val === 'number' && val > 20000 && val < 80000 && window.XLSX) {
+    const d = XLSX.SSF.parse_date_code(val);
+    if (d) return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
+  }
+  const str = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+  const m = str.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return '';
+}
+
+function mapStageFromMaster(fase, estatus) {
+  const f = normHeader(fase);
+  const e = normHeader(estatus);
+  if (e.includes('complet') || f.includes('entreg') || f.includes('cerrad') || f.includes('archiv')) return 'Cerrado';
+  if (f.includes('fallo') || f.includes('sentenc')) return 'Sentencia';
+  if (f.includes('audienc')) return 'Audiencia';
+  if (f.includes('tramite') || f.includes('observ') || f.includes('espera') || f.includes('deposit')) return 'En trámite';
+  return 'Admisión';
+}
+
+function mapPracticeFromMaster(mat) {
+  const m = normHeader(mat);
+  if (m.includes('inmob')) return 'Inmobiliario';
+  if (m.includes('penal')) return 'Penal';
+  if (m.includes('labor')) return 'Laboral';
+  if (m.includes('societ') || m.includes('comerc')) return 'Societario';
+  if (m.includes('admin')) return 'Administrativo';
+  return 'Civil';
 }
 
 function handleMasterFile(ev) {
   const file = ev.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById('masterPaste').value = e.target.result || '';
-    parseMasterText(e.target.result || '');
-  };
-  reader.readAsText(file, 'UTF-8');
+  const ext = file.name.split('.').pop().toLowerCase();
+  if ((ext === 'xlsx' || ext === 'xls') && window.XLSX) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+        const sheetName = wb.SheetNames.find(n => normHeader(n).includes('maestro')) || wb.SheetNames[0];
+        const ws = wb.Sheets[sheetName];
+        const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        parseMasterMatrix(matrix);
+        toast(`Archivo "${file.name}" leído (${sheetName})`, 'ok');
+      } catch (err) {
+        toast('Error leyendo Excel: ' + err.message, 'err');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('masterPaste').value = e.target.result || '';
+      parseMasterText(e.target.result || '');
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
 }
 
 function splitDelimitedLine(line, delim) {
@@ -2004,62 +2065,116 @@ function normHeader(h) {
 }
 
 function parseMasterText(raw) {
-  const box = document.getElementById('masterPreview');
   const lines = String(raw || '').split(/\r?\n/).filter(l => l.trim());
   if (lines.length < 2) {
     parsedMasterRows = [];
+    const box = document.getElementById('masterPreview');
     if (box) box.innerHTML = lines.length ? '<div class="empty">Agrega al menos una fila de datos debajo del encabezado.</div>' : '';
     return;
   }
   const headLine = lines[0];
   const delim = headLine.includes('\t') ? '\t' : (headLine.split(';').length > headLine.split(',').length ? ';' : ',');
-  const headers = splitDelimitedLine(headLine, delim).map(normHeader);
+  const matrix = lines.map(l => splitDelimitedLine(l, delim));
+  parseMasterMatrix(matrix);
+}
 
+function parseMasterMatrix(matrix) {
+  const box = document.getElementById('masterPreview');
+  const nonEmpty = (matrix || []).filter(row => Array.isArray(row) && row.some(c => String(c || '').trim() !== ''));
+  if (nonEmpty.length < 2) {
+    parsedMasterRows = [];
+    if (box) box.innerHTML = '<div class="empty">No se encontraron filas de datos en el archivo.</div>';
+    return;
+  }
+
+  const headers = nonEmpty[0].map(normHeader);
   const findCol = keys => headers.findIndex(h => keys.some(k => h.includes(k)));
   const idx = {
+    code: findCol(['id caso','expediente','codigo','ref']),
     client: findCol(['cliente','nombre','parte','titular']),
+    practice: findCol(['materia','area','practica']),
+    subject: findCol(['asunto','proceso']),
+    court: findCol(['institucion','tribunal','juzgado','lugar']),
+    fase: findCol(['fase','etapa']),
+    lastAct: findCol(['ultima actuacion']),
+    task: findCol(['proxima accion','accion','pendiente','tarea','diligencia']),
+    date: findCol(['fecha limite','fecha','plazo','audiencia','vencimiento']),
+    status: findCol(['estatus de plazo','estatus','prioridad']),
+    assignee: findCol(['persona a cargo','abogado','responsable']),
+    physLoc: findCol(['ubicacion fisica']),
+    notes: findCol(['notas','observacion','descripcion','resumen','detalle']),
+    budget: findCol(['presupuesto']),
+    paid: findCol(['total pagado','pagado']),
+    payStatus: findCol(['estado de pago']),
+    driveLink: findCol(['link carpeta drive','drive','carpeta']),
     phone: findCol(['tel','cel','whatsapp']),
     email: findCol(['correo','email','mail']),
-    idNum: findCol(['cedula','rnc','dni','identificacion']),
-    code: findCol(['expediente','codigo','ref']),
-    caseNum: findCol(['caso','tribunal num','numero']),
-    practice: findCol(['materia','area','practica']),
-    stage: findCol(['etapa','estado','fase']),
-    priority: findCol(['prioridad','urgencia']),
-    task: findCol(['accion','pendiente','tarea','diligencia']),
-    date: findCol(['fecha','plazo','audiencia','vencimiento']),
-    time: findCol(['hora']),
-    location: findCol(['lugar','tribunal','juzgado','sala']),
-    notes: findCol(['nota','observacion','descripcion','resumen','detalle'])
+    idNum: findCol(['cedula','rnc','dni'])
   };
 
-  parsedMasterRows = lines.slice(1).map((line, i) => {
-    const cols = splitDelimitedLine(line, delim);
-    const get = k => (idx[k] >= 0 ? (cols[idx[k]] || '').trim() : '');
-    const client = get('client') || ('Cliente ' + (i + 1));
-    const code = get('code') || ('EXP-' + new Date().getFullYear() + '-' + String(DB.matters.length + i + 1).padStart(3, '0'));
-    return {
-      client, phone: get('phone'), email: get('email'), idNum: get('idNum'),
-      code, caseNum: get('caseNum'),
-      practice: get('practice') || 'Civil',
-      stage: STAGES.includes(get('stage')) ? get('stage') : 'Admisión',
-      priority: ['Alta','Media','Baja'].includes(get('priority')) ? get('priority') : 'Media',
-      task: get('task'), date: get('date'), time: get('time'), location: get('location'),
-      notes: get('notes')
-    };
-  });
+  parsedMasterRows = nonEmpty.slice(1).map((cols, i) => {
+    const get = k => (idx[k] >= 0 ? cols[idx[k]] : '');
+    const client = String(get('client') || '').trim();
+    const subject = String(get('subject') || '').trim();
+    if (!client && !subject && !String(get('code') || '').trim()) return null;
 
+    const code = String(get('code') || '').trim() || ('CLF-' + new Date().getFullYear() + '-' + String(DB.matters.length + i + 1).padStart(3, '0'));
+    const statusStr = String(get('status') || '').trim();
+    const faseStr = String(get('fase') || '').trim();
+    const notesStr = String(get('notes') || '').trim();
+    const courtStr = String(get('court') || '').trim();
+    const physStr = String(get('physLoc') || '').trim();
+    const fullDesc = [subject, courtStr ? `Tribunal/Inst: ${courtStr}` : '', physStr ? `Ubicación: ${physStr}` : '', notesStr].filter(Boolean).join(' · ');
+
+    const budget = parseFloat(String(get('budget') || '').replace(/[^0-9.-]/g, '')) || 0;
+    const paid = parseFloat(String(get('paid') || '').replace(/[^0-9.-]/g, '')) || 0;
+    const isDone = normHeader(statusStr).includes('complet');
+    const isUrgent = normHeader(statusStr).includes('atencion') || normHeader(statusStr).includes('vencid') || normHeader(notesStr).includes('urgente');
+
+    return {
+      client: client || ('Cliente ' + (i + 1)),
+      phone: String(get('phone') || '').trim(),
+      email: String(get('email') || '').trim(),
+      idNum: String(get('idNum') || '').trim(),
+      code,
+      caseNum: courtStr,
+      practice: mapPracticeFromMaster(get('practice')),
+      stage: mapStageFromMaster(faseStr, statusStr),
+      priority: isUrgent ? 'Alta' : 'Media',
+      task: String(get('task') || '').trim(),
+      taskDone: isDone,
+      date: excelCellToDate(get('date')),
+      location: courtStr,
+      notes: fullDesc,
+      budget,
+      paid,
+      payStatus: String(get('payStatus') || '').trim(),
+      driveLink: String(get('driveLink') || '').trim()
+    };
+  }).filter(Boolean);
+
+  const uniqueClients = new Set(parsedMasterRows.map(r => r.client.toLowerCase())).size;
   const nTasks = parsedMasterRows.filter(r => r.task).length;
-  const nEvents = parsedMasterRows.filter(r => r.date && /^\d{4}-\d{2}-\d{2}/.test(r.date)).length;
+  const nEvents = parsedMasterRows.filter(r => r.date).length;
+  const nInvoices = parsedMasterRows.filter(r => r.budget > 0).length;
+  const nDocs = parsedMasterRows.filter(r => r.driveLink).length;
 
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;padding:10px 12px;background:var(--blue-t);border:1px solid var(--blue-l);border-radius:6px">
-      <div><strong>${parsedMasterRows.length}</strong> expedientes · <strong>${nTasks}</strong> tareas · <strong>${nEvents}</strong> eventos de calendario listos para acomodar</div>
+      <div><strong>${parsedMasterRows.length}</strong> expedientes · <strong>${uniqueClients}</strong> clientes · <strong>${nTasks}</strong> tareas · <strong>${nEvents}</strong> plazos en calendario · <strong>${nInvoices}</strong> presupuestos/facturas · <strong>${nDocs}</strong> carpetas Drive</div>
       <button class="btn btn-p" onclick="runMasterImport()">Importar y Acomodar Todo</button>
     </div>
     <div class="tw"><table>
-      <thead><tr><th>Cliente</th><th>Expediente</th><th>Materia</th><th>Acción / Tarea</th><th>Fecha</th><th>Notas</th></tr></thead>
-      <tbody>${parsedMasterRows.slice(0, 15).map(r => `<tr><td>${esc(r.client)}</td><td><strong>${esc(r.code)}</strong></td><td>${esc(r.practice)}</td><td>${esc(r.task||'—')}</td><td>${esc(r.date||'—')}</td><td>${esc(r.notes||'—')}</td></tr>`).join('')}</tbody>
+      <thead><tr><th>ID Caso</th><th>Cliente</th><th>Materia</th><th>Etapa</th><th>Próxima Acción</th><th>Fecha Límite</th><th>Presupuesto</th></tr></thead>
+      <tbody>${parsedMasterRows.slice(0, 20).map(r => `<tr>
+        <td><strong>${esc(r.code)}</strong></td>
+        <td>${esc(r.client)}</td>
+        <td>${esc(r.practice)}</td>
+        <td><span class="pill pill-b">${esc(r.stage)}</span></td>
+        <td>${esc(r.task||'—')}</td>
+        <td>${esc(r.date||'—')}</td>
+        <td class="num">${r.budget ? fmtMoney(r.budget) : '—'}</td>
+      </tr>`).join('')}</tbody>
     </table></div>
   `;
 }
@@ -2067,8 +2182,8 @@ function parseMasterText(raw) {
 async function runMasterImport() {
   if (!parsedMasterRows.length) return toast('No hay filas para importar', 'err');
   if (!currentFirmId) return toast('Sin firma asignada', 'err');
-  toast('Importando maestro...');
-  let createdContacts = 0, createdMatters = 0, createdTasks = 0, createdEvents = 0;
+  toast('Importando y distribuyendo información...');
+  let createdContacts = 0, createdMatters = 0, createdTasks = 0, createdEvents = 0, createdInvoices = 0, createdDocs = 0;
 
   try {
     for (const r of parsedMasterRows) {
@@ -2095,28 +2210,46 @@ async function runMasterImport() {
       if (r.task) {
         const { error: tErr } = await sb.from('tasks').insert({
           firm_id: currentFirmId, matter_id: nm.id, title: r.task,
-          due_date: /^\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date.slice(0,10) : today(),
-          priority: r.priority
+          due_date: r.date || today(), priority: r.priority,
+          done: r.taskDone, status: r.taskDone ? 'completed' : 'pending'
         });
         if (!tErr) createdTasks++;
       }
 
-      if (r.date && /^\d{4}-\d{2}-\d{2}/.test(r.date)) {
+      if (r.date) {
         const { error: eErr } = await sb.from('events').insert({
           firm_id: currentFirmId, matter_id: nm.id,
-          title: r.task ? `${r.code}: ${r.task}` : `Audiencia / Plazo ${r.code}`,
-          date: r.date.slice(0,10), time: r.time || null,
-          type: 'Plazo procesal', location: r.location || ''
+          title: r.task ? `${r.code}: ${r.task}` : `Plazo ${r.code}`,
+          date: r.date, type: 'Plazo procesal', location: r.location || ''
         });
         if (!eErr) createdEvents++;
       }
+
+      if (r.budget > 0) {
+        const invStatus = r.paid >= r.budget ? 'Pagada' : 'Enviada';
+        const { error: iErr } = await sb.from('invoices').insert({
+          firm_id: currentFirmId, number: 'FAC-' + r.code,
+          client_id: contact.id, matter_id: nm.id,
+          date: today(), status: invStatus, amount: r.budget
+        });
+        if (!iErr) createdInvoices++;
+      }
+
+      if (r.driveLink) {
+        const { error: dErr } = await sb.from('documents').insert({
+          firm_id: currentFirmId, matter_id: nm.id,
+          name: `Carpeta Drive - ${r.code}`,
+          drive_web_link: r.driveLink, type: 'drive_folder', version: 1
+        });
+        if (!dErr) createdDocs++;
+      }
     }
 
-    document.getElementById('masterPaste').value = '';
+    if (document.getElementById('masterPaste')) document.getElementById('masterPaste').value = '';
     document.getElementById('masterPreview').innerHTML = '';
     parsedMasterRows = [];
     await loadAllData();
-    toast(`Importado: ${createdMatters} expedientes, ${createdContacts} clientes, ${createdTasks} tareas, ${createdEvents} eventos`, 'ok');
+    toast(`Importado: ${createdMatters} expedientes, ${createdContacts} clientes, ${createdTasks} tareas, ${createdEvents} plazos, ${createdInvoices} facturas, ${createdDocs} carpetas`, 'ok');
   } catch (e) {
     toast('Error al importar: ' + e.message, 'err');
   }
