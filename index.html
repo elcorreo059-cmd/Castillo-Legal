@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Castillo Legal OS - Cloud</title>
 <meta name="theme-color" content="#101d31">
 <style>
 :root{--navy-950:#0b1729;--navy-900:#101d31;--navy-800:#1d3350;--blue:#0070e0;--blue-h:#005bc2;--blue-l:#e7f1fc;--blue-t:#f2f7fe;--bg:#f5f7fa;--surf:#fff;--surf2:#fafbfd;--bd:#dfe4ec;--bd2:#c9d1dc;--tx:#1a2533;--tx2:#5a6678;--tx3:#8993a4;--red:#d93025;--red-bg:#fce8e6;--red-bd:#f3c4c0;--amb:#b06000;--amb-bg:#fef6e3;--amb-bd:#f0d69a;--grn:#188038;--grn-bg:#e6f4ea;--grn-bd:#b7e0c1;--purp:#6e3ff3;--purp-bg:#f1ecfe;--r:5px;--rm:8px;--rl:12px;--sh1:0 1px 2px rgba(15,27,45,.04);--sh2:0 4px 12px rgba(15,27,45,.10);--sh3:0 12px 32px rgba(15,27,45,.16)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html,body{height:100%;max-width:100%;overflow-x:hidden}
 body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
 .auth{position:fixed;inset:0;background:linear-gradient(135deg,#0b1729,#101d31 60%,#0a2239);display:none;place-items:center;padding:20px;z-index:900}
@@ -141,7 +141,29 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .bar-lbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
 .bar-trk{height:8px;background:#eef2f7;border-radius:999px;overflow:hidden}
 .bar-fil{height:100%;background:var(--blue);border-radius:999px}
-@media(max-width:900px){.app{flex-direction:column}.sb{width:100%;height:auto;position:static}.nav{display:flex;gap:4px;overflow-x:auto;padding:6px}.nav-g{display:none}.sb-b{display:none}.g2,.g3{grid-template-columns:1fr}.kb{grid-template-columns:repeat(5,minmax(250px,1fr))}.dash-grid{grid-template-columns:1fr!important}}
+@media(max-width:900px){
+  .app{flex-direction:column;max-width:100vw;overflow-x:hidden}
+  .main{width:100%;max-width:100vw;overflow-x:hidden}
+  .sb{width:100%;height:auto;position:sticky;top:0;z-index:50}
+  .brand{height:46px;padding:0 12px}
+  .nav{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:7px 10px;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav-g,.sb-b{display:none}
+  .nav-i{width:auto!important;flex:0 0 auto;white-space:nowrap;padding:6px 10px;margin:0;font-size:12px;gap:6px}
+  .nav-l{gap:6px}
+  .nav-i.on::before{left:8px;right:8px;top:auto;bottom:0;width:auto;height:2px;border-radius:2px}
+  .top{height:auto;min-height:48px;padding:8px 12px;gap:8px;position:static}
+  .sbox{max-width:none;min-width:0}
+  .upill .name,.upill small{max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .view{padding:14px 12px;max-width:100vw;overflow-x:hidden}
+  .ph h2{font-size:17px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px 12px}
+  .kpi-v{font-size:17px}
+  .g2,.g3,.dash-grid{grid-template-columns:1fr!important}
+  .kb{grid-template-columns:repeat(5,80vw);-webkit-overflow-scrolling:touch}
+  input[type=text],input[type=date],input[type=time],input[type=number],input[type=email],input[type=tel],input[type=password],input[type=search],select,textarea,.sbox input{font-size:16px!important}
+}
 </style>
 </head>
 <body>
