@@ -16,9 +16,15 @@ button,input,select,textarea{font-family:inherit}
 .auth-c{background:#fff;border-radius:var(--rl);padding:32px;width:100%;max-width:400px;box-shadow:var(--sh3);text-align:center}
 .auth-c h1{font-size:20px;font-weight:700;color:var(--navy-900);letter-spacing:-.3px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:10px}
 .auth-c h1::before{content:"CL";width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#0070e0,#00a3e0);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
-.auth-c p{font-size:12.5px;color:var(--tx2);margin-bottom:20px}
-.auth-err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);padding:8px 12px;border-radius:var(--r);font-size:12px;margin-bottom:12px;display:none}
+.auth-c p{font-size:12.5px;color:var(--tx2);margin-bottom:18px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:var(--rm);margin-bottom:16px}
+.auth-tab{border:none;background:transparent;padding:8px 10px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--tx2);cursor:pointer;transition:.15s}
+.auth-tab.on{background:#fff;color:var(--navy-900);box-shadow:var(--sh1)}
+.auth-form{text-align:left}
+.auth-err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);padding:8px 12px;border-radius:var(--r);font-size:12px;margin-bottom:12px;display:none;text-align:left}
 .auth-err.on{display:block}
+.auth-ok{background:var(--grn-bg);color:var(--grn);border:1px solid var(--grn-bd);padding:8px 12px;border-radius:var(--r);font-size:12px;margin-bottom:12px;display:none;text-align:left}
+.auth-ok.on{display:block}
 .auth-f{margin-top:16px;font-size:11.5px;color:var(--tx3);text-align:center}
 .app{display:none;min-height:100vh}
 .app.on{display:flex}
@@ -45,8 +51,13 @@ button,input,select,textarea{font-family:inherit}
 .sbox input:focus{outline:none;background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,112,224,.12)}
 .sbox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--tx3);fill:none;stroke-width:2}
 .top-r{display:flex;align-items:center;gap:8px}
+.upill{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border:1px solid var(--bd);border-radius:999px;background:#fff;cursor:pointer;text-align:left}
+.uav{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.upill .name{font-size:12px;font-weight:600;line-height:1.1}
+.upill small{font-size:10px;color:var(--tx3);display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border-radius:var(--r);font-size:12.5px;font-weight:600;border:1px solid var(--bd2);background:#fff;color:var(--tx);cursor:pointer;white-space:nowrap;height:30px}
 .btn:hover{background:var(--surf2);border-color:#b8c2d0}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .btn-p{background:var(--blue);color:#fff;border-color:var(--blue)}
 .btn-p:hover{background:var(--blue-h)}
 .btn-s{background:var(--grn);color:#fff;border-color:var(--grn)}
@@ -109,6 +120,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .kacts{display:flex;gap:2px;margin-top:6px}
 .kbtn{background:none;border:1px solid transparent;cursor:pointer;padding:2px 5px;border-radius:4px;font-size:11px;color:var(--tx3)}
 .kbtn:hover{background:var(--blue-l);color:var(--blue);border-color:var(--blue-l)}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.drow:last-child{border-bottom:none}
 .dz{border:2px dashed var(--bd2);border-radius:var(--rm);padding:20px;text-align:center;background:var(--surf2);cursor:pointer;transition:.15s}
 .dz:hover,.dz.over{border-color:var(--blue);background:var(--blue-t)}
 .toast{position:fixed;bottom:20px;right:22px;background:var(--navy-900);color:#fff;padding:10px 14px;border-radius:6px;font-size:12.5px;font-weight:600;box-shadow:var(--sh3);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:250;max-width:360px}
@@ -125,17 +138,33 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <div id="globalError" style="display:none;position:fixed;top:0;left:0;right:0;background:#d93025;color:#fff;padding:10px 16px;z-index:9999;font-family:monospace;font-size:12px;white-space:pre-wrap"></div>
 
-<!-- PANTALLA DE LOGIN -->
+<!-- PANTALLA DE LOGIN / REGISTRO SUPABASE -->
 <div class="auth on" id="authScreen">
   <div class="auth-c">
     <h1>Castillo Legal OS</h1>
-    <p>Inicia sesión con tu cuenta de Google para acceder al sistema sincronizado.</p>
+    <p id="authSubtitle">Inicia sesión con tu cuenta de Supabase para acceder al sistema.</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab on" id="tabLogin" onclick="setAuthMode('login')">Iniciar sesión</button>
+      <button type="button" class="auth-tab" id="tabRegister" onclick="setAuthMode('register')">Registrarse</button>
+    </div>
     <div class="auth-err" id="authError"></div>
-    <button class="btn" style="width:100%;height:42px;font-size:14px;background:#fff;border:1px solid #ddd;box-shadow:0 2px 4px rgba(0,0,0,.1)" onclick="loginWithGoogle()">
-      <svg width="18" height="18" viewBox="0 0 48 48" style="margin-right:8px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      Continuar con Google
-    </button>
-    <div class="auth-f">Si es tu primera vez, tu cuenta se creará automáticamente como Administrador.</div>
+    <div class="auth-ok" id="authSuccess"></div>
+    <form class="auth-form" onsubmit="handleAuthSubmit(event)">
+      <div class="fg" id="authNameGroup" style="display:none">
+        <label for="authName">Nombre completo</label>
+        <input type="text" id="authName" placeholder="Ej. Lic. Elmer Castillo" autocomplete="name">
+      </div>
+      <div class="fg">
+        <label for="authEmail">Correo electrónico</label>
+        <input type="email" id="authEmail" placeholder="correo@despacho.com" required autocomplete="email">
+      </div>
+      <div class="fg">
+        <label for="authPassword">Contraseña</label>
+        <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" minlength="6" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-p" id="authSubmitBtn" style="width:100%;height:40px;font-size:13.5px;margin-top:6px">Iniciar sesión</button>
+    </form>
+    <div class="auth-f" id="authFooter">Acceso seguro mediante Supabase Auth (correo y contraseña).</div>
   </div>
 </div>
 
@@ -217,8 +246,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     </section>
 
     <section class="view" id="v-documents">
-      <div class="ph"><div><h2>Documentos</h2><p>Biblioteca sincronizada con Google Drive</p></div>
-        <div class="ph-a"><button class="btn btn-p" onclick="openUploadModal()">📎 Subir a Drive</button></div>
+      <div class="ph"><div><h2>Documentos</h2><p>Biblioteca de documentos del despacho</p></div>
+        <div class="ph-a"><button class="btn btn-p" onclick="openUploadModal()">📎 Subir documento</button></div>
       </div>
       <div class="card"><div class="card-b" id="docsList"></div></div>
     </section>
@@ -250,18 +279,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
    ========================================================== */
 const SUPABASE_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentSession = null;
 let currentFirmId = null;
 let currentProfile = null;
+let authMode = 'login';
 
 /* ==========================================================
    ESTADO LOCAL
    ========================================================== */
 const DB = {
-  contacts: [], matters: [], tasks: [], events: [], timeEntries: [], 
-  expenses: [], invoices: [], funds: [], communications: [], 
+  contacts: [], matters: [], tasks: [], events: [], timeEntries: [],
+  expenses: [], invoices: [], funds: [], communications: [],
   documents: [], workflows: [], leads: [], activityLog: []
 };
 
@@ -271,7 +301,7 @@ const DB = {
 const uid = () => crypto.randomUUID();
 const today = () => new Date().toISOString().slice(0,10);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtDate = d => { if(!d) return '—'; const dt = new Date(d+'T12:00:00'); return isNaN(dt)?d:dt.toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'}); };
+const fmtDate = d => { if(!d) return '—'; const dt = new Date(d.length === 10 ? d+'T12:00:00' : d); return isNaN(dt)?d:dt.toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'}); };
 
 function toast(msg, type) {
   const t = document.getElementById('toast');
@@ -283,26 +313,92 @@ function toast(msg, type) {
 }
 
 /* ==========================================================
-   AUTENTICACIÓN
+   AUTENTICACIÓN (SOLO SUPABASE EMAIL / PASSWORD)
    ========================================================== */
-async function loginWithGoogle() {
+function setAuthMode(mode) {
+  authMode = mode;
+  const isReg = mode === 'register';
+  document.getElementById('tabLogin').classList.toggle('on', !isReg);
+  document.getElementById('tabRegister').classList.toggle('on', isReg);
+  document.getElementById('authNameGroup').style.display = isReg ? 'flex' : 'none';
+  document.getElementById('authSubtitle').textContent = isReg
+    ? 'Crea tu cuenta en Supabase para comenzar.'
+    : 'Inicia sesión con tu cuenta de Supabase para acceder al sistema.';
+  document.getElementById('authSubmitBtn').textContent = isReg ? 'Crear cuenta' : 'Iniciar sesión';
+  document.getElementById('authPassword').setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+  document.getElementById('authError').classList.remove('on');
+  document.getElementById('authSuccess').classList.remove('on');
+}
+
+async function handleAuthSubmit(e) {
+  e.preventDefault();
   const err = document.getElementById('authError');
+  const ok = document.getElementById('authSuccess');
+  const btn = document.getElementById('authSubmitBtn');
   err.classList.remove('on');
-  try {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin + window.location.pathname }
-    });
-    if (error) throw error;
-  } catch (e) {
-    err.textContent = e.message || 'Error al iniciar sesión';
+  ok.classList.remove('on');
+
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const name = document.getElementById('authName').value.trim();
+
+  if (!email || !password) {
+    err.textContent = 'Ingresa tu correo y contraseña.';
     err.classList.add('on');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = authMode === 'register' ? 'Registrando...' : 'Ingresando...';
+
+  try {
+    if (authMode === 'register') {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name || email.split('@')[0],
+            name: name || email.split('@')[0]
+          }
+        }
+      });
+      if (error) throw error;
+
+      if (data.session) {
+        currentSession = data.session;
+        document.getElementById('authScreen').classList.remove('on');
+        document.getElementById('appShell').classList.add('on');
+        await loadAllData();
+      } else {
+        ok.textContent = 'Registro exitoso. Revisa tu correo electrónico para confirmar tu cuenta antes de iniciar sesión.';
+        ok.classList.add('on');
+        setAuthMode('login');
+        ok.classList.add('on');
+      }
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+
+      currentSession = data.session;
+      document.getElementById('authScreen').classList.remove('on');
+      document.getElementById('appShell').classList.add('on');
+      await loadAllData();
+    }
+  } catch (ex) {
+    err.textContent = ex.message || 'Error de autenticación';
+    err.classList.add('on');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === 'register' ? 'Crear cuenta' : 'Iniciar sesión';
   }
 }
 
 async function doLogout() {
-  await supabase.auth.signOut();
+  await sb.auth.signOut();
   currentSession = null;
+  currentFirmId = null;
+  currentProfile = null;
   document.getElementById('appShell').classList.remove('on');
   document.getElementById('authScreen').classList.add('on');
 }
@@ -313,26 +409,24 @@ async function doLogout() {
 async function loadAllData() {
   if (!currentSession) return;
   const userId = currentSession.user.id;
-  
+
   try {
-    // 1. Cargar perfil (con rol y firma)
-    const { data: profile, error: pErr } = await supabase.from('profiles').select('*').eq('id', userId).single();
+    const { data: profile, error: pErr } = await sb.from('profiles').select('*').eq('id', userId).single();
     if (pErr) throw pErr;
-    
+
     currentProfile = profile;
     currentFirmId = profile.firm_id;
 
-    // 2. Cargar tablas asociadas a la firma
     const tables = [
-      'contacts', 'matters', 'tasks', 'events', 'time_entries', 
-      'expenses', 'invoices', 'funds', 'communications', 
+      'contacts', 'matters', 'tasks', 'events', 'time_entries',
+      'expenses', 'invoices', 'funds', 'communications',
       'documents', 'workflows', 'leads'
     ];
-    
+
     for (const table of tables) {
-      const { data, error } = await supabase.from(table).select('*').eq('firm_id', currentFirmId);
+      const { data, error } = await sb.from(table).select('*').eq('firm_id', currentFirmId);
       if (error) { console.warn(`Error loading ${table}:`, error); continue; }
-      
+
       if (table === 'contacts') DB.contacts = (data||[]).map(c => ({...c, idNum: c.id_num, phone2: c.phone2, email2: c.email2}));
       if (table === 'matters') DB.matters = (data||[]).map(m => ({...m, clientId: m.client_id, assigneeId: m.assignee_id, caseNumber: m.case_number, priority: m.priority, openDate: m.open_date}));
       if (table === 'tasks') DB.tasks = (data||[]);
@@ -340,8 +434,7 @@ async function loadAllData() {
       if (table === 'documents') DB.documents = (data||[]).map(d => ({...d, driveWebLink: d.drive_web_link, driveFileId: d.drive_file_id}));
     }
 
-    // 3. Cargar datos de la firma
-    const { data: firm } = await supabase.from('firms').select('*').eq('id', currentFirmId).single();
+    const { data: firm } = await sb.from('firms').select('*').eq('id', currentFirmId).single();
     if (firm) {
       document.getElementById('firmNameSide').textContent = firm.name || 'Castillo Legal';
       document.getElementById('firmNameSide2').textContent = firm.name || 'Castillo Legal';
@@ -349,13 +442,12 @@ async function loadAllData() {
       document.getElementById('setRNC').value = firm.rnc || '';
     }
 
-    console.log('Datos sincronizados.');
     renderAll();
     applyRoleUI();
 
   } catch (e) {
     console.error('Error en carga:', e);
-    toast('Error al cargar datos. Revisa la consola.', 'err');
+    toast('Error al cargar datos: ' + (e.message || 'Revisa la consola.'), 'err');
   }
 }
 
@@ -364,15 +456,15 @@ async function loadAllData() {
    ========================================================== */
 async function saveToSupabase(table, data, id = null) {
   if (!currentFirmId) throw new Error('Sin firma asignada');
-  
+
   const record = { ...data, firm_id: currentFirmId };
   delete record.id;
 
   if (id) {
-    const { error } = await supabase.from(table).update(record).eq('id', id).eq('firm_id', currentFirmId);
+    const { error } = await sb.from(table).update(record).eq('id', id).eq('firm_id', currentFirmId);
     if (error) throw error;
   } else {
-    const { error } = await supabase.from(table).insert(record);
+    const { error } = await sb.from(table).insert(record);
     if (error) throw error;
   }
 }
@@ -381,30 +473,33 @@ async function saveToSupabase(table, data, id = null) {
    LÓGICA DE PERMISOS (ROLES)
    ========================================================== */
 function currentUser() {
-  return currentProfile || { role: 'paralegal', name: 'Cargando...' };
+  if (currentProfile) return currentProfile;
+  const metaName = currentSession?.user?.user_metadata?.full_name || currentSession?.user?.email || 'Usuario';
+  return { role: 'paralegal', name: metaName };
 }
 
 function can(action) {
   const role = currentUser().role;
   if (role === 'admin') return true;
   if (role === 'abogado') return action !== 'manageUsers';
-  
-  // Paralegal, Secretaria, Asistente
+
   const restricted = ['seeFinancials', 'deleteMatter', 'deleteContact', 'deleteTask', 'deleteInvoice', 'manageUsers'];
   if (restricted.includes(action)) return false;
   return true;
 }
 
 function applyRoleUI() {
-  const role = currentUser().role;
+  const user = currentUser();
+  const role = user.role || 'admin';
   const isRestricted = ['paralegal', 'secretaria', 'asistente'].includes(role);
 
-  document.getElementById('navBilling').style.display = isRestricted ? 'none' : 'block';
-  document.getElementById('navFunds').style.display = isRestricted ? 'none' : 'block';
-  document.getElementById('navTime').style.display = isRestricted ? 'none' : 'block';
+  document.getElementById('navBilling').style.display = isRestricted ? 'none' : 'flex';
+  document.getElementById('navFunds').style.display = isRestricted ? 'none' : 'flex';
+  document.getElementById('navTime').style.display = isRestricted ? 'none' : 'flex';
 
-  document.getElementById('uAvatar').textContent = currentUser().name.charAt(0).toUpperCase();
-  document.getElementById('uName').textContent = currentUser().name;
+  const displayName = user.name || currentSession?.user?.email || 'Usuario';
+  document.getElementById('uAvatar').textContent = displayName.charAt(0).toUpperCase();
+  document.getElementById('uName').textContent = displayName;
   document.getElementById('uRole').textContent = role.toUpperCase();
   document.getElementById('userRoleDisplay').textContent = 'Rol: ' + role;
 }
@@ -413,11 +508,16 @@ function applyRoleUI() {
    NAVEGACIÓN Y RENDERIZADO
    ========================================================== */
 function go(view, btn) {
+  const target = document.getElementById('v-' + view);
+  if (!target) {
+    toast('Módulo en desarrollo', 'err');
+    return;
+  }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
-  document.getElementById('v-' + view)?.classList.add('on');
+  target.classList.add('on');
   document.querySelectorAll('.nav-i').forEach(b => b.classList.remove('on'));
   if (btn) btn.classList.add('on');
-  
+
   if (view === 'dashboard') renderDashboard();
   if (view === 'contacts') renderContacts();
   if (view === 'matters') renderMatters();
@@ -437,12 +537,18 @@ function renderDashboard() {
     <div class="kpi"><div class="kpi-l">Contactos</div><div class="kpi-v">${DB.contacts.length}</div></div>
     <div class="kpi"><div class="kpi-l">Documentos</div><div class="kpi-v">${DB.documents.length}</div></div>
   `;
+  document.getElementById('bgMatters').textContent = DB.matters.length;
+  document.getElementById('bgEvents').textContent = DB.events.length;
+  document.getElementById('bgTasks').textContent = DB.tasks.length;
+  document.getElementById('bgLeads').textContent = DB.leads.length;
 }
 
-function renderContacts() {
+function renderContacts(filter = '') {
   const tbody = document.getElementById('contactsBody');
   if (!tbody) return;
-  tbody.innerHTML = DB.contacts.map(c => `
+  const q = filter.toLowerCase();
+  const list = q ? DB.contacts.filter(c => (c.name||'').toLowerCase().includes(q) || (c.idNum||'').toLowerCase().includes(q)) : DB.contacts;
+  tbody.innerHTML = list.map(c => `
     <tr>
       <td><strong>${esc(c.name)}</strong></td>
       <td><span class="pill pill-b">${esc(c.role)}</span></td>
@@ -456,10 +562,12 @@ function renderContacts() {
   `).join('') || '<tr><td colspan="5"><div class="empty">No hay contactos.</div></td></tr>';
 }
 
-function renderMatters() {
+function renderMatters(filter = '') {
   const div = document.getElementById('mattersKanban');
   if (!div) return;
-  div.innerHTML = DB.matters.map(m => `
+  const q = filter.toLowerCase();
+  const list = q ? DB.matters.filter(m => (m.code||'').toLowerCase().includes(q) || (m.description||'').toLowerCase().includes(q)) : DB.matters;
+  div.innerHTML = list.map(m => `
     <div class="kcard">
       <strong>${esc(m.code)}</strong>
       <div class="kc-cl">${esc(m.description || 'Sin descripción')}</div>
@@ -482,10 +590,35 @@ function renderDocs() {
     <div class="drow">
       <div class="dinfo"><strong>${esc(d.name)}</strong><br><small>Subido: ${fmtDate(d.created_at)}</small></div>
       <div class="dacts">
-        <a href="${d.driveWebLink}" target="_blank" class="btn btn-sm">Abrir en Drive</a>
+        ${d.driveWebLink ? `<a href="${esc(d.driveWebLink)}" target="_blank" rel="noopener" class="btn btn-sm">Abrir enlace</a>` : ''}
       </div>
     </div>
   `).join('') || '<div class="empty">No hay documentos.</div>';
+}
+
+function globalSearch(val) {
+  renderContacts(val);
+  renderMatters(val);
+}
+
+function toggleUserMenu() {
+  const u = currentUser();
+  toast(`${u.name || 'Usuario'} (${u.role || 'admin'})`);
+}
+
+async function saveSettings() {
+  if (!currentFirmId) return toast('Sin firma asignada', 'err');
+  const name = document.getElementById('setName').value.trim();
+  const rnc = document.getElementById('setRNC').value.trim();
+  try {
+    const { error } = await sb.from('firms').update({ name, rnc }).eq('id', currentFirmId);
+    if (error) throw error;
+    document.getElementById('firmNameSide').textContent = name || 'Castillo Legal';
+    document.getElementById('firmNameSide2').textContent = name || 'Castillo Legal';
+    toast('Configuración guardada', 'ok');
+  } catch (e) {
+    toast('Error: ' + e.message, 'err');
+  }
 }
 
 /* ==========================================================
@@ -522,7 +655,7 @@ function openContactModal(id) {
 async function saveContact(id) {
   const name = document.getElementById('cName').value.trim();
   if (!name) return toast('Nombre obligatorio', 'err');
-  
+
   const data = {
     name,
     role: document.getElementById('cRole').value,
@@ -539,11 +672,21 @@ async function saveContact(id) {
   } catch (e) { toast('Error: ' + e.message, 'err'); }
 }
 
-async function deleteContact(id) {
+function deleteContact(id) {
   if (!can('deleteContact')) return;
-  if (!confirm('¿Eliminar contacto?')) return;
+  openModal(`
+    <div class="mbox">
+      <div class="mh"><h3>Eliminar contacto</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mb"><p>¿Confirmas que deseas eliminar este contacto de forma permanente?</p></div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-d" onclick="confirmDeleteContact('${id}')">Eliminar</button></div>
+    </div>
+  `);
+}
+
+async function confirmDeleteContact(id) {
   try {
-    await supabase.from('contacts').delete().eq('id', id).eq('firm_id', currentFirmId);
+    await sb.from('contacts').delete().eq('id', id).eq('firm_id', currentFirmId);
+    closeModal();
     await loadAllData();
     toast('Contacto eliminado', 'ok');
   } catch (e) { toast('Error: ' + e.message, 'err'); }
@@ -569,7 +712,7 @@ function openMatterModal(id) {
 async function saveMatter(id) {
   const code = document.getElementById('mCode').value.trim();
   if (!code) return toast('Código obligatorio', 'err');
-  
+
   const data = {
     code,
     practice: document.getElementById('mPractice').value,
@@ -584,23 +727,33 @@ async function saveMatter(id) {
   } catch (e) { toast('Error: ' + e.message, 'err'); }
 }
 
-async function deleteMatter(id) {
+function deleteMatter(id) {
   if (!can('deleteMatter')) return;
-  if (!confirm('¿Eliminar expediente?')) return;
+  openModal(`
+    <div class="mbox">
+      <div class="mh"><h3>Eliminar expediente</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mb"><p>¿Confirmas que deseas eliminar este expediente de forma permanente?</p></div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-d" onclick="confirmDeleteMatter('${id}')">Eliminar</button></div>
+    </div>
+  `);
+}
+
+async function confirmDeleteMatter(id) {
   try {
-    await supabase.from('matters').delete().eq('id', id).eq('firm_id', currentFirmId);
+    await sb.from('matters').delete().eq('id', id).eq('firm_id', currentFirmId);
+    closeModal();
     await loadAllData();
     toast('Expediente eliminado', 'ok');
   } catch (e) { toast('Error: ' + e.message, 'err'); }
 }
 
 /* ==========================================================
-   SUBIDA A GOOGLE DRIVE (EDGE FUNCTION)
+   SUBIDA DE DOCUMENTOS (SUPABASE STORAGE)
    ========================================================== */
 function openUploadModal() {
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>Subir a Google Drive</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Subir documento</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="fg"><label>Expediente</label><select id="upMatter">${DB.matters.map(m => `<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
         <div class="dz" onclick="document.getElementById('upFile').click()">
@@ -617,46 +770,39 @@ async function handleFileUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   const matterId = document.getElementById('upMatter').value;
-  
+
   if (!matterId) return toast('Selecciona un expediente', 'err');
 
-  toast('Subiendo a Drive...');
-  
+  toast('Subiendo archivo a Supabase...');
+
   try {
-    // Llamada a la Edge Function de Supabase
-    // Necesitas crear la función "upload-to-drive" en tu panel de Supabase.
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('folderId', 'TU_DRIVE_FOLDER_ID'); // Opcional: ID de carpeta de Drive
+    const filePath = `${currentFirmId}/${matterId}/${Date.now()}_${file.name}`;
+    const { error: upErr } = await sb.storage.from('documents').upload(filePath, file);
+    if (upErr) throw upErr;
 
-    const { data, error } = await supabase.functions.invoke('upload-to-drive', {
-      body: formData
-    });
+    const { data: pubData } = sb.storage.from('documents').getPublicUrl(filePath);
 
-    if (error) throw error;
-
-    // Guardar registro en la tabla documents
     const docRecord = {
       firm_id: currentFirmId,
       matter_id: matterId,
       name: file.name,
-      drive_file_id: data.fileId,
-      drive_web_link: data.webViewLink,
+      drive_file_id: filePath,
+      drive_web_link: pubData?.publicUrl || '',
       size: file.size,
       type: 'upload',
       version: 1
     };
 
-    const { error: dbErr } = await supabase.from('documents').insert(docRecord);
+    const { error: dbErr } = await sb.from('documents').insert(docRecord);
     if (dbErr) throw dbErr;
 
-    toast('Documento subido a Drive', 'ok');
+    toast('Documento guardado en Supabase', 'ok');
     await loadAllData();
     closeModal();
 
   } catch (e) {
     console.error(e);
-    toast('Error al subir a Drive. Revisa la Edge Function. ' + e.message, 'err');
+    toast('Error al subir documento: ' + e.message, 'err');
   }
 }
 
@@ -664,9 +810,10 @@ async function handleFileUpload(event) {
    INICIALIZACIÓN
    ========================================================== */
 window.addEventListener('load', async () => {
-  const { data: { session } } = await supabase.auth.getSession();
+  document.getElementById('sideDate').textContent = fmtDate(today());
+  const { data: { session } } = await sb.auth.getSession();
   currentSession = session;
-  
+
   if (session) {
     document.getElementById('authScreen').classList.remove('on');
     document.getElementById('appShell').classList.add('on');
@@ -676,7 +823,7 @@ window.addEventListener('load', async () => {
   }
 });
 
-supabase.auth.onAuthStateChange(async (_event, session) => {
+sb.auth.onAuthStateChange(async (_event, session) => {
   currentSession = session;
   if (session) {
     document.getElementById('authScreen').classList.remove('on');
@@ -688,14 +835,12 @@ supabase.auth.onAuthStateChange(async (_event, session) => {
   }
 });
 
-// Exponer funciones globales necesarias para los eventos onclick
 Object.assign(window, {
-  loginWithGoogle, doLogout, go, openModal, closeModal,
-  openContactModal, saveContact, deleteContact, 
-  openMatterModal, saveMatter, deleteMatter,
-  openUploadModal, handleFileUpload
+  setAuthMode, handleAuthSubmit, doLogout, go, openModal, closeModal,
+  openContactModal, saveContact, deleteContact, confirmDeleteContact,
+  openMatterModal, saveMatter, deleteMatter, confirmDeleteMatter,
+  openUploadModal, handleFileUpload, globalSearch, toggleUserMenu, saveSettings
 });
-
 </script>
 </body>
 </html>
