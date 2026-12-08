@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Castillo Legal OS 2.0</title>
+<meta name="theme-color" content="#101d31">
+<style>
+:root{--navy-950:#0b1729;--navy-900:#101d31;--navy-800:#1d3350;--blue:#0070e0;--blue-h:#005bc2;--blue-l:#e7f1fc;--blue-t:#f2f7fe;--bg:#f5f7fa;--surf:#fff;--surf2:#fafbfd;--bd:#dfe4ec;--bd2:#c9d1dc;--tx:#1a2533;--tx2:#5a6678;--tx3:#8993a4;--red:#d93025;--red-bg:#fce8e6;--red-bd:#f3c4c0;--amb:#b06000;--amb-bg:#fef6e3;--amb-bd:#f0d69a;--grn:#188038;--grn-bg:#e6f4ea;--grn-bd:#b7e0c1;--purp:#6e3ff3;--purp-bg:#f1ecfe;--r:5px;--rm:8px;--rl:12px;--sh1:0 1px 2px rgba(15,27,45,.04);--sh2:0 4px 12px rgba(15,27,45,.10);--sh3:0 12px 32px rgba(15,27,45,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+.auth{position:fixed;inset:0;background:linear-gradient(135deg,#0b1729,#101d31 60%,#0a2239);display:none;place-items:center;padding:20px;z-index:900}
+.auth.on{display:grid}
+.auth-c{background:#fff;border-radius:var(--rl);padding:32px;width:100%;max-width:400px;box-shadow:var(--sh3)}
+.auth-c h1{font-size:20px;font-weight:700;color:var(--navy-900);letter-spacing:-.3px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.auth-c h1::before{content:"CL";width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#0070e0,#00a3e0);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
+.auth-c p{font-size:12.5px;color:var(--tx2);margin-bottom:20px}
+.auth-err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);padding:8px 12px;border-radius:var(--r);font-size:12px;margin-bottom:12px;display:none}
+.auth-err.on{display:block}
+.auth-f{margin-top:16px;font-size:11.5px;color:var(--tx3);text-align:center}
+.app{display:none;min-height:100vh}
+.app.on{display:flex}
+.sb{width:236px;background:var(--navy-900);color:#fff;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;z-index:40}
+.brand{height:56px;padding:0 16px;background:var(--navy-950);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.brand-l{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#0070e0,#00a3e0);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.brand-m strong{display:block;font-size:13.5px;font-weight:700;line-height:1.15}
+.brand-m span{display:block;font-size:10px;color:#7d94ad;margin-top:1px}
+.nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nav-g{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#5f7893;padding:12px 12px 5px}
+.nav-i{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;margin-bottom:1px;background:transparent;border:none;border-radius:6px;color:#bfcfe1;font-size:12.5px;font-weight:500;cursor:pointer;transition:.12s;position:relative;text-align:left}
+.nav-l{display:flex;align-items:center;gap:9px;min-width:0}
+.nav-i svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+.nav-i:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-i.on{background:rgba(0,112,224,.18);color:#fff;font-weight:600}
+.nav-i.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--blue);border-radius:0 2px 2px 0}
+.nav-b{background:rgba(255,255,255,.12);color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;min-width:20px;text-align:center}
+.nav-i.on .nav-b{background:rgba(255,255,255,.22)}
+.sb-b{padding:12px 14px;border-top:1px solid rgba(255,255,255,.06);background:var(--navy-950);font-size:11px;color:#7d94ad}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:56px;background:var(--surf);border-bottom:1px solid var(--bd);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:30}
+.sbox{position:relative;flex:1;max-width:420px}
+.sbox input{width:100%;padding:6px 12px 6px 32px;border-radius:6px;border:1px solid var(--bd);background:var(--surf2);font-size:12.5px}
+.sbox input:focus{outline:none;background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,112,224,.12)}
+.sbox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--tx3);fill:none;stroke-width:2}
+.top-r{display:flex;align-items:center;gap:8px}
+.timer{display:inline-flex;align-items:center;gap:7px;background:var(--surf2);border:1px solid var(--bd);border-radius:6px;padding:3px 8px 3px 10px;font-size:12px;height:30px}
+.timer.run{background:var(--grn-bg);border-color:var(--grn-bd);color:var(--grn)}
+.timer-c{font-weight:700;font-variant-numeric:tabular-nums;font-size:12px}
+.timer-b{background:var(--blue);color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer}
+.timer-b:hover{background:var(--blue-h)}
+.timer-b.stop{background:var(--red)}
+.bell{position:relative;background:var(--surf2);border:1px solid var(--bd);border-radius:6px;width:32px;height:32px;display:grid;place-items:center;cursor:pointer}
+.bell:hover{background:var(--blue-l);border-color:var(--blue)}
+.bell svg{width:16px;height:16px;stroke:var(--tx2);fill:none;stroke-width:1.8}
+.bell.alert svg{stroke:var(--red)}
+#notifCount{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9.5px;font-weight:800;min-width:15px;height:15px;border-radius:999px;display:none;align-items:center;justify-content:center;padding:0 4px}
+#notifCount.on{display:flex}
+.npanel{position:absolute;right:0;top:calc(100% + 6px);width:360px;max-height:460px;overflow-y:auto;background:#fff;border:1px solid var(--bd);border-radius:var(--rm);box-shadow:var(--sh2);padding:6px;display:none;z-index:60}
+.npanel.on{display:block}
+.npanel-h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--bd);margin-bottom:4px}
+.npanel-h strong{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.npanel-h button{background:none;border:none;cursor:pointer;color:var(--blue);font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px}
+.nitem{padding:10px 12px;border-radius:6px;border-left:3px solid var(--blue);margin-bottom:4px;font-size:12px;background:var(--surf2);cursor:pointer;position:relative}
+.nitem:hover{background:var(--blue-l)}
+.nitem.over{border-left-color:var(--red);background:var(--red-bg)}
+.nitem.soon{border-left-color:var(--amb);background:var(--amb-bg)}
+.nitem.read{opacity:.55;border-left-color:#ccc}
+.nitem-t{font-weight:700;color:var(--navy-900);margin-bottom:2px;font-size:12.5px;padding-right:60px}
+.nitem-m{font-size:11px;color:var(--tx2)}
+.nitem-g{position:absolute;top:8px;right:8px;font-size:8.5px;font-weight:800;text-transform:uppercase;padding:2px 5px;border-radius:3px;background:#fff;border:1px solid var(--bd);color:var(--tx3)}
+.nitem-g.task{color:var(--purp);background:var(--purp-bg)}
+.nitem-g.event{color:var(--blue);background:var(--blue-l)}
+.upill{display:inline-flex;align-items:center;gap:7px;background:var(--surf2);border:1px solid var(--bd);border-radius:6px;padding:2px 8px 2px 2px;cursor:pointer;font-size:12px;height:32px}
+.upill:hover{background:var(--blue-l);border-color:var(--blue)}
+.uav{width:26px;height:26px;border-radius:5px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+.uav.admin,.uav.senior{background:var(--navy-800)}
+.uav.paralegal{background:#00a389}
+.upill small{display:block;font-size:9px;color:var(--tx3);text-transform:uppercase;font-weight:700;line-height:1}
+.upill .name{font-weight:600;color:var(--tx);font-size:11.5px;line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border-radius:var(--r);font-size:12.5px;font-weight:600;border:1px solid var(--bd2);background:#fff;color:var(--tx);cursor:pointer;white-space:nowrap;height:30px}
+.btn:hover{background:var(--surf2);border-color:#b8c2d0}
+.btn-p{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-p:hover{background:var(--blue-h)}
+.btn-s{background:var(--grn);color:#fff;border-color:var(--grn)}
+.btn-d{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.btn-sm{padding:3px 8px;font-size:11.5px;height:24px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.view{display:none;padding:20px 24px;max-width:1500px;width:100%;margin:0 auto}
+.view.on{display:block}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.ph h2{font-size:19px;font-weight:700;color:var(--navy-900);letter-spacing:-.3px}
+.ph p{font-size:12.5px;color:var(--tx2);margin-top:2px}
+.ph-a{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm);padding:14px 16px;box-shadow:var(--sh1)}
+.kpi-l{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--tx3);letter-spacing:.5px}
+.kpi-v{font-size:22px;font-weight:800;color:var(--navy-900);margin:5px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.kpi-s{font-size:11.5px;color:var(--tx2)}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm);box-shadow:var(--sh1);overflow:hidden;margin-bottom:16px}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--bd);background:var(--surf2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:46px}
+.card-h h3{font-size:13px;font-weight:700;color:var(--navy-900)}
+.card-b{padding:14px 16px}
+.card-b.t{padding:10px 16px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:12.5px}
+th{padding:9px 14px;background:var(--surf2);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--tx2);border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--blue-t)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;line-height:1.5}
+.pill-b{background:var(--blue-l);color:var(--blue)}
+.pill-g{background:var(--grn-bg);color:var(--grn)}
+.pill-a{background:var(--amb-bg);color:var(--amb)}
+.pill-r{background:var(--red-bg);color:var(--red)}
+.pill-p{background:var(--purp-bg);color:var(--purp)}
+.pill-x{background:#eef1f5;color:var(--tx2)}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=email],input[type=tel],input[type=password],input[type=search],input[type=file],select,textarea{padding:6px 10px;border:1px solid var(--bd2);border-radius:var(--r);font-size:12.5px;color:var(--tx);background:#fff;width:100%;transition:.12s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,112,224,.13)}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.fg label{font-size:11.5px;font-weight:600;color:var(--tx)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.inl{display:flex;gap:8px;align-items:center}
+.mbg{position:fixed;inset:0;background:rgba(8,17,32,.55);display:none;place-items:center;padding:16px;z-index:120;backdrop-filter:blur(2px)}
+.mbg.on{display:grid}
+.mbox{background:#fff;border-radius:var(--rl);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh3)}
+.mbox.lg{max-width:820px}
+.mbox.xl{max-width:1000px}
+.mh{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2;border-radius:var(--rl) var(--rl) 0 0}
+.mh h3{font-size:15px;font-weight:700;color:var(--navy-900)}
+.mb{padding:16px 18px}
+.mf{padding:11px 18px;border-top:1px solid var(--bd);background:var(--surf2);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;border-radius:0 0 var(--rl) var(--rl)}
+.kb{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
+.kc{background:#eef2f7;border-radius:var(--rm);padding:8px;min-height:440px;display:flex;flex-direction:column;gap:8px;border:2px dashed transparent}
+.kc.over{background:var(--blue-l);border-color:var(--blue)}
+.kc-h{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:11px;font-weight:700;color:var(--navy-900);text-transform:uppercase}
+.kcard{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:10px 11px;box-shadow:var(--sh1);cursor:grab;position:relative}
+.kcard:hover{border-color:var(--blue);box-shadow:var(--sh1)}
+.kcard strong{display:block;color:var(--blue);font-size:12px;margin-bottom:2px}
+.kcard .kc-cl{font-weight:600;font-size:12.5px;margin-bottom:4px}
+.kcard .kc-d{font-size:11.5px;color:var(--tx2)}
+.kcard .kc-f{display:flex;justify-content:space-between;margin-top:7px;padding-top:6px;border-top:1px dashed var(--bd);font-size:10.5px;color:var(--tx3)}
+.kacts{display:flex;gap:2px;margin-top:6px}
+.kbtn{background:none;border:1px solid transparent;cursor:pointer;padding:2px 5px;border-radius:4px;font-size:11px;color:var(--tx3)}
+.kbtn:hover{background:var(--blue-l);color:var(--blue);border-color:var(--blue-l)}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.calnav{display:flex;gap:6px;align-items:center}
+.calt{font-size:15px;font-weight:700;color:var(--navy-900);min-width:180px;text-align:center}
+.calg{background:#fff;border:1px solid var(--bd);border-radius:var(--rm);overflow:hidden}
+.caldw{display:grid;grid-template-columns:repeat(7,1fr);background:var(--surf2);border-bottom:1px solid var(--bd)}
+.caldw div{padding:8px 10px;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--tx2);text-align:center}
+.calb{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(90px,auto)}
+.cald{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:6px 8px;min-height:90px;font-size:11.5px;position:relative;cursor:pointer;transition:.1s}
+.cald:nth-child(7n){border-right:none}
+.cald:hover{background:var(--blue-t)}
+.cald.ot{background:var(--surf2);color:var(--tx3)}
+.cald.td{background:var(--blue-l);font-weight:700}
+.caldn{font-size:11px;font-weight:700;color:var(--navy-900);margin-bottom:2px}
+.cald.ot .caldn{color:var(--tx3);font-weight:500}
+.calev{font-size:10px;padding:1px 4px;border-radius:3px;margin-bottom:2px;background:var(--blue);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calev.done{background:var(--tx3);text-decoration:line-through;opacity:.6}
+.calev.task{background:var(--purp)}
+.calwv{background:#fff;border:1px solid var(--bd);border-radius:var(--rm);overflow:auto}
+.calwv table{width:100%}
+.calwv th{padding:8px 6px;font-size:10.5px;font-weight:700;text-transform:uppercase;background:var(--surf2);border-bottom:1px solid var(--bd)}
+.calwv td{padding:4px;border-right:1px solid var(--bd);vertical-align:top;min-height:60px;font-size:11px}
+.calwv td:last-child{border-right:none}
+.dlist{display:flex;flex-direction:column;gap:8px}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--surf2)}
+.drow:hover{background:#fff;border-color:var(--blue)}
+.dinfo{flex:1;min-width:0}
+.dinfo strong{display:block;font-size:12.5px;color:var(--navy-900);margin-bottom:2px}
+.dinfo small{font-size:10.5px;color:var(--tx3)}
+.dacts{display:flex;gap:4px;flex-shrink:0}
+.dthumb{width:36px;height:36px;border-radius:4px;background:var(--blue-l);display:grid;place-items:center;font-size:16px;margin-right:10px;flex-shrink:0}
+.dz{border:2px dashed var(--bd2);border-radius:var(--rm);padding:20px;text-align:center;background:var(--surf2);cursor:pointer;transition:.15s}
+.dz:hover,.dz.over{border-color:var(--blue);background:var(--blue-t)}
+.sig{background:#fff;border:1px solid var(--bd2);border-radius:var(--r);cursor:crosshair;touch-action:none;width:100%;height:180px;display:block}
+.cbar{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11.5px}
+.cbar-l{width:110px;flex-shrink:0;color:var(--tx2);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar-t{flex:1;background:#e5e9f0;border-radius:3px;height:16px;position:relative;overflow:hidden}
+.cbar-f{height:100%;background:var(--blue);border-radius:3px;transition:width .3s ease}
+.cbar-f.amber{background:var(--amb)}
+.cbar-f.red{background:var(--red)}
+.cbar-f.green{background:var(--grn)}
+.cbar-v{width:70px;flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:11px}
+.toast{position:fixed;bottom:20px;right:22px;background:var(--navy-900);color:#fff;padding:10px 14px;border-radius:6px;font-size:12.5px;font-weight:600;box-shadow:var(--sh3);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:250;max-width:360px}
+.toast.on{opacity:1;transform:translateY(0)}
+.toast.err{background:var(--red)}
+.toast.ok{background:var(--grn)}
+.empty{padding:24px;text-align:center;color:var(--tx3);font-size:12px}
+.banner{background:var(--amb-bg);border:1px solid var(--amb-bd);color:#6a4a00;padding:9px 14px;border-radius:6px;font-size:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.banner.blue{background:var(--blue-l);border-color:#c5ddf5;color:var(--navy-800)}
+.banner.red{background:var(--red-bg);border-color:var(--red-bd);color:#8a1a00}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,112,224,0)}50%{box-shadow:0 0 0 4px rgba(0,112,224,.35)}}
+.hl{animation:pulse 1.5s ease-in-out;background:var(--blue-t)!important}
+@media(max-width:900px){
+  .app{flex-direction:column}
+  .sb{width:100%;height:auto;position:sticky;top:0;z-index:45;padding-top:env(safe-area-inset-top)}
+  .brand{height:48px;padding:0 14px}
+  .nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav-g,.sb-b{display:none}
+  .nav-i{width:auto;flex-shrink:0;white-space:nowrap;padding:8px 12px;margin-bottom:0;font-size:13px;gap:8px;min-height:38px}
+  .nav-i svg{width:18px;height:18px}
+  .nav-i.on::before{left:8px;right:8px;top:auto;bottom:0;width:auto;height:3px;border-radius:2px 2px 0 0}
+  .g2,.g3,.dash-grid,.rep-grid{grid-template-columns:1fr!important}
+  .kb{grid-template-columns:repeat(5,minmax(260px,1fr))}
+  .top{height:auto;flex-wrap:wrap;padding:10px 14px;gap:10px;position:static}
+  .sbox{max-width:none;width:100%;order:2}
+  .top-r{width:100%;justify-content:space-between;order:1;gap:6px;flex-wrap:wrap}
+  .timer{flex:1;min-width:0;height:36px;padding:4px 8px}
+  .timer select{max-width:110px!important;height:26px!important}
+  .timer-b,.bell,.upill{min-height:36px}
+  .bell{width:38px;height:36px}
+  .bell svg{width:18px;height:18px}
+  .upill{height:36px;padding:3px 8px 3px 3px}
+  .uav{width:28px;height:28px}
+}
+@media(max-width:600px){
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .view{padding:14px 14px 28px}
+  .ph h2{font-size:18px}
+  .ph-a{width:100%}
+  .ph-a .btn{flex:1;min-height:38px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px}
+  .kpi-v{font-size:19px}
+  .btn{min-height:36px;padding:6px 12px;font-size:13px}
+  .btn-sm{min-height:30px;padding:4px 9px;font-size:12px}
+  input[type=text],input[type=date],input[type=time],input[type=number],input[type=email],input[type=tel],input[type=password],input[type=search],select,textarea{font-size:16px!important;min-height:38px}
+  .sbox input{font-size:16px!important;padding:8px 12px 8px 36px}
+  .sbox svg{width:16px;height:16px;left:12px}
+  .npanel{position:fixed;left:12px;right:12px;top:auto;width:auto;max-height:70vh;z-index:100}
+  .mbg{padding:10px;align-items:flex-end}
+  .mbox{max-height:90dvh;border-radius:14px}
+  .caldw div{padding:6px 2px;font-size:10px}
+  .cald{min-height:58px;padding:4px;font-size:11px}
+  .calev{font-size:9.5px;padding:2px 3px}
+  .inv-line{grid-template-columns:1fr 64px 96px!important;gap:6px!important}
+  .auth-c{padding:24px 20px}
+}
+</style>
+</head>
+<body>
+
+<div id="globalError" style="display:none;position:fixed;top:0;left:0;right:0;background:#d93025;color:#fff;padding:10px 16px;z-index:9999;font-family:monospace;font-size:12px;white-space:pre-wrap"></div>
+
+<div class="auth" id="setupScreen">
+  <div class="auth-c">
+    <h1>Cuenta local</h1>
+    <p>Crea una cuenta local o omite este paso hasta conectar Supabase.</p>
+    <div class="auth-err" id="setupError"></div>
+    <div class="fg"><label>Nombre completo</label><input type="text" id="setupName" autocomplete="name"></div>
+    <div class="fg"><label>Correo (será tu usuario)</label><input type="email" id="setupEmail" autocomplete="email"></div>
+    <div class="fg"><label>Contraseña (mín. 8 caracteres)</label><input type="password" id="setupPassword" autocomplete="new-password"></div>
+    <div class="fg"><label>Confirmar contraseña</label><input type="password" id="setupPassword2" autocomplete="new-password"></div>
+    <button class="btn btn-p" style="width:100%;height:38px;font-size:13px" onclick="doSetup()">Crear cuenta y comenzar</button>
+    <button class="btn" style="width:100%;height:36px;font-size:12.5px;margin-top:8px" onclick="skipAuth()">Omitir por ahora (modo local)</button>
+    <div class="auth-f"><a href="#" onclick="event.preventDefault();showLoginScreen()" style="color:var(--blue);text-decoration:none">← Volver al inicio de sesión</a></div>
+  </div>
+</div>
+
+<div class="auth" id="loginScreen">
+  <div class="auth-c">
+    <h1>Castillo Legal OS</h1>
+    <p>Inicia sesión con tu cuenta de Supabase o en modo local.</p>
+    <div id="loginModeBadge" style="margin-bottom:12px"></div>
+    <div class="auth-err" id="loginError"></div>
+    <div class="fg"><label>Correo</label><input type="email" id="loginEmail" autocomplete="username"></div>
+    <div class="fg"><label>Contraseña</label><input type="password" id="loginPassword" autocomplete="current-password" onkeypress="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-p" style="width:100%;height:38px;font-size:13px" onclick="doLogin()">Iniciar sesión</button>
+    <button class="btn" style="width:100%;height:36px;font-size:12.5px;margin-top:8px" onclick="skipAuth()">Omitir por ahora (entrar en modo local)</button>
+    <div class="auth-f" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+      <a href="#" onclick="event.preventDefault();openSupabaseModal()" style="color:var(--blue);text-decoration:none">⚙ Configurar Supabase</a>
+      <a href="#" onclick="event.preventDefault();showSetupScreen()" style="color:var(--tx2);text-decoration:none">Crear cuenta local</a>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="appShell">
+  <aside class="sb">
+    <div class="brand">
+      <div class="brand-l">CL</div>
+      <div class="brand-m"><strong id="firmNameSide">Castillo Legal</strong><span>Clio Suite 2.0</span></div>
+    </div>
+    <div class="nav">
+      <div class="nav-g">Operación</div>
+      <button class="nav-i on" data-view="dashboard" onclick="go('dashboard',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Panel</span><span class="nav-b" id="bgEvents">0</span></button>
+      <button class="nav-i" data-view="calendar" onclick="go('calendar',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</span></button>
+      <button class="nav-i" data-view="intake" onclick="go('intake',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Admisión</span><span class="nav-b" id="bgLeads">0</span></button>
+      <button class="nav-i" data-view="matters" onclick="go('matters',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Expedientes</span><span class="nav-b" id="bgMatters">0</span></button>
+      <button class="nav-i" data-view="tasks" onclick="go('tasks',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tareas</span><span class="nav-b" id="bgTasks">0</span></button>
+      <div class="nav-g">Registro</div>
+      <button class="nav-i" data-view="time" onclick="go('time',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Tiempo y Gastos</span></button>
+      <button class="nav-i" data-view="contacts" onclick="go('contacts',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Contactos</span></button>
+      <button class="nav-i" data-view="documents" onclick="go('documents',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Documentos</span></button>
+      <div class="nav-g">Finanzas</div>
+      <button class="nav-i" data-view="billing" onclick="go('billing',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Facturación</span></button>
+      <button class="nav-i" data-view="funds" onclick="go('funds',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Fondos</span></button>
+      <button class="nav-i" data-view="reports" onclick="go('reports',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reportes</span></button>
+      <div class="nav-g">Sistema</div>
+      <button class="nav-i" data-view="settings" onclick="go('settings',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>Configuración</span></button>
+    </div>
+    <div class="sb-b">
+      <div><strong id="firmNameSide2">Castillo Law Firm</strong></div>
+      <div id="sideDate" style="color:#7dd3fc;margin-top:2px"></div>
+      <button class="btn" style="width:100%;margin-top:8px;background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.12);font-size:11px" onclick="doLogout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="sbox">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearch" placeholder="Buscar y verificar conflictos..." oninput="globalSearch(this.value)">
+      </div>
+      <div class="top-r">
+        <div class="timer" id="timerBox">
+          <span class="timer-c" id="timerClock">00:00:00</span>
+          <select id="timerMatter" style="padding:2px 5px;font-size:11px;max-width:150px;height:22px;border-radius:4px"></select>
+          <button class="timer-b" id="timerBtn" onclick="toggleTimer()">Iniciar</button>
+          <button class="btn btn-sm" style="padding:2px 6px;height:22px" onclick="saveTimer()" title="Registrar">✓</button>
+        </div>
+        <div style="position:relative">
+          <div class="bell" id="notifBell" onclick="toggleNotif()"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifCount">0</span></div>
+          <div class="npanel" id="notifPanel"></div>
+        </div>
+        <button class="upill" onclick="toggleUserMenu()">
+          <div class="uav" id="uAvatar">?</div>
+          <div><div class="name" id="uName">...</div><small id="uRole">—</small></div>
+        </button>
+        <div style="position:relative">
+          <div id="userMenu" style="position:absolute;right:0;top:calc(100% + 6px);width:260px;background:#fff;border:1px solid var(--bd);border-radius:var(--rm);box-shadow:var(--sh2);padding:6px;display:none;z-index:60">
+            <div style="padding:8px 12px;font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;border-bottom:1px solid var(--bd);margin-bottom:4px">Cambiar usuario</div>
+            <div id="userMenuList"></div>
+            <div style="border-top:1px solid var(--bd);margin-top:4px;padding-top:4px"><button onclick="doLogout()" style="width:100%;text-align:left;padding:7px 10px;background:none;border:none;border-radius:5px;font-size:12.5px;font-weight:600;color:var(--red);cursor:pointer">Cerrar sesión</button></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="view on" id="v-dashboard">
+      <div class="ph">
+        <div><h2>Panel Operativo</h2><p>Resumen ejecutivo, plazos y tareas</p></div>
+        <div class="ph-a">
+          <button class="btn" onclick="openEventModal()">+ Audiencia / Plazo</button>
+          <button class="btn btn-p" onclick="openMatterModal()">+ Nuevo Expediente</button>
+        </div>
+      </div>
+      <div class="kpis" id="dashKpis"></div>
+      <div class="dash-grid" style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+        <div class="card"><div class="card-h"><h3>Agenda y Plazos</h3><label style="font-size:11.5px;color:var(--tx2)"><input type="checkbox" id="showDoneEvents" onchange="renderDashboard()"> Mostrar cumplidos</label></div><div class="card-b t" id="dashEvents"></div></div>
+        <div>
+          <div class="card"><div class="card-h"><h3>Tareas Prioritarias</h3><button class="btn btn-sm" onclick="go('tasks',document.querySelector('[data-view=tasks]'))">Ver todas</button></div><div class="card-b t" id="dashTasks"></div></div>
+          <div class="card"><div class="card-h"><h3>Estancados (+15d inactivo)</h3><span class="pill pill-a" id="dashStagCount">0</span></div><div class="card-b t" id="dashStag"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-calendar">
+      <div class="ph">
+        <div><h2>Calendario</h2><p>Audiencias, plazos y tareas</p></div>
+        <div class="ph-a">
+          <button class="btn" id="calViewMonth" onclick="setCalView('month')">Mes</button>
+          <button class="btn" id="calViewWeek" onclick="setCalView('week')">Semana</button>
+          <button class="btn btn-p" onclick="openEventModal()">+ Nuevo evento</button>
+        </div>
+      </div>
+      <div class="calh"><div class="calnav"><button class="btn btn-sm" onclick="calNav(-1)">‹</button><div class="calt" id="calTitle"></div><button class="btn btn-sm" onclick="calNav(1)">›</button><button class="btn btn-sm" onclick="calToday()">Hoy</button></div></div>
+      <div id="calContainer"></div>
+    </section>
+
+    <section class="view" id="v-intake">
+      <div class="ph"><div><h2>Embudo de Consultas</h2><p>Prospectos y conversión a expediente</p></div><button class="btn btn-p" onclick="openLeadModal()">+ Nueva Consulta</button></div>
+      <div class="card"><div class="tw"><table>
+        <thead><tr><th>Fecha</th><th>Prospecto</th><th>Asunto</th><th class="num">Cotización</th><th>Etapa</th><th>Acciones</th></tr></thead>
+        <tbody id="leadsBody"></tbody>
+      </table></div></div>
+    </section>
+
+    <section class="view" id="v-matters">
+      <div class="ph">
+        <div><h2>Expedientes</h2><p>Kanban por etapas y vista detallada</p></div>
+        <div class="ph-a">
+          <button class="btn" onclick="openImportModal()">📥 Importar CSV</button>
+          <button class="btn" id="btnKanban" onclick="setMatterView('kanban')">Kanban</button>
+          <button class="btn" id="btnList" onclick="setMatterView('list')">Lista</button>
+          <button class="btn btn-p" onclick="openMatterModal()">+ Nuevo</button>
+        </div>
+      </div>
+      <div class="inl" style="margin-bottom:14px;background:#fff;padding:10px 14px;border:1px solid var(--bd);border-radius:var(--rm);flex-wrap:wrap;gap:10px">
+        <input type="search" id="matterFilter" placeholder="Filtrar..." style="flex:1;min-width:200px" oninput="renderMatters()">
+        <select id="matterPractice" onchange="renderMatters()" style="max-width:180px"><option value="">Todas las materias</option><option>Inmobiliario</option><option>Civil</option><option>Penal</option><option>Societario</option><option>Laboral</option></select>
+        <select id="matterAssignee" onchange="renderMatters()" style="max-width:200px"></select>
+      </div>
+      <div id="mattersKanban" class="kb"></div>
+      <div id="mattersList" class="card" style="display:none"><div class="tw"><table>
+        <thead><tr><th>Expediente</th><th>Cliente</th><th>Materia</th><th>Etapa</th><th>Responsable</th><th class="num">Horas</th><th>Acciones</th></tr></thead>
+        <tbody id="mattersBody"></tbody>
+      </table></div></div>
+    </section>
+
+    <section class="view" id="v-tasks">
+      <div class="ph">
+        <div><h2>Tareas y Workflows</h2><p>Automatización procesal</p></div>
+        <div class="ph-a">
+          <button class="btn" onclick="openChecklistModal()">📋 Checklist</button>
+          <button class="btn btn-p" onclick="openTaskModal()">+ Nueva Tarea</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>⚡ Workflows</h3><div class="inl"><button class="btn btn-sm" onclick="openWorkflowEditor()">+ Nuevo</button></div></div>
+        <div class="card-b" id="workflowsList"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="inl" style="width:100%;flex-wrap:wrap"><select id="taskFilter" onchange="renderTasks()" style="max-width:180px"><option value="pending">Pendientes</option><option value="all">Todas</option><option value="done">Completadas</option></select><select id="taskAssignee" onchange="renderTasks()" style="max-width:200px"></select></div></div>
+        <div class="tw"><table>
+          <thead><tr><th style="width:32px"></th><th>Tarea</th><th>Expediente</th><th>Responsable</th><th>Prioridad</th><th>Vence</th><th></th></tr></thead>
+          <tbody id="tasksBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-time">
+      <div class="ph">
+        <div><h2>Tiempo y Gastos</h2><p>Registro facturable por expediente</p></div>
+        <div class="ph-a">
+          <button class="btn" onclick="openExpenseModal()">+ Gasto</button>
+          <button class="btn btn-p" onclick="openTimeModal()">+ Tiempo manual</button>
+        </div>
+      </div>
+      <div class="kpis" id="timeKpis"></div>
+      <div class="card"><div class="card-h"><h3>Entradas de tiempo</h3><label style="font-size:11.5px;color:var(--tx2)"><input type="checkbox" id="onlyBillable" onchange="renderTimeEntries()"> Solo facturables</label></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Expediente</th><th>Abogado</th><th>Descripción</th><th class="num">Horas</th><th class="num">Tarifa</th><th class="num">Total</th><th>Facturable</th><th>Facturada</th><th></th></tr></thead>
+          <tbody id="timeBody"></tbody>
+        </table></div>
+      </div>
+      <div class="card"><div class="card-h"><h3>Gastos</h3></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Expediente</th><th>Descripción</th><th class="num">Monto</th><th>Facturable</th><th>Facturado</th><th></th></tr></thead>
+          <tbody id="expensesBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-contacts">
+      <div class="ph"><div><h2>Contactos</h2><p>Directorio y conflict check</p></div><div class="ph-a"><button class="btn" onclick="openImportModal()">📥 Importar</button><button class="btn btn-p" onclick="openContactModal()">+ Nuevo</button></div></div>
+      <div class="card">
+        <div class="card-h"><div class="inl" style="width:100%"><input type="search" id="contactFilter" placeholder="Filtrar..." style="flex:1" oninput="renderContacts()"><select id="contactRole" onchange="renderContacts()" style="max-width:200px"><option value="">Todos</option><option>Cliente</option><option>Contraparte</option><option>Alguacil / Perito</option><option>Colega / Juez</option><option>Abogado contrario</option></select></div></div>
+        <div class="tw"><table>
+          <thead><tr><th>Nombre</th><th>Rol</th><th>Cédula/RNC</th><th>Contacto</th><th>Exps.</th><th>Acciones</th></tr></thead>
+          <tbody id="contactsBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-documents">
+      <div class="ph"><div><h2>Documentos</h2><p>Biblioteca, plantillas y generación</p></div>
+        <div class="ph-a"><button class="btn" onclick="openUploadModal()">📎 Subir</button><button class="btn btn-p" onclick="openDocModal()">+ Generar documento</button></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="inl" style="width:100%"><input type="search" id="docFilter" placeholder="Filtrar..." style="flex:1" oninput="renderDocs()"><select id="docMatterFilter" onchange="renderDocs()" style="max-width:220px"></select></div></div>
+        <div class="card-b" id="docsList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-billing">
+      <div class="ph"><div><h2>Facturación</h2><p>Facturas, pagos y cuentas por cobrar</p></div><button class="btn btn-p" onclick="openInvoiceModal()">+ Nueva factura</button></div>
+      <div class="kpis" id="billingKpis"></div>
+      <div class="card"><div class="card-h"><h3>Facturas</h3></div>
+        <div class="tw"><table>
+          <thead><tr><th>Nº</th><th>Fecha</th><th>Cliente</th><th>Expediente</th><th>Vencimiento</th><th class="num">Total</th><th class="num">Pagado</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="invoicesBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-funds">
+      <div class="ph"><div><h2>Fondos de Clientes</h2><p>Libro de anticipos y custodia</p></div><button class="btn btn-p" onclick="openFundModal()">+ Movimiento</button></div>
+      <div class="kpis" id="fundsKpis"></div>
+      <div class="card"><div class="card-h"><h3>Libro por cliente</h3></div><div class="card-b" id="fundsByClient"></div></div>
+      <div class="card"><div class="card-h"><h3>Movimientos recientes</h3></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Cliente</th><th>Tipo</th><th>Descripción</th><th class="num">Monto</th><th></th></tr></thead>
+          <tbody id="fundsBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-reports">
+      <div class="ph"><div><h2>Reportes</h2><p>Indicadores del despacho</p></div><div class="ph-a"><button class="btn" onclick="exportBackup()">💾 Respaldo</button><button class="btn" onclick="importBackup()">📥 Restaurar</button></div></div>
+      <input type="file" id="backupFile" accept=".json" style="display:none" onchange="handleBackupFile(event)">
+      <div class="kpis" id="reportKpis"></div>
+      <div class="rep-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card"><div class="card-h"><h3>Utilización por abogado</h3></div><div class="card-b" id="chartUtilization"></div></div>
+        <div class="card"><div class="card-h"><h3>Facturado vs cobrado</h3></div><div class="card-b" id="chartBilled"></div></div>
+      </div>
+      <div class="card"><div class="card-h"><h3>Antigüedad de cuentas por cobrar</h3></div><div class="card-b" id="chartAging"></div></div>
+      <div class="card"><div class="card-h"><h3>Actividad reciente</h3></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>
+          <tbody id="activityBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-settings">
+      <div class="ph"><div><h2>Configuración</h2><p>Datos del despacho, usuarios y sistema</p></div></div>
+      <div class="card"><div class="card-h"><h3>Datos del despacho</h3></div><div class="card-b">
+        <div class="g2"><div class="fg"><label>Nombre</label><input type="text" id="setName"></div><div class="fg"><label>RNC</label><input type="text" id="setRNC"></div></div>
+        <div class="g2"><div class="fg"><label>Dirección</label><input type="text" id="setAddress"></div><div class="fg"><label>Teléfono</label><input type="text" id="setPhone"></div></div>
+        <div class="g2"><div class="fg"><label>Email</label><input type="email" id="setEmail"></div><div class="fg"><label>ITBIS %</label><input type="number" id="setITBIS" step="0.01" value="18"></div></div>
+        <div class="g2"><div class="fg"><label>Prefijo NCF</label><input type="text" id="setNCF" placeholder="B01"></div><div class="fg"><label>Días vencimiento factura</label><input type="number" id="setDueDays" value="30"></div></div>
+        <div class="fg"><label>Firma (imagen)</label><div><input type="file" id="setSigFile" accept="image/*" onchange="uploadSignature(event)"><div id="sigPreview" style="margin-top:8px"></div></div></div>
+        <div class="fg"><label>Feriados (uno por línea, formato YYYY-MM-DD)</label><textarea id="setHolidays" rows="6"></textarea></div>
+        <button class="btn btn-p" onclick="saveSettings()">Guardar configuración</button>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>Conexión con Supabase (Auth)</h3><span class="pill" id="sbStatusPill">Modo local</span></div><div class="card-b">
+        <p style="font-size:12px;color:var(--tx2);margin-bottom:12px">Conecta el mismo proyecto de Supabase que usas en Altiora para iniciar sesión con tus credenciales existentes.</p>
+        <div class="g2"><div class="fg"><label>Supabase Project URL</label><input type="text" id="sbUrl" placeholder="https://tu-proyecto.supabase.co"></div><div class="fg"><label>Supabase Anon Key</label><input type="password" id="sbAnonKey" placeholder="eyJhbGciOi..."></div></div>
+        <div class="inl" style="flex-wrap:wrap"><button class="btn btn-p" onclick="saveSupabaseSettings()">Guardar Supabase</button><button class="btn" onclick="testSupabaseConnection()">Probar conexión</button><button class="btn btn-d" onclick="clearSupabaseSettings()">Desconectar</button></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>Usuarios</h3><button class="btn btn-sm" onclick="openUserModal()">+ Añadir</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Tarifa/h</th><th>Acciones</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table></div>
+      </div>
+      <div class="card"><div class="card-h"><h3>Respaldo y almacenamiento</h3></div><div class="card-b">
+        <div id="storageInfo" style="font-size:12px;color:var(--tx2);margin-bottom:12px"></div>
+        <div class="inl" style="flex-wrap:wrap"><button class="btn" onclick="exportBackup()">Descargar respaldo</button><button class="btn" onclick="forceAutoBackup()">Crear respaldo manual</button><button class="btn btn-d" onclick="resetAll()">Borrar todo</button></div>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<div id="modals"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+window.addEventListener('error',function(e){console.error('Global error:',e.error||e.message);showGlobalError(e.message||e.error?.message||'Error desconocido')});
+window.addEventListener('unhandledrejection',function(e){console.error('Unhandled:',e.reason);showGlobalError(e.reason?.message||String(e.reason)||'Promesa rechazada')});
+function showGlobalError(msg){try{const el=document.getElementById('globalError');if(el){el.textContent='⚠ '+msg+' — F12 para detalles';el.style.display='block';setTimeout(()=>el.style.display='none',8000)}}catch(_){}}
+
+const uid=p=>p+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'RD$ '+Number(n||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=d=>{if(!d)return'—';const dt=new Date(d+'T12:00:00');return isNaN(dt)?d:dt.toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'})};
+const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+function toast(msg,type){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.className='toast on'+(type?' '+type:'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2600)}
+function sanitizeHTML(html){const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('script,iframe,object,embed,link,style').forEach(el=>el.remove());d.querySelectorAll('*').forEach(el=>{[...el.attributes].forEach(a=>{const n=a.name.toLowerCase();if(n.startsWith('on'))el.removeAttribute(a.name);if((n==='href'||n==='src')&&/^\s*javascript:/i.test(a.value))el.removeAttribute(a.name)})});return d.innerHTML}
+
+function numeroALetras(num){
+  num=parseFloat(num)||0;const ent=Math.floor(num),cent=Math.round((num-ent)*100);
+  const U=['','UN','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE'];
+  const D=['','DIEZ','VEINTE','TREINTA','CUARENTA','CINCUENTA','SESENTA','SETENTA','OCHENTA','NOVENTA'];
+  const E={11:'ONCE',12:'DOCE',13:'TRECE',14:'CATORCE',15:'QUINCE',16:'DIECISÉIS',17:'DIECISIETE',18:'DIECIOCHO',19:'DIECINUEVE',21:'VEINTIUNO',22:'VEINTIDÓS',23:'VEINTITRÉS',24:'VEINTICUATRO',25:'VEINTICINCO',26:'VEINTISÉIS',27:'VEINTISIETE',28:'VEINTIOCHO',29:'VEINTINUEVE'};
+  const C=['','CIENTO','DOSCIENTOS','TRESCIENTOS','CUATROCIENTOS','QUINIENTOS','SEISCIENTOS','SETECIENTOS','OCHOCIENTOS','NOVECIENTOS'];
+  const g=n=>{if(n===0)return'';if(n===100)return'CIEN';let r='';const c=Math.floor(n/100),x=n%100;if(c)r+=C[c]+' ';if(x===0)return r.trim();if(E[x])return(r+E[x]).trim();const d=Math.floor(x/10),u=x%10;if(d){r+=D[d];if(u)r+=' Y '+U[u]}else r+=U[u];return r.trim()};
+  const c=n=>{if(n===0)return'CERO';if(n<1000)return g(n);if(n<1e6){const m=Math.floor(n/1000),r=n%1000;let s=m===1?'MIL':g(m)+' MIL';if(r)s+=' '+g(r);return s}if(n<1e9){const m=Math.floor(n/1e6),r=n%1e6;let s=m===1?'UN MILLÓN':g(m)+' MILLONES';if(r)s+=' '+c(r);return s}return String(n)};
+  let r=c(ent);if(cent>0)r+=' CON '+String(cent).padStart(2,'0')+'/100';return r
+}
+
+const IDB={db:null,
+  async open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('castillo_v6',1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('state'))db.createObjectStore('state');if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'})};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error);setTimeout(()=>rej(new Error('timeout')),3000)}catch(e){rej(e)}})},
+  async get(k){return new Promise((res,rej)=>{try{const tx=this.db.transaction('state','readonly').objectStore('state').get(k);tx.onsuccess=()=>res(tx.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}})},
+  async set(k,v){return new Promise((res,rej)=>{try{const tx=this.db.transaction('state','readwrite').objectStore('state').put(v,k);tx.onsuccess=()=>res();tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}})},
+  async saveFile(f){return new Promise((res,rej)=>{try{const tx=this.db.transaction('files','readwrite').objectStore('files').put(f);tx.onsuccess=()=>res();tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}})},
+  async getFile(id){return new Promise((res,rej)=>{try{const tx=this.db.transaction('files','readonly').objectStore('files').get(id);tx.onsuccess=()=>res(tx.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}})},
+  async delFile(id){return new Promise((res,rej)=>{try{const tx=this.db.transaction('files','readwrite').objectStore('files').delete(id);tx.onsuccess=()=>res();tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}})},
+  async quota(){try{if(!navigator.storage)return null;const e=await navigator.storage.estimate();return{used:e.usage,quota:e.quota}}catch(e){return null}}
+};
+
+async function hashPwd(pwd,saltArr){
+  if(typeof crypto!=='undefined'&&crypto.subtle){try{
+    const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pwd),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new Uint8Array(saltArr),iterations:100000,hash:'SHA-256'},key,256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)))
+  }catch(e){console.warn('PBKDF2 falló:',e)}}
+  const str=(Array.isArray(saltArr)?saltArr.join(''):String(saltArr))+pwd;let h=5381;
+  for(let i=0;i<str.length;i++){h=((h<<5)+h)+str.charCodeAt(i);h|=0}
+  return 'FB_'+Math.abs(h).toString(36)+'_'+pwd.length
+}
+async function newSalt(){
+  if(typeof crypto!=='undefined'&&crypto.getRandomValues){const s=crypto.getRandomValues(new Uint8Array(16));return Array.from(s)}
+  return Array.from({length:16},()=>Math.floor(Math.random()*256))
+}
+const SESSION_KEY='castillo_session';
+const SB_CFG_KEY='castillo_supabase_cfg';
+function getSupabaseConfig(){
+  try{
+    const ls=JSON.parse(localStorage.getItem(SB_CFG_KEY)||'null');
+    if(ls&&ls.url&&ls.anonKey)return ls;
+  }catch(e){}
+  if(DB?.supabase?.url&&DB?.supabase?.anonKey)return DB.supabase;
+  return{url:'',anonKey:''};
+}
+function isSupabaseConfigured(){const c=getSupabaseConfig();return Boolean(c.url&&c.anonKey)}
+function persistSupabaseConfig(url,anonKey){
+  const clean={url:String(url||'').trim().replace(/\/+$/,''),anonKey:String(anonKey||'').trim()};
+  try{if(clean.url&&clean.anonKey)localStorage.setItem(SB_CFG_KEY,JSON.stringify(clean));else localStorage.removeItem(SB_CFG_KEY)}catch(e){}
+  if(DB){DB.supabase=clean;scheduleSave()}
+  updateLoginBadge();
+}
+function updateLoginBadge(){
+  const b=document.getElementById('loginModeBadge');
+  if(b){
+    b.innerHTML=isSupabaseConfigured()
+      ?'<span class="pill pill-g">Supabase conectado</span>'
+      :'<span class="pill pill-a">Supabase sin configurar · Modo local disponible</span>';
+  }
+  const sp=document.getElementById('sbStatusPill');
+  if(sp){
+    const ok=isSupabaseConfigured();
+    sp.textContent=ok?'Conectado':'Sin configurar (Modo local)';
+    sp.className='pill '+(ok?'pill-g':'pill-a');
+  }
+}
+function setSession(id,extra){try{sessionStorage.setItem(SESSION_KEY,JSON.stringify({userId:id,expires:Date.now()+8*3600*1000,...(extra||{})}))}catch(e){}}
+function getSession(){try{const s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');if(!s||s.expires<Date.now()){sessionStorage.removeItem(SESSION_KEY);return null}return s}catch(e){return null}}
+function clearSession(){try{sessionStorage.removeItem(SESSION_KEY)}catch(e){}}
+function currentUser(){const s=getSession();if(!s)return null;return DB?.users?.find(u=>u.id===s.userId)||null}
+function isAdmin(){return currentUser()?.role==='admin'}
+function can(action){
+  const u=currentUser();if(!u)return false;if(u.role==='admin')return true;
+  if(u.role==='senior')return action!=='manageUsers';
+  return ['seeFinancials','deleteMatter','deleteInvoice','manageUsers','deleteContact','deleteTask','exportData'].includes(action)?false:true
+}
+function requirePerm(a,msg){if(!can(a)){toast(msg||'Sin permiso','err');return false}return true}
+function showLoginScreen(){
+  document.getElementById('setupScreen').classList.remove('on');
+  document.getElementById('loginScreen').classList.add('on');
+  updateLoginBadge();
+}
+function showSetupScreen(){
+  document.getElementById('loginScreen').classList.remove('on');
+  document.getElementById('setupScreen').classList.add('on');
+}
+async function skipAuth(){
+  if(!DB)await loadDB();
+  let user=DB.users.find(u=>u.role==='admin')||DB.users[0];
+  if(!user){
+    user={id:uid('u'),name:'Administrador Local',email:'admin@local.castillo',role:'admin',password_hash:null,salt:null,hourlyRate:0,active:true,localBypass:true};
+    DB.users.push(user);
+    if(!DB.firm?.name){
+      DB.firm={name:'Castillo Law Firm',rnc:'1-30-12345-6',address:'Av. Principal #123, Santo Domingo Este',phone:'809-555-0000',email:'info@castillo.com',itbis:18,ncfPrefix:'B01',dueDays:30,signature:'',holidays:['2025-01-01','2025-01-06','2025-01-21','2025-02-27','2025-04-18','2025-05-01','2025-06-19','2025-08-16','2025-09-24','2025-11-06','2025-12-25']};
+    }
+    await saveNow();
+  }
+  setSession(user.id,{mode:'local-skip'});
+  toast('Modo local activado','ok');
+  await showApp();
+}
+
+async function doSetup(){
+  const err=document.getElementById('setupError');err.classList.remove('on');
+  try{
+    const name=document.getElementById('setupName').value.trim();
+    const email=document.getElementById('setupEmail').value.trim().toLowerCase();
+    const p1=document.getElementById('setupPassword').value;
+    const p2=document.getElementById('setupPassword2').value;
+    if(!name)throw new Error('Nombre obligatorio');
+    if(!email||!email.includes('@'))throw new Error('Correo inválido');
+    if(p1.length<8)throw new Error('Contraseña: mínimo 8 caracteres');
+    if(p1!==p2)throw new Error('Las contraseñas no coinciden');
+    if(!DB)await loadDB();
+    const salt=await newSalt();const hash=await hashPwd(p1,salt);
+    const existing=DB.users.find(u=>u.email.toLowerCase()===email);
+    let user;
+    if(existing){
+      Object.assign(existing,{name,password_hash:hash,salt,active:true});
+      user=existing;
+    }else{
+      user={id:uid('u'),name,email,role:DB.users.length===0?'admin':'senior',password_hash:hash,salt,hourlyRate:0,active:true};
+      DB.users.push(user);
+    }
+    if(!DB.firm?.name){
+      DB.firm={name:'Castillo Law Firm',rnc:'1-30-12345-6',address:'Av. Principal #123, Santo Domingo Este',phone:'809-555-0000',email:'info@castillo.com',itbis:18,ncfPrefix:'B01',dueDays:30,signature:'',holidays:['2025-01-01','2025-01-06','2025-01-21','2025-02-27','2025-04-18','2025-05-01','2025-06-19','2025-08-16','2025-09-24','2025-11-06','2025-12-25']};
+    }
+    await saveNow();setSession(user.id,{mode:'local'});
+    toast('Cuenta creada','ok');showApp()
+  }catch(e){err.textContent=e.message||String(e);err.classList.add('on')}
+}
+async function doLogin(){
+  const err=document.getElementById('loginError');err.classList.remove('on');
+  try{
+    const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pwd=document.getElementById('loginPassword').value;
+    if(!email||!pwd)throw new Error('Completa los campos');
+    if(!DB)await loadDB();
+    const sb=getSupabaseConfig();
+    if(sb.url&&sb.anonKey){
+      const res=await fetch(`${sb.url}/auth/v1/token?grant_type=password`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':sb.anonKey},
+        body:JSON.stringify({email,password:pwd})
+      });
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(data.error_description||data.msg||data.error||'Credenciales inválidas en Supabase');
+      let user=DB.users.find(u=>u.email.toLowerCase()===email);
+      const fullName=data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||email.split('@')[0];
+      if(!user){
+        user={id:uid('u'),supabaseId:data.user?.id||null,name:fullName,email,role:DB.users.length===0?'admin':'senior',password_hash:null,salt:null,hourlyRate:0,active:true};
+        DB.users.push(user);
+      }else{
+        user.supabaseId=data.user?.id||user.supabaseId;
+        if(fullName&&user.name==='Administrador Local')user.name=fullName;
+      }
+      await saveNow();
+      setSession(user.id,{mode:'supabase',accessToken:data.access_token,refreshToken:data.refresh_token});
+      document.getElementById('loginPassword').value='';
+      showApp();toast('Bienvenido (Supabase), '+user.name.split(' ')[0],'ok');
+      return;
+    }
+    const user=DB.users.find(u=>u.email.toLowerCase()===email);
+    if(!user||!user.salt)throw new Error('Sin cuenta local con contraseña. Usa "Omitir por ahora" o configura Supabase.');
+    const hash=await hashPwd(pwd,user.salt);
+    if(hash!==user.password_hash)throw new Error('Credenciales inválidas');
+    setSession(user.id,{mode:'local'});document.getElementById('loginPassword').value='';
+    showApp();toast('Bienvenido, '+user.name.split(' ')[0],'ok')
+  }catch(e){err.textContent=e.message||'Error de login';err.classList.add('on')}
+}
+async function doLogout(){
+  const sess=getSession();
+  const sb=getSupabaseConfig();
+  if(sess?.mode==='supabase'&&sess.accessToken&&sb.url&&sb.anonKey){
+    try{await fetch(`${sb.url}/auth/v1/logout`,{method:'POST',headers:{'apikey':sb.anonKey,'Authorization':'Bearer '+sess.accessToken}})}catch(e){}
+  }
+  clearSession();
+  document.getElementById('appShell').classList.remove('on');
+  showLoginScreen();
+  document.getElementById('loginEmail').value='';document.getElementById('loginPassword').value=''
+}
+function openSupabaseModal(){
+  const sb=getSupabaseConfig();
+  openModal(`<div class="mbox"><div class="mh"><h3>Configurar Supabase Auth</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <p style="font-size:12px;color:var(--tx2);margin-bottom:12px">Ingresa la URL y la Anon Key del proyecto Supabase que usas en Altiora.</p>
+    <div class="fg"><label>Supabase Project URL</label><input type="text" id="mSbUrl" value="${esc(sb.url||'')}" placeholder="https://tu-proyecto.supabase.co"></div>
+    <div class="fg"><label>Supabase Anon Key</label><input type="password" id="mSbKey" value="${esc(sb.anonKey||'')}" placeholder="eyJhbGciOi..."></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveSupabaseFromModal()">Guardar</button></div></div>`)
+}
+function saveSupabaseFromModal(){
+  const url=document.getElementById('mSbUrl').value.trim();
+  const key=document.getElementById('mSbKey').value.trim();
+  if(!url||!key)return toast('Completa URL y Anon Key','err');
+  persistSupabaseConfig(url,key);
+  closeModal();toast('Supabase configurado','ok')
+}
+function saveSupabaseSettings(){
+  const url=document.getElementById('sbUrl').value.trim();
+  const key=document.getElementById('sbAnonKey').value.trim();
+  if(!url||!key)return toast('Completa URL y Anon Key','err');
+  persistSupabaseConfig(url,key);
+  toast('Configuración de Supabase guardada','ok')
+}
+function clearSupabaseSettings(){
+  persistSupabaseConfig('','');
+  if(document.getElementById('sbUrl'))document.getElementById('sbUrl').value='';
+  if(document.getElementById('sbAnonKey'))document.getElementById('sbAnonKey').value='';
+  toast('Supabase desconectado (modo local)')
+}
+async function testSupabaseConnection(){
+  const url=(document.getElementById('sbUrl')?.value||getSupabaseConfig().url||'').trim().replace(/\/+$/,'');
+  const key=(document.getElementById('sbAnonKey')?.value||getSupabaseConfig().anonKey||'').trim();
+  if(!url||!key)return toast('Ingresa URL y Anon Key primero','err');
+  try{
+    const res=await fetch(`${url}/auth/v1/settings`,{headers:{'apikey':key}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    toast('Conexión con Supabase exitosa','ok')
+  }catch(e){toast('No se pudo conectar: '+(e.message||e),'err')}
+}
+
+function seedDB(){
+  return{version:6,users:[],
+    firm:{name:'Castillo Law Firm',rnc:'',address:'',phone:'',email:'',itbis:18,ncfPrefix:'B01',dueDays:30,signature:'',holidays:[]},
+    contacts:[],matters:[],leads:[],tasks:[],events:[],
+    timeEntries:[],expenses:[],invoices:[],funds:[],
+    communications:[],documents:[],workflows:[],customTemplates:[],
+    activityLog:[],notificationsRead:[],timer:null,backups:[],lastBackup:null,currentUserId:null}
+}
+async function migrateFromLocalStorage(){
+  let old=null;try{old=localStorage.getItem('castilloLegalOS_v5')}catch(e){return null}
+  if(!old)return null;
+  try{
+    const v5=JSON.parse(old);const v6=seedDB();
+    v6.contacts=(v5.contacts||[]).map(c=>({...c,id:c.id||uid('c')}));
+    v6.users=(v5.users||[]).map(u=>({id:u.id||uid('u'),name:u.name,email:u.email||(u.name.toLowerCase().replace(/\s+/g,'.')+'@castillo.com'),role:u.role==='senior'?'senior':u.role==='paralegal'?'paralegal':'admin',hourlyRate:0,active:true,password_hash:null,salt:null}));
+    v6.matters=(v5.matters||[]).map(m=>({...m,id:m.id||uid('m'),clientId:v6.contacts.find(c=>c.name===m.client)?.id||null,assigneeId:v6.users.find(u=>u.name===m.assignee)?.id||null,parties:[],caseNumber:'',feeModality:'hourly',openDate:m.createdAt||today(),closeDate:null,customFields:{},notes:''}));
+    v6.tasks=(v5.tasks||[]).map(t=>({...t,id:t.id||uid('t'),matterId:t.matterId||null,assigneeId:v6.users.find(u=>u.name===t.assignee)?.id||null,notes:t.notes||'',createdAt:today()}));
+    v6.events=(v5.events||[]).map(e=>({...e,id:e.id||uid('e'),matterId:e.matterId||null}));
+    v6.invoices=(v5.invoices||[]).map(i=>({...i,id:i.id||uid('i'),matterId:i.matterId||null,lines:[{description:i.description||'Servicios',qty:1,rate:i.amount||0}],subtotal:i.amount||0,itbis:0,total:i.amount||0,payments:[],dueDate:null,ncf:''}));
+    v6.workflows=v5.workflows||[];v6.activityLog=v5.activityLog||[];v6.communications=v5.communications||[];
+    return v6
+  }catch(e){console.warn('Migración falló:',e);return null}
+}
+
+let DB=null;
+let STORAGE_MODE='idb';
+let _saveTimer=null;
+
+async function loadDB(){
+  try{await IDB.open();const stored=await IDB.get('state');if(stored&&stored.version===6){DB=stored;STORAGE_MODE='idb';return}const migrated=await migrateFromLocalStorage();DB=migrated||seedDB();await IDB.set('state',DB);STORAGE_MODE='idb';return}catch(e){console.warn('IDB falló:',e);STORAGE_MODE='ls'}
+  try{const raw=localStorage.getItem('castillo_v6');if(raw){const s=JSON.parse(raw);if(s&&s.version===6){DB=s;return}}const migrated=await migrateFromLocalStorage();DB=migrated||seedDB();localStorage.setItem('castillo_v6',JSON.stringify(DB))}catch(e){console.warn('LS falló, memoria:',e);STORAGE_MODE='memory';DB=seedDB()}
+}
+function scheduleSave(){clearTimeout(_saveTimer);_saveTimer=setTimeout(saveNow,400)}
+async function saveNow(){
+  if(!DB)return;
+  try{
+    if(STORAGE_MODE==='idb')await IDB.set('state',DB);
+    else if(STORAGE_MODE==='ls')localStorage.setItem('castillo_v6',JSON.stringify(DB))
+  }catch(e){if(e.name==='QuotaExceededError'||String(e).includes('quota'))toast('Almacenamiento lleno','err');else console.warn('Save failed:',e)}
+}
+function logActivity(action,detail){
+  const u=currentUser();if(!u)return;
+  DB.activityLog.unshift({id:uid('log'),date:new Date().toISOString(),userId:u.id,userName:u.name,action,detail:detail||''});
+  if(DB.activityLog.length>1000)DB.activityLog=DB.activityLog.slice(0,1000)
+}
+function nextMatterCode(){const y=new Date().getFullYear(),p='EXP-'+y+'-';const nums=DB.matters.filter(m=>m.code?.startsWith(p)).map(m=>parseInt(m.code.slice(p.length))||0);return p+String((nums.length?Math.max(...nums):0)+1).padStart(3,'0')}
+function nextInvoiceNumber(){const y=new Date().getFullYear(),p='F-'+y+'-';const nums=DB.invoices.filter(i=>i.number?.startsWith(p)).map(i=>parseInt(i.number.slice(p.length))||0);return p+String((nums.length?Math.max(...nums):0)+1).padStart(3,'0')}
+
+function go(view,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('v-'+view)?.classList.add('on');
+  document.querySelectorAll('.nav-i').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  const r={dashboard:renderDashboard,calendar:renderCalendar,intake:renderLeads,matters:renderMatters,tasks:()=>{renderTasks();renderWorkflowsList()},time:renderTimePage,contacts:renderContacts,documents:renderDocs,billing:renderBilling,funds:renderFunds,reports:renderReports,settings:renderSettings};
+  try{r[view]?.()}catch(e){console.error('Render error:',e)}
+  updateBadges();window.scrollTo({top:0,behavior:'smooth'})
+}
+
+function matterLastActivity(m){
+  const d=[m.openDate||m.createdAt||today()];
+  DB.tasks.filter(t=>t.matterId===m.id&&t.due).forEach(t=>d.push(t.due));
+  DB.timeEntries.filter(t=>t.matterId===m.id).forEach(t=>d.push(t.date));
+  DB.communications.filter(c=>c.matterId===m.id).forEach(c=>d.push(c.date));
+  return d.sort().reverse()[0]
+}
+function isStagnant(m){return m.stage!=='Cerrado'&&daysBetween(matterLastActivity(m),today())>15}
+function prioCls(p){return{Urgente:'pill-r',Alta:'pill-a',Media:'pill-b',Baja:'pill-x'}[p]||'pill-x'}
+
+function renderDashboard(){
+  const active=DB.matters.filter(m=>m.stage!=='Cerrado').length;
+  const pendT=DB.tasks.filter(t=>!t.done).length;
+  const events=DB.events.filter(e=>!e.done).length;
+  const pending=DB.invoices.filter(i=>invoiceBalance(i)>0).reduce((s,i)=>s+invoiceBalance(i),0);
+  document.getElementById('dashKpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Expedientes Activos</div><div class="kpi-v">${active}</div><div class="kpi-s">de ${DB.matters.length} totales</div></div>
+    <div class="kpi"><div class="kpi-l">Tareas Pendientes</div><div class="kpi-v">${pendT}</div><div class="kpi-s">en el despacho</div></div>
+    <div class="kpi"><div class="kpi-l">Próximos Eventos</div><div class="kpi-v">${events}</div><div class="kpi-s">audiencias y plazos</div></div>
+    <div class="kpi"><div class="kpi-l">Por Cobrar</div><div class="kpi-v">${can('seeFinancials')?money(pending):'🔒'}</div></div>`;
+  const showDone=document.getElementById('showDoneEvents')?.checked;
+  const evs=DB.events.filter(e=>showDone||!e.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
+  document.getElementById('dashEvents').innerHTML=evs.length?evs.map(e=>{
+    const m=DB.matters.find(x=>x.id===e.matterId);
+    const d=daysBetween(today(),e.date);
+    const cls=e.done?'pill-g':d<0?'pill-r':d<=3?'pill-a':'pill-b';
+    const lbl=e.done?'Cumplido':d<0?'Vencido':d===0?'Hoy':d===1?'Mañana':`En ${d}d`;
+    return `<div data-event-id="${e.id}" style="padding:8px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-weight:700;color:var(--navy-900);font-size:12.5px">${esc(e.title)}</div><div style="font-size:11px;color:var(--tx2)">${esc(e.type)} · ${fmtDate(e.date)} · ${esc(m?.code||'—')}</div></div><div class="inl"><span class="pill ${cls}">${lbl}</span><button class="btn btn-sm" onclick="toggleEventDone('${e.id}')">${e.done?'↻':'✓'}</button></div></div>`
+  }).join(''):'<div class="empty">Sin eventos.</div>';
+  const pr={Urgente:0,Alta:1,Media:2,Baja:3};
+  const urgent=DB.tasks.filter(t=>!t.done&&(t.due<=today()||t.priority==='Urgente'||t.priority==='Alta')).sort((a,b)=>(pr[a.priority]-pr[b.priority])||a.due.localeCompare(b.due)).slice(0,6);
+  document.getElementById('dashTasks').innerHTML=urgent.length?urgent.map(t=>{
+    const m=DB.matters.find(x=>x.id===t.matterId);const u=DB.users.find(u=>u.id===t.assigneeId);
+    return `<div data-task-id="${t.id}" style="padding:7px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-weight:600;font-size:12px">${esc(t.description)}</div><div style="font-size:10.5px;color:var(--tx2)">${esc(m?.code||'—')} · ${esc(u?.name||'—')} · ${fmtDate(t.due)}</div></div><div class="inl"><span class="pill ${prioCls(t.priority)}">${t.priority}</span><button class="btn btn-sm" onclick="toggleTaskDone('${t.id}')">✓</button></div></div>`
+  }).join(''):'<div class="empty">Sin tareas urgentes. 🎉</div>';
+  const st=DB.matters.filter(isStagnant);
+  document.getElementById('dashStagCount').textContent=st.length;
+  document.getElementById('dashStag').innerHTML=st.length?st.map(m=>{
+    const c=DB.contacts.find(x=>x.id===m.clientId);
+    return `<div style="padding:7px 0;border-bottom:1px solid var(--bd)"><div style="font-weight:600;font-size:12px">${esc(m.code)} — ${esc(c?.name||'—')}</div><div style="font-size:10.5px;color:var(--tx2)">Últ.: ${daysBetween(matterLastActivity(m),today())}d atrás</div></div>`
+  }).join(''):'<div class="empty">Sin estancados.</div>';
+  updateNotifBadge()
+}
+function toggleEventDone(id){const e=DB.events.find(x=>x.id===id);if(!e)return;e.done=!e.done;scheduleSave();renderDashboard();updateNotifBadge()}
+function toggleTaskDone(id){const t=DB.tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;scheduleSave();renderDashboard();renderTasks();updateBadges();updateNotifBadge()}
+
+function getNotifications(){
+  const now=new Date();const list=[];
+  DB.events.filter(e=>!e.done).forEach(e=>{const dt=new Date(e.date+'T'+(e.time||'23:59'));const diff=dt-now;if(diff<48*3600*1000){const key='evt_'+e.id;const m=DB.matters.find(x=>x.id===e.matterId);list.push({key,type:'event',id:e.id,title:e.title,meta:`${e.type} · ${fmtDate(e.date)} · ${m?.code||'—'}`,overdue:diff<0,soon:diff>=0,date:e.date,read:DB.notificationsRead.includes(key)})}});
+  DB.tasks.filter(t=>!t.done).forEach(t=>{const dt=new Date(t.due+'T23:59');const diff=dt-now;if(diff<48*3600*1000){const key='task_'+t.id;const m=DB.matters.find(x=>x.id===t.matterId);list.push({key,type:'task',id:t.id,title:t.description,meta:`${t.priority} · ${fmtDate(t.due)} · ${m?.code||'—'}`,overdue:diff<0,soon:diff>=0,date:t.due,read:DB.notificationsRead.includes(key)})}});
+  return list.sort((a,b)=>{if(a.read!==b.read)return a.read?1:-1;if(a.overdue!==b.overdue)return a.overdue?-1:1;return a.date.localeCompare(b.date)})
+}
+function renderNotifPanel(){
+  const p=document.getElementById('notifPanel');const ns=getNotifications();const ur=ns.filter(n=>!n.read).length;
+  if(!ns.length){p.innerHTML='<div class="npanel-h"><strong>Alertas</strong></div><div class="empty">Sin plazos pendientes. 🎉</div>';return}
+  let h=`<div class="npanel-h"><strong>Alertas (${ur} sin leer)</strong>${ur>0?'<button onclick="markAllNotifsRead()">Marcar todas</button>':''}</div>`;
+  h+=ns.map(n=>`<div class="nitem ${n.overdue?'over':n.soon?'soon':''} ${n.read?'read':''}" data-key="${n.key}" data-type="${n.type}" data-id="${n.id}"><span class="nitem-g ${n.type}">${n.type==='task'?'Tarea':'Evento'}</span><div class="nitem-t">${esc(n.title)}</div><div class="nitem-m">${esc(n.meta)}</div></div>`).join('');
+  p.innerHTML=h;
+  p.querySelectorAll('.nitem').forEach(el=>el.addEventListener('click',()=>handleNotifClick(el.dataset.key,el.dataset.type,el.dataset.id)))
+}
+function handleNotifClick(key,type,id){
+  if(!DB.notificationsRead.includes(key)){DB.notificationsRead.push(key);scheduleSave()}
+  document.getElementById('notifPanel').classList.remove('on');
+  if(type==='event'){go('calendar',document.querySelector('[data-view=calendar]'));setTimeout(()=>highlight(`[data-event-id="${id}"]`),120)}
+  else{go('tasks',document.querySelector('[data-view=tasks]'));setTimeout(()=>{document.getElementById('taskFilter').value='pending';renderTasks();setTimeout(()=>highlight(`[data-task-id="${id}"]`),120)},60)}
+}
+function highlight(sel){const el=document.querySelector(sel);if(!el)return;el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.classList.remove('hl'),1600)}
+function markAllNotifsRead(){getNotifications().forEach(n=>{if(!DB.notificationsRead.includes(n.key))DB.notificationsRead.push(n.key)});scheduleSave();renderNotifPanel();updateNotifBadge()}
+function toggleNotif(){const p=document.getElementById('notifPanel');p.classList.toggle('on');if(p.classList.contains('on'))renderNotifPanel()}
+function updateNotifBadge(){const ns=getNotifications();const ur=ns.filter(n=>!n.read).length;const b=document.getElementById('notifCount');if(b){b.textContent=ur;b.classList.toggle('on',ur>0)}const bell=document.getElementById('notifBell');if(bell)bell.classList.toggle('alert',ur>0);document.title=ur>0?`(${ur}) Castillo Legal OS`:'Castillo Legal OS 2.0'}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#notifBell, #notifPanel'))document.getElementById('notifPanel')?.classList.remove('on');
+  if(!e.target.closest('#userMenu, .upill')){const m=document.getElementById('userMenu');if(m)m.style.display='none'}
+});
+
+let calState={view:'month',cursor:new Date()};
+function setCalView(v){calState.view=v;document.getElementById('calViewMonth').classList.toggle('btn-p',v==='month');document.getElementById('calViewWeek').classList.toggle('btn-p',v==='week');renderCalendar()}
+function calNav(dir){const d=new Date(calState.cursor);if(calState.view==='month')d.setMonth(d.getMonth()+dir);else d.setDate(d.getDate()+dir*7);calState.cursor=d;renderCalendar()}
+function calToday(){calState.cursor=new Date();renderCalendar()}
+function renderCalendar(){
+  const title=document.getElementById('calTitle');const c=document.getElementById('calContainer');
+  if(calState.view==='month'){
+    const y=calState.cursor.getFullYear(),mo=calState.cursor.getMonth();
+    const first=new Date(y,mo,1);const start=new Date(first);start.setDate(1-first.getDay());
+    const mn=first.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
+    title.textContent=mn.charAt(0).toUpperCase()+mn.slice(1);
+    let h='<div class="calg"><div class="caldw"><div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div></div><div class="calb">';
+    for(let i=0;i<42;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);
+      const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const ot=d.getMonth()!==mo;const td=iso===today();
+      h+=`<div class="cald ${ot?'ot':''} ${td?'td':''}" onclick="openEventModal('${iso}')"><div class="caldn">${d.getDate()}</div>`;
+      DB.events.filter(e=>e.date===iso).slice(0,3).forEach(e=>{h+=`<div class="calev ${e.done?'done':''}" data-event-id="${e.id}" onclick="event.stopPropagation();editEvent('${e.id}')" title="${esc(e.title)}">${esc(e.title)}</div>`});
+      DB.tasks.filter(t=>t.due===iso&&!t.done).slice(0,2).forEach(t=>{h+=`<div class="calev task" onclick="event.stopPropagation();editTask('${t.id}')" title="${esc(t.description)}">✓ ${esc(t.description.slice(0,20))}</div>`});
+      h+='</div>'
+    }
+    h+='</div></div>';c.innerHTML=h
+  }else{
+    const start=new Date(calState.cursor);start.setDate(start.getDate()-start.getDay());
+    const end=new Date(start);end.setDate(start.getDate()+6);
+    const mn=start.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
+    title.textContent=`${start.getDate()} – ${end.getDate()} ${mn}`;
+    let h='<div class="calwv"><table><thead><tr><th></th>';
+    for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);h+=`<th>${d.toLocaleDateString('es-DO',{weekday:'short',day:'numeric'})}</th>`}
+    h+='</tr></thead><tbody><tr><td style="background:var(--surf2);padding:6px;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--tx3)">Eventos</td>';
+    for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');h+='<td>';DB.events.filter(e=>e.date===iso).forEach(e=>{h+=`<div class="calev" data-event-id="${e.id}" style="margin-bottom:2px" onclick="editEvent('${e.id}')">${esc(e.title)}</div>`});h+='</td>'}
+    h+='</tr><tr><td style="background:var(--surf2);padding:6px;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--tx3)">Tareas</td>';
+    for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');h+='<td>';DB.tasks.filter(t=>t.due===iso).forEach(t=>{h+=`<div class="calev task" style="margin-bottom:2px;${t.done?'opacity:.5;text-decoration:line-through':''}" onclick="editTask('${t.id}')">${esc(t.description)}</div>`});h+='</td>'}
+    h+='</tr></tbody></table></div>';c.innerHTML=h
+  }
+}
+
+const STAGES=['Consulta','Activo','En espera','En revisión','Cerrado'];
+function setMatterView(v){
+  document.getElementById('mattersKanban').style.display=v==='kanban'?'grid':'none';
+  document.getElementById('mattersList').style.display=v==='list'?'block':'none';
+  document.getElementById('btnKanban').classList.toggle('btn-p',v==='kanban');
+  document.getElementById('btnList').classList.toggle('btn-p',v==='list');
+  renderMatters()
+}
+function filteredMatters(){
+  const q=(document.getElementById('matterFilter').value||'').toLowerCase();
+  const p=document.getElementById('matterPractice').value;
+  const a=document.getElementById('matterAssignee').value;
+  return DB.matters.filter(m=>{
+    if(p&&m.practice!==p)return false;
+    if(a&&m.assigneeId!==a)return false;
+    const c=DB.contacts.find(x=>x.id===m.clientId);
+    return !q||(m.code+' '+m.description+' '+(c?.name||'')).toLowerCase().includes(q)
+  })
+}
+function renderMatters(){
+  const ms=filteredMatters();
+  const af=document.getElementById('matterAssignee');
+  const prevAf=af.value;
+  af.innerHTML='<option value="">Todos</option>'+DB.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
+  af.value=prevAf;
+  document.getElementById('mattersKanban').innerHTML=STAGES.map(stage=>{
+    const cards=ms.filter(m=>m.stage===stage);
+    return `<div class="kc" data-stage="${esc(stage)}"><div class="kc-h"><span>${esc(stage)}</span><span class="pill pill-x">${cards.length}</span></div>
+      ${cards.map(m=>{
+        const c=DB.contacts.find(x=>x.id===m.clientId);const u=DB.users.find(x=>x.id===m.assigneeId);
+        const hrs=DB.timeEntries.filter(t=>t.matterId===m.id).reduce((s,t)=>s+Number(t.hours||0),0);
+        return `<div class="kcard" draggable="true" data-mid="${m.id}" ondblclick="editMatter('${m.id}')"><strong>${esc(m.code)}</strong><div class="kc-cl">${esc(c?.name||'—')}</div><div class="kc-d">${esc(m.description||'')}</div><div class="kacts"><button class="kbtn" onclick="event.stopPropagation();openCommunications('${m.id}')" title="Comunicaciones">💬</button><button class="kbtn" onclick="event.stopPropagation();applyChecklistToMatter('${m.id}')" title="Checklist">📋</button><button class="kbtn" onclick="event.stopPropagation();openApplyWorkflowModal(null,'${m.id}')" title="Workflow">⚡</button><button class="kbtn" onclick="event.stopPropagation();openMatterDocs('${m.id}')" title="Documentos">📎</button></div><div class="kc-f"><span>${esc(u?.name.split(' ').pop()||'—')}</span><span>${hrs.toFixed(1)}h</span></div></div>`
+      }).join('')}
+    </div>`
+  }).join('');
+  document.getElementById('mattersBody').innerHTML=ms.map(m=>{
+    const c=DB.contacts.find(x=>x.id===m.clientId);const u=DB.users.find(x=>x.id===m.assigneeId);
+    const hrs=DB.timeEntries.filter(t=>t.matterId===m.id).reduce((s,t)=>s+Number(t.hours||0),0);
+    return `<tr><td><strong>${esc(m.code)}</strong><div style="font-size:11px;color:var(--tx2)">${esc(m.caseNumber||'')}</div></td><td>${esc(c?.name||'—')}</td><td>${esc(m.practice)}</td><td><span class="pill pill-b">${esc(m.stage)}</span></td><td>${esc(u?.name||'—')}</td><td class="num">${hrs.toFixed(1)}</td><td><button class="btn btn-sm" onclick="openCommunications('${m.id}')">💬</button><button class="btn btn-sm" onclick="openMatterDocs('${m.id}')">📎</button><button class="btn btn-sm" onclick="editMatter('${m.id}')">Editar</button>${can('deleteMatter')?`<button class="btn btn-sm btn-d" onclick="deleteMatter('${m.id}')">✕</button>`:''}</td></tr>`
+  }).join('')||'<tr><td colspan="7"><div class="empty">Sin expedientes.</div></td></tr>';
+  initKanbanDrag()
+}
+function initKanbanDrag(){
+  document.querySelectorAll('.kcard').forEach(card=>{
+    card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',card.dataset.mid);card.style.opacity='0.5'});
+    card.addEventListener('dragend',()=>{card.style.opacity='1'})
+  });
+  document.querySelectorAll('.kc').forEach(col=>{
+    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('over')});
+    col.addEventListener('dragleave',()=>col.classList.remove('over'));
+    col.addEventListener('drop',e=>{
+      e.preventDefault();col.classList.remove('over');
+      const id=e.dataTransfer.getData('text/plain');const m=DB.matters.find(x=>x.id===id);if(!m)return;
+      m.stage=col.dataset.stage;if(m.stage==='Cerrado'&&!m.closeDate)m.closeDate=today();
+      logActivity('Expediente movido',`${m.code} → ${col.dataset.stage}`);
+      scheduleSave();renderMatters();toast(`Movido a ${col.dataset.stage}`)
+    })
+  })
+}
+function openMatterModal(id){
+  const m=id?DB.matters.find(x=>x.id===id):null;
+  const clients=DB.contacts.filter(c=>c.role==='Cliente').map(c=>`<option value="${c.id}" ${m?.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  const users=DB.users.map(u=>`<option value="${u.id}" ${m?.assigneeId===u.id?'selected':''}>${esc(u.name)}</option>`).join('');
+  openModal(`<div class="mbox xl"><div class="mh"><h3>${m?'Editar Expediente':'Nuevo Expediente'}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Código *</label><input id="mCode" value="${esc(m?.code||nextMatterCode())}"></div><div class="fg"><label>Nº caso judicial</label><input id="mCase" value="${esc(m?.caseNumber||'')}"></div></div>
+    <div class="g2"><div class="fg"><label>Cliente *</label><select id="mClient">${clients||'<option value="">— Crea un cliente primero —</option>'}</select></div><div class="fg"><label>Materia</label><select id="mPractice">${['Inmobiliario','Civil','Penal','Societario','Laboral'].map(p=>`<option ${m?.practice===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+    <div class="g2"><div class="fg"><label>Etapa</label><select id="mStage">${STAGES.map(s=>`<option ${m?.stage===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="fg"><label>Responsable</label><select id="mAssignee">${users}</select></div></div>
+    <div class="g3"><div class="fg"><label>Modalidad</label><select id="mFee">${[['hourly','Por hora'],['flat','Monto fijo'],['contingent','Cuota litis'],['mixed','Mixto']].map(([v,l])=>`<option value="${v}" ${m?.feeModality===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="fg"><label>Fecha apertura</label><input type="date" id="mOpen" value="${m?.openDate||today()}"></div><div class="fg"><label>Fecha cierre</label><input type="date" id="mClose" value="${m?.closeDate||''}"></div></div>
+    <div class="fg"><label>Descripción</label><input id="mDesc" value="${esc(m?.description||'')}"></div>
+    <div class="fg"><label>Tribunal</label><input id="mCourt" value="${esc(m?.court||'')}"></div>
+    <div class="fg"><label>Notas</label><textarea id="mNotes" rows="3">${esc(m?.notes||'')}</textarea></div>
+    ${!m?'<div class="fg" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="mApplyChecklist" style="width:auto"><label for="mApplyChecklist" style="margin:0;font-weight:500">Aplicar checklist de admisión</label></div>':''}
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveMatter('${id||''}')">Guardar</button></div></div>`)
+}
+function saveMatter(id){
+  const code=document.getElementById('mCode').value.trim();
+  const clientId=document.getElementById('mClient').value;
+  if(!code||!clientId)return toast('Código y cliente obligatorios','err');
+  const data={code,caseNumber:document.getElementById('mCase').value.trim(),clientId,practice:document.getElementById('mPractice').value,stage:document.getElementById('mStage').value,assigneeId:document.getElementById('mAssignee').value,feeModality:document.getElementById('mFee').value,openDate:document.getElementById('mOpen').value,closeDate:document.getElementById('mClose').value||null,description:document.getElementById('mDesc').value.trim(),court:document.getElementById('mCourt').value.trim(),notes:document.getElementById('mNotes').value.trim(),parties:[],customFields:{}};
+  let mid=id;
+  if(id){Object.assign(DB.matters.find(x=>x.id===id),data);logActivity('Expediente editado',code)}
+  else{mid=uid('m');DB.matters.push({id:mid,...data,createdAt:today()});logActivity('Expediente creado',code);const chk=document.getElementById('mApplyChecklist');if(chk?.checked)applyChecklistToMatter(mid,true)}
+  scheduleSave();closeModal();renderMatters();renderDashboard();updateBadges();toast('Expediente guardado','ok')
+}
+function editMatter(id){openMatterModal(id)}
+function deleteMatter(id){
+  if(!requirePerm('deleteMatter','Solo Senior/Admin'))return;
+  const m=DB.matters.find(x=>x.id===id);if(!m)return;
+  if(!confirm(`¿Eliminar "${m.code}"? Se borrarán dependencias.`))return;
+  DB.tasks=DB.tasks.filter(t=>t.matterId!==id);
+  DB.events=DB.events.filter(e=>e.matterId!==id);
+  DB.timeEntries=DB.timeEntries.filter(t=>t.matterId!==id);
+  DB.expenses=DB.expenses.filter(e=>e.matterId!==id);
+  DB.invoices=DB.invoices.filter(i=>i.matterId!==id);
+  DB.documents=DB.documents.filter(d=>d.matterId!==id);
+  DB.communications=DB.communications.filter(c=>c.matterId!==id);
+  DB.matters=DB.matters.filter(x=>x.id!==id);
+  logActivity('Expediente eliminado',m.code);
+  scheduleSave();renderMatters();renderDashboard();updateBadges();toast('Expediente y dependencias eliminados')
+}
+
+function renderTasks(){
+  const st=document.getElementById('taskFilter').value;
+  const as=document.getElementById('taskAssignee').value;
+  document.getElementById('taskAssignee').innerHTML='<option value="">Todos</option>'+DB.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
+  document.getElementById('taskAssignee').value=as;
+  const list=DB.tasks.filter(t=>{
+    if(st==='pending'&&t.done)return false;
+    if(st==='done'&&!t.done)return false;
+    if(as&&t.assigneeId!==as)return false;
+    return true
+  }).sort((a,b)=>{const p={Urgente:0,Alta:1,Media:2,Baja:3};return(p[a.priority]-p[b.priority])||(a.due||'').localeCompare(b.due||'')});
+  document.getElementById('tasksBody').innerHTML=list.map(t=>{
+    const m=DB.matters.find(x=>x.id===t.matterId);const u=DB.users.find(u=>u.id===t.assigneeId);
+    return `<tr data-task-id="${t.id}"><td><input type="checkbox" ${t.done?'checked':''} onchange="toggleTaskDone('${t.id}')"></td><td><strong>${esc(t.description)}</strong></td><td>${esc(m?.code||'—')}</td><td>${esc(u?.name||'—')}</td><td><span class="pill ${prioCls(t.priority)}">${t.priority}</span></td><td>${fmtDate(t.due)}</td><td><button class="btn btn-sm" onclick="editTask('${t.id}')">Editar</button>${can('deleteTask')?`<button class="btn btn-sm btn-d" onclick="deleteTask('${t.id}')">✕</button>`:''}</td></tr>`
+  }).join('')||'<tr><td colspan="7"><div class="empty">Sin tareas.</div></td></tr>'
+}
+function openTaskModal(id){
+  const t=id?DB.tasks.find(x=>x.id===id):null;
+  const matters=DB.matters.map(m=>`<option value="${m.id}" ${t?.matterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('');
+  const users=DB.users.map(u=>`<option value="${u.id}" ${t?.assigneeId===u.id?'selected':''}>${esc(u.name)}</option>`).join('');
+  openModal(`<div class="mbox"><div class="mh"><h3>${id?'Editar Tarea':'Nueva Tarea'}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Descripción *</label><input id="tDesc" value="${esc(t?.description||'')}"></div>
+    <div class="fg"><label>Expediente</label><select id="tMatter"><option value="">—</option>${matters}</select></div>
+    <div class="g2"><div class="fg"><label>Responsable</label><select id="tUser">${users}</select></div><div class="fg"><label>Prioridad</label><select id="tPrio">${['Baja','Media','Alta','Urgente'].map(p=>`<option ${t?.priority===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+    <div class="fg"><label>Vencimiento</label><input type="date" id="tDue" value="${t?.due||today()}"></div>
+    <div class="fg"><label>Notas</label><textarea id="tNotes" rows="2">${esc(t?.notes||'')}</textarea></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveTask('${id||''}')">Guardar</button></div></div>`)
+}
+function saveTask(id){
+  const desc=document.getElementById('tDesc').value.trim();
+  if(!desc)return toast('Descripción obligatoria','err');
+  const data={description:desc,matterId:document.getElementById('tMatter').value||null,assigneeId:document.getElementById('tUser').value,priority:document.getElementById('tPrio').value,due:document.getElementById('tDue').value||today(),notes:document.getElementById('tNotes').value.trim()};
+  if(id){Object.assign(DB.tasks.find(x=>x.id===id),data);logActivity('Tarea editada',desc)}
+  else{DB.tasks.push({id:uid('t'),...data,done:false,createdAt:today()});logActivity('Tarea creada',desc)}
+  scheduleSave();closeModal();renderTasks();renderDashboard();updateBadges();updateNotifBadge();toast('Tarea guardada','ok')
+}
+function editTask(id){openTaskModal(id)}
+function deleteTask(id){
+  if(!requirePerm('deleteTask'))return;
+  if(!confirm('¿Eliminar tarea?'))return;
+  DB.tasks=DB.tasks.filter(x=>x.id!==id);scheduleSave();renderTasks();updateNotifBadge()
+}
+
+function openEventModal(defaultDate){
+  const matters=DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('');
+  openModal(`<div class="mbox"><div class="mh"><h3>Nuevo Evento</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Título *</label><input id="eTitle"></div>
+    <div class="fg"><label>Expediente</label><select id="eMatter"><option value="">—</option>${matters}</select></div>
+    <div class="g3"><div class="fg"><label>Fecha</label><input type="date" id="eDate" value="${defaultDate||today()}"></div><div class="fg"><label>Hora</label><input type="time" id="eTime" value="09:00"></div><div class="fg"><label>Tipo</label><select id="eType"><option>Audiencia</option><option>Plazo</option><option>Diligencia</option><option>Reunión</option><option>Otro</option></select></div></div>
+    <div class="fg"><label>Recurrencia</label><select id="eRecur"><option value="">Ninguna</option><option value="weekly">Semanal (12)</option><option value="biweekly">Quincenal (12)</option><option value="monthly">Mensual (12)</option></select></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveEvent()">Guardar</button></div></div>`)
+}
+function saveEvent(){
+  const title=document.getElementById('eTitle').value.trim();
+  if(!title)return toast('Título obligatorio','err');
+  const base={title,matterId:document.getElementById('eMatter').value||null,date:document.getElementById('eDate').value||today(),time:document.getElementById('eTime').value||'',type:document.getElementById('eType').value,done:false};
+  const recur=document.getElementById('eRecur').value;const dates=[base.date];
+  if(recur){
+    for(let i=1;i<12;i++){
+      const d=new Date(base.date+'T12:00:00');
+      if(recur==='weekly')d.setDate(d.getDate()+7*i);
+      else if(recur==='biweekly')d.setDate(d.getDate()+14*i);
+      else if(recur==='monthly')d.setMonth(d.getMonth()+i);
+      dates.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))
+    }
+  }
+  const gid=dates.length>1?uid('rec'):null;
+  dates.forEach((date,i)=>DB.events.push({id:uid('e'),...base,date,recurrenceGroup:gid,recurrenceIdx:i}));
+  logActivity('Evento creado',title+(dates.length>1?` (${dates.length})`:''));
+  scheduleSave();closeModal();
+  if(document.getElementById('v-calendar').classList.contains('on'))renderCalendar();
+  renderDashboard();updateNotifBadge();toast('Evento creado','ok')
+}
+function editEvent(id){
+  const e=DB.events.find(x=>x.id===id);if(!e)return;
+  openModal(`<div class="mbox"><div class="mh"><h3>Editar Evento</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Título</label><input id="eeTitle" value="${esc(e.title)}"></div>
+    <div class="fg"><label>Expediente</label><select id="eeMatter"><option value="">—</option>${DB.matters.map(m=>`<option value="${m.id}" ${e.matterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
+    <div class="g3"><div class="fg"><label>Fecha</label><input type="date" id="eeDate" value="${e.date}"></div><div class="fg"><label>Hora</label><input type="time" id="eeTime" value="${e.time||''}"></div><div class="fg"><label>Tipo</label><select id="eeType">${['Audiencia','Plazo','Diligencia','Reunión','Otro'].map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}</select></div></div>
+  </div><div class="mf"><button class="btn btn-d" onclick="deleteEvent('${id}')">Eliminar</button><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="updateEvent('${id}')">Guardar</button></div></div>`)
+}
+function updateEvent(id){
+  const e=DB.events.find(x=>x.id===id);if(!e)return;
+  e.title=document.getElementById('eeTitle').value.trim();
+  e.matterId=document.getElementById('eeMatter').value||null;
+  e.date=document.getElementById('eeDate').value;
+  e.time=document.getElementById('eeTime').value;
+  e.type=document.getElementById('eeType').value;
+  logActivity('Evento editado',e.title);
+  scheduleSave();closeModal();renderCalendar();renderDashboard();updateNotifBadge()
+}
+function deleteEvent(id){
+  if(!confirm('¿Eliminar evento?'))return;
+  DB.events=DB.events.filter(x=>x.id!==id);
+  scheduleSave();closeModal();renderCalendar();renderDashboard();updateNotifBadge()
+}
+
+let timerState={seconds:0,running:false,interval:null,matterId:null};
+function restoreTimer(){
+  if(DB.timer&&DB.timer.running){
+    const elapsed=Math.floor((Date.now()-DB.timer.startedAt)/1000);
+    timerState.seconds=elapsed;timerState.running=true;timerState.matterId=DB.timer.matterId;
+    document.getElementById('timerBox').classList.add('run');
+    document.getElementById('timerBtn').textContent='Detener';
+    document.getElementById('timerBtn').classList.add('stop');
+    document.getElementById('timerClock').textContent=fmtTimer(elapsed);
+    if(timerState.matterId)document.getElementById('timerMatter').value=timerState.matterId;
+    timerState.interval=setInterval(()=>{timerState.seconds++;document.getElementById('timerClock').textContent=fmtTimer(timerState.seconds)},1000)
+  }
+}
+function fmtTimer(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor((s%3600)/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function toggleTimer(){
+  const box=document.getElementById('timerBox'),btn=document.getElementById('timerBtn');
+  if(timerState.running){
+    clearInterval(timerState.interval);timerState.running=false;box.classList.remove('run');
+    btn.textContent='Reanudar';btn.classList.add('stop');
+    DB.timer={startedAt:DB.timer?.startedAt,matterId:timerState.matterId,running:false,pausedAt:Date.now()};
+    scheduleSave()
+  }else{
+    const mid=document.getElementById('timerMatter').value;
+    if(!mid)return toast('Selecciona un expediente','err');
+    timerState.running=true;timerState.matterId=mid;box.classList.add('run');
+    btn.textContent='Detener';btn.classList.remove('stop');
+    DB.timer={startedAt:Date.now()-timerState.seconds*1000,matterId:mid,running:true};
+    scheduleSave();
+    timerState.interval=setInterval(()=>{timerState.seconds++;document.getElementById('timerClock').textContent=fmtTimer(timerState.seconds)},1000)
+  }
+}
+function saveTimer(){
+  if(timerState.seconds===0)return toast('Sin tiempo','err');
+  const mid=timerState.matterId||document.getElementById('timerMatter').value;
+  if(!mid)return toast('Selecciona expediente','err');
+  const u=currentUser(),rate=Number(u?.hourlyRate||0),hours=timerState.seconds/3600;
+  DB.timeEntries.push({id:uid('te'),date:today(),matterId:mid,userId:u.id,description:'Tiempo cronometrado',hours,rate,billable:true,billed:false});
+  logActivity('Tiempo registrado',`${hours.toFixed(2)}h`);
+  timerState.seconds=0;clearInterval(timerState.interval);timerState.running=false;DB.timer=null;
+  document.getElementById('timerClock').textContent='00:00:00';
+  document.getElementById('timerBox').classList.remove('run');
+  document.getElementById('timerBtn').textContent='Iniciar';
+  document.getElementById('timerBtn').classList.remove('stop');
+  scheduleSave();toast(`Registrado: ${hours.toFixed(2)}h`,'ok')
+}
+function renderTimePage(){
+  const u=currentUser();
+  const totalH=DB.timeEntries.reduce((s,t)=>s+Number(t.hours||0),0);
+  const unbilledH=DB.timeEntries.filter(t=>t.billable&&!t.billed).reduce((s,t)=>s+Number(t.hours||0),0);
+  document.getElementById('timeKpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Total horas</div><div class="kpi-v">${totalH.toFixed(1)}</div></div>
+    <div class="kpi"><div class="kpi-l">Sin facturar</div><div class="kpi-v">${unbilledH.toFixed(1)}h</div></div>
+    <div class="kpi"><div class="kpi-l">Mi tarifa</div><div class="kpi-v">${money(u?.hourlyRate||0)}</div><div class="kpi-s">por hora</div></div>
+    <div class="kpi"><div class="kpi-l">Gastos</div><div class="kpi-v">${money(DB.expenses.reduce((s,e)=>s+Number(e.amount||0),0))}</div></div>`;
+  renderTimeEntries();renderExpenses();
+  const tm=document.getElementById('timerMatter');
+  tm.innerHTML='<option value="">—</option>'+DB.matters.filter(m=>m.stage!=='Cerrado').map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('');
+  if(timerState.matterId)tm.value=timerState.matterId
+}
+function renderTimeEntries(){
+  const onlyB=document.getElementById('onlyBillable').checked;
+  const list=DB.timeEntries.filter(t=>!onlyB||t.billable).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('timeBody').innerHTML=list.map(t=>{
+    const m=DB.matters.find(x=>x.id===t.matterId);const u=DB.users.find(u=>u.id===t.userId);
+    const total=Number(t.hours||0)*Number(t.rate||0);
+    return `<tr><td>${fmtDate(t.date)}</td><td>${esc(m?.code||'—')}</td><td>${esc(u?.name||'—')}</td><td>${esc(t.description||'')}</td><td class="num">${Number(t.hours||0).toFixed(2)}</td><td class="num">${money(t.rate)}</td><td class="num">${t.billable?money(total):'—'}</td><td>${t.billable?'✓':'—'}</td><td>${t.billed?'<span class="pill pill-g">Sí</span>':'<span class="pill pill-a">No</span>'}</td><td>${!t.billed?`<button class="btn btn-sm" onclick="editTime('${t.id}')">Editar</button><button class="btn btn-sm btn-d" onclick="deleteTime('${t.id}')">✕</button>`:''}</td></tr>`
+  }).join('')||'<tr><td colspan="10"><div class="empty">Sin entradas.</div></td></tr>'
+}
+function renderExpenses(){
+  document.getElementById('expensesBody').innerHTML=DB.expenses.map(e=>{
+    const m=DB.matters.find(x=>x.id===e.matterId);
+    return `<tr><td>${fmtDate(e.date)}</td><td>${esc(m?.code||'—')}</td><td>${esc(e.description)}</td><td class="num">${money(e.amount)}</td><td>${e.billable?'✓':'—'}</td><td>${e.billed?'<span class="pill pill-g">Sí</span>':'<span class="pill pill-a">No</span>'}</td><td>${!e.billed?`<button class="btn btn-sm btn-d" onclick="deleteExpense('${e.id}')">✕</button>`:''}</td></tr>`
+  }).join('')||'<tr><td colspan="7"><div class="empty">Sin gastos.</div></td></tr>'
+}
+function openTimeModal(id){
+  const t=id?DB.timeEntries.find(x=>x.id===id):null;
+  const matters=DB.matters.map(m=>`<option value="${m.id}" ${t?.matterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('');
+  openModal(`<div class="mbox"><div class="mh"><h3>${id?'Editar tiempo':'Nuevo tiempo'}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Fecha</label><input type="date" id="teDate" value="${t?.date||today()}"></div><div class="fg"><label>Expediente *</label><select id="teMatter">${matters}</select></div></div>
+    <div class="fg"><label>Descripción</label><input id="teDesc" value="${esc(t?.description||'')}"></div>
+    <div class="g2"><div class="fg"><label>Horas</label><input type="number" id="teHours" step="0.25" value="${t?.hours||1}"></div><div class="fg"><label>Tarifa (RD$/h)</label><input type="number" id="teRate" step="0.01" value="${t?.rate||currentUser()?.hourlyRate||0}"></div></div>
+    <div class="fg" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="teBillable" ${t?.billable!==false?'checked':''} style="width:auto"><label for="teBillable" style="margin:0;font-weight:500">Facturable</label></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveTime('${id||''}')">Guardar</button></div></div>`)
+}
+function saveTime(id){
+  const data={date:document.getElementById('teDate').value||today(),matterId:document.getElementById('teMatter').value,description:document.getElementById('teDesc').value.trim(),hours:Number(document.getElementById('teHours').value||0),rate:Number(document.getElementById('teRate').value||0),billable:document.getElementById('teBillable').checked,userId:currentUser().id};
+  if(id)Object.assign(DB.timeEntries.find(x=>x.id===id),data);
+  else DB.timeEntries.push({id:uid('te'),...data,billed:false});
+  logActivity(id?'Tiempo editado':'Tiempo creado',`${data.hours}h`);
+  scheduleSave();closeModal();renderTimePage()
+}
+function editTime(id){openTimeModal(id)}
+function deleteTime(id){
+  if(!confirm('¿Eliminar entrada?'))return;
+  DB.timeEntries=DB.timeEntries.filter(x=>x.id!==id);scheduleSave();renderTimePage()
+}
+function openExpenseModal(){
+  const matters=DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('');
+  openModal(`<div class="mbox"><div class="mh"><h3>Nuevo gasto</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Fecha</label><input type="date" id="exDate" value="${today()}"></div><div class="fg"><label>Expediente *</label><select id="exMatter">${matters}</select></div></div>
+    <div class="fg"><label>Descripción *</label><input id="exDesc"></div>
+    <div class="fg"><label>Monto (RD$)</label><input type="number" id="exAmount" step="0.01"></div>
+    <div class="fg" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="exBillable" checked style="width:auto"><label for="exBillable" style="margin:0;font-weight:500">Facturable</label></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveExpense()">Guardar</button></div></div>`)
+}
+function saveExpense(){
+  const desc=document.getElementById('exDesc').value.trim();
+  if(!desc)return toast('Descripción obligatoria','err');
+  DB.expenses.push({id:uid('ex'),date:document.getElementById('exDate').value||today(),matterId:document.getElementById('exMatter').value,description:desc,amount:Number(document.getElementById('exAmount').value||0),billable:document.getElementById('exBillable').checked,billed:false,userId:currentUser().id});
+  logActivity('Gasto creado',desc);scheduleSave();closeModal();renderTimePage()
+}
+function deleteExpense(id){
+  if(!confirm('¿Eliminar gasto?'))return;
+  DB.expenses=DB.expenses.filter(x=>x.id!==id);scheduleSave();renderTimePage()
+}
+
+function renderContacts(){
+  const q=(document.getElementById('contactFilter').value||'').toLowerCase();
+  const r=document.getElementById('contactRole').value;
+  document.getElementById('contactsBody').innerHTML=DB.contacts.filter(c=>{
+    if(r&&c.role!==r)return false;
+    return !q||(c.name+' '+(c.idNum||'')+' '+(c.phone||'')+' '+(c.email||'')).toLowerCase().includes(q)
+  }).map(c=>{
+    const linked=DB.matters.filter(m=>m.clientId===c.id).length;
+    return `<tr><td><strong>${esc(c.name)}</strong></td><td><span class="pill pill-b">${esc(c.role)}</span></td><td>${esc(c.idNum||'—')}</td><td>${esc(c.phone||'')}${c.phone&&c.email?' · ':''}${esc(c.email||'')}</td><td>${linked}</td><td><button class="btn btn-sm" onclick="openContactModal('${c.id}')">Editar</button>${can('deleteContact')?`<button class="btn btn-sm btn-d" onclick="deleteContact('${c.id}')">✕</button>`:''}</td></tr>`
+  }).join('')||'<tr><td colspan="6"><div class="empty">Sin contactos.</div></td></tr>'
+}
+function openContactModal(id){
+  const c=id?DB.contacts.find(x=>x.id===id):null;
+  openModal(`<div class="mbox"><div class="mh"><h3>${id?'Editar':'Nuevo'} Contacto</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Nombre *</label><input id="cName" value="${esc(c?.name||'')}"></div>
+    <div class="g2"><div class="fg"><label>Rol</label><select id="cRole">${['Cliente','Contraparte','Abogado contrario','Alguacil / Perito','Colega / Juez'].map(r=>`<option ${c?.role===r?'selected':''}>${r}</option>`).join('')}</select></div><div class="fg"><label>Cédula/RNC</label><input id="cIdNum" value="${esc(c?.idNum||'')}"></div></div>
+    <div class="g2"><div class="fg"><label>Teléfono</label><input id="cPhone" value="${esc(c?.phone||'')}"></div><div class="fg"><label>Correo</label><input id="cEmail" type="email" value="${esc(c?.email||'')}"></div></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveContact('${id||''}')">Guardar</button></div></div>`)
+}
+function saveContact(id){
+  const name=document.getElementById('cName').value.trim();
+  if(!name)return toast('Nombre obligatorio','err');
+  const data={name,role:document.getElementById('cRole').value,idNum:document.getElementById('cIdNum').value.trim(),phone:document.getElementById('cPhone').value.trim(),email:document.getElementById('cEmail').value.trim()};
+  if(id){Object.assign(DB.contacts.find(x=>x.id===id),data);logActivity('Contacto editado',name)}
+  else{DB.contacts.push({id:uid('c'),...data});logActivity('Contacto creado',name)}
+  scheduleSave();closeModal();renderContacts();toast('Guardado','ok')
+}
+function deleteContact(id){
+  if(!requirePerm('deleteContact'))return;
+  const linked=DB.matters.filter(m=>m.clientId===id).length;
+  if(linked>0&&!confirm(`Este contacto es cliente de ${linked} expediente(s). ¿Eliminar?`))return;
+  DB.contacts=DB.contacts.filter(x=>x.id!==id);
+  DB.matters.forEach(m=>{if(m.clientId===id)m.clientId=null});
+  scheduleSave();renderContacts()
+}
+
+function renderDocs(){
+  const q=(document.getElementById('docFilter').value||'').toLowerCase();
+  const mf=document.getElementById('docMatterFilter').value;
+  document.getElementById('docMatterFilter').innerHTML='<option value="">Todos</option>'+DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('');
+  document.getElementById('docMatterFilter').value=mf;
+  const list=DB.documents.filter(d=>{
+    if(mf&&d.matterId!==mf)return false;
+    if(!q)return true;
+    const m=DB.matters.find(x=>x.id===d.matterId);
+    return (d.name+' '+(m?.code||'')).toLowerCase().includes(q)
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('docsList').innerHTML=list.length?`<div class="dlist">${list.map(d=>{
+    const m=DB.matters.find(x=>x.id===d.matterId);
+    return `<div class="drow"><div class="dthumb">${d.type==='generated'?'📄':'📎'}</div><div class="dinfo"><strong>${esc(d.name)}</strong><small>${esc(m?.code||'—')} · ${fmtDate(d.date)} · v${d.version||1}</small></div><div class="dacts"><button class="btn btn-sm" onclick="downloadDoc('${d.id}')">Ver</button><button class="btn btn-sm btn-d" onclick="deleteDoc('${d.id}')">✕</button></div></div>`
+  }).join('')}</div>`:'<div class="empty">Sin documentos.</div>'
+}
+function openMatterDocs(mid){go('documents',document.querySelector('[data-view=documents]'));setTimeout(()=>{document.getElementById('docMatterFilter').value=mid;renderDocs()},50)}
+async function downloadDoc(id){
+  const d=DB.documents.find(x=>x.id===id);if(!d)return;
+  if(d.type==='generated'){
+    const b=new Blob([d.html],{type:'text/html'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=d.name.replace(/[^a-z0-9]/gi,'_')+'.html';a.click();URL.revokeObjectURL(u)
+  }else if(d.fileId){
+    try{const f=await IDB.getFile(d.fileId);if(!f)return toast('Archivo no encontrado','err');const b=new Blob([f.data],{type:f.type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=f.name;a.click();URL.revokeObjectURL(u)}catch(e){toast('Error: '+e.message,'err')}
+  }
+}
+async function deleteDoc(id){
+  if(!confirm('¿Eliminar documento?'))return;
+  const d=DB.documents.find(x=>x.id===id);if(d?.fileId){try{await IDB.delFile(d.fileId)}catch(e){}}
+  DB.documents=DB.documents.filter(x=>x.id!==id);scheduleSave();renderDocs()
+}
+function openUploadModal(){
+  openModal(`<div class="mbox"><div class="mh"><h3>Subir documento</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Expediente *</label><select id="upMatter">${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
+    <div class="dz" id="dropzone" onclick="document.getElementById('upFile').click()"><strong>Arrastra un archivo o haz clic</strong><small>Cualquier tipo · Máx 20 MB</small><input type="file" id="upFile" style="display:none" onchange="uploadFile(event)"></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div></div>`);
+  const dz=document.getElementById('dropzone');
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)doUpload(f)})
+}
+async function uploadFile(e){const f=e.target.files[0];if(f)doUpload(f)}
+async function doUpload(file){
+  const mid=document.getElementById('upMatter').value;
+  if(!mid)return toast('Selecciona expediente','err');
+  if(file.size>20*1024*1024)return toast('Archivo mayor a 20 MB','err');
+  try{
+    const data=await file.arrayBuffer();const fid=uid('file');
+    await IDB.saveFile({id:fid,name:file.name,type:file.type,data});
+    DB.documents.push({id:uid('doc'),matterId:mid,name:file.name,type:'upload',fileId:fid,size:file.size,date:today(),version:1,uploadedBy:currentUser().id});
+    logActivity('Documento subido',file.name);scheduleSave();closeModal();
+    if(document.getElementById('v-documents').classList.contains('on'))renderDocs();
+    toast('Documento subido','ok')
+  }catch(e){toast('Error: '+e.message,'err')}
+}
+const TEMPLATES={
+  'Contrato de Arrendamiento':d=>`<p style="text-align:center;font-weight:700;text-transform:uppercase;margin-bottom:10pt">CONTRATO DE ARRENDAMIENTO</p><p>En ${esc(d.city)}, a los ${esc(d.date)}</p><br><p><strong>ENTRE:</strong> ${esc(d.partyA||'___')}, C.I.E. ${esc(d.partyAId||'___')}, <strong>EL ARRENDADOR</strong>; y</p><p><strong>Y:</strong> ${esc(d.partyB||'___')}, C.I.E. ${esc(d.partyBId||'___')}, <strong>EL ARRENDATARIO</strong>.</p><br><p><strong>PRIMERO:</strong> Objeto: ${esc(d.object||'___')}.</p><p><strong>SEGUNDO:</strong> Canon: ${money(d.amount)} (${numeroALetras(d.amount)} PESOS), pagadero ${esc(d.terms)}.</p><p><strong>TERCERO:</strong> Plazo 1 año renovable.</p><p><strong>CUARTO:</strong> Jurisdicción ${esc(d.court||'los tribunales de RD')}.</p><br><div style="display:grid;grid-template-columns:1fr 1fr;gap:36pt;margin-top:28pt;text-align:center"><div><div style="border-top:1px solid #000;padding-top:4pt;font-weight:700">${esc(d.partyA||'ARRENDADOR')}</div></div><div><div style="border-top:1px solid #000;padding-top:4pt;font-weight:700">${esc(d.partyB||'ARRENDATARIO')}</div></div></div>`,
+  'Carta de Intención':d=>`<p style="text-align:center;font-weight:700;text-transform:uppercase;margin-bottom:10pt">CARTA DE INTENCIÓN</p><p>${esc(d.city)}, ${esc(d.date)}</p><br><p><strong>Señores:</strong> ${esc(d.partyB||'___')}</p><br><p>Manifestamos intención de formalizar:</p><p><strong>Objeto:</strong> ${esc(d.object||'___')}</p><p><strong>Monto:</strong> ${money(d.amount)} (${numeroALetras(d.amount)} PESOS)</p><p><strong>Pago:</strong> ${esc(d.terms)}</p><br>`,
+  'Poder Especial':d=>`<p style="text-align:center;font-weight:700;text-transform:uppercase;margin-bottom:10pt">PODER ESPECIAL</p><p>${esc(d.city)}, ${esc(d.date)}</p><br><p>Yo, ${esc(d.partyA||'___')}, C.I.E. ${esc(d.partyAId||'___')}, <strong>OTORGO PODER ESPECIAL</strong> a ${esc(d.partyB||'___')}, C.I.E. ${esc(d.partyBId||'___')}, para:</p><br><p><strong>OBJETO:</strong> ${esc(d.object||'___')}</p><br><p>Comparecer ante ${esc(d.court||'las autoridades competentes')}.</p><br>`,
+  'Demanda Civil':d=>`<p style="text-align:center;font-weight:700;text-transform:uppercase;margin-bottom:10pt">DEMANDA EN COBRO DE PESOS</p><p>${esc(d.city)}, ${esc(d.date)}</p><br><p><strong>AL:</strong> ${esc(d.court||'Juzgado de Primera Instancia')}</p><br><p><strong>DEMANDANTE:</strong> ${esc(d.partyA||'___')}, C.I.E. ${esc(d.partyAId||'___')}</p><p><strong>DEMANDADO:</strong> ${esc(d.partyB||'___')}, C.I.E. ${esc(d.partyBId||'___')}</p><br><p><strong>OBJETO:</strong> ${esc(d.object||'___')}</p><p><strong>CUANTÍA:</strong> ${money(d.amount)} (${numeroALetras(d.amount)} PESOS)</p><br>`,
+  'Contrato de Compraventa':d=>`<p style="text-align:center;font-weight:700;text-transform:uppercase;margin-bottom:10pt">CONTRATO DE COMPRAVENTA</p><p>${esc(d.city)}, ${esc(d.date)}</p><br><p><strong>VENDEDOR:</strong> ${esc(d.partyA||'___')}, C.I.E. ${esc(d.partyAId||'___')}</p><p><strong>COMPRADOR:</strong> ${esc(d.partyB||'___')}, C.I.E. ${esc(d.partyBId||'___')}</p><br><p><strong>PRIMERO:</strong> Venta: ${esc(d.object||'___')}.</p><p><strong>SEGUNDO:</strong> Precio: ${money(d.amount)} (${numeroALetras(d.amount)} PESOS), ${esc(d.terms)}.</p>`
+};
+function openDocModal(){
+  const opts=Object.keys(TEMPLATES).map(k=>`<option>${esc(k)}</option>`).join('');
+  openModal(`<div class="mbox xl"><div class="mh"><h3>Generar documento</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Expediente</label><select id="dMatter" onchange="loadMatterIntoDoc()"><option value="">—</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div><div class="fg"><label>Plantilla</label><select id="dTpl" onchange="renderDocPreview()">${opts}</select></div></div>
+    <div class="g2"><div class="fg"><label>Ciudad</label><input id="dCity" value="Santo Domingo Este" oninput="renderDocPreview()"></div><div class="fg"><label>Fecha</label><input type="date" id="dDate" value="${today()}" oninput="renderDocPreview()"></div></div>
+    <div class="g2"><div class="fg"><label>1ra Parte</label><input id="dPartyA" oninput="renderDocPreview()"></div><div class="fg"><label>Cédula/RNC</label><input id="dPartyAId" oninput="renderDocPreview()"></div></div>
+    <div class="g2"><div class="fg"><label>2da Parte</label><input id="dPartyB" oninput="renderDocPreview()"></div><div class="fg"><label>Cédula/RNC</label><input id="dPartyBId" oninput="renderDocPreview()"></div></div>
+    <div class="g2"><div class="fg"><label>Monto</label><input type="number" id="dAmount" oninput="renderDocPreview()"></div><div class="fg"><label>Pago</label><input id="dTerms" value="en un pago único" oninput="renderDocPreview()"></div></div>
+    <div class="fg"><label>Objeto</label><textarea id="dObject" rows="2" oninput="renderDocPreview()"></textarea></div>
+    <div class="fg"><label>Tribunal</label><input id="dCourt" oninput="renderDocPreview()"></div>
+    <div class="fg"><label>Vista previa (editable)</label><div id="dPreview" contenteditable="true" style="background:#fff;border:1px solid var(--bd2);border-radius:var(--r);padding:20px;min-height:200px;font-family:'Aptos','Calibri',Arial,sans-serif;font-size:12pt;line-height:1.15;text-align:justify"></div></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn" onclick="signDoc()">Firmar</button><button class="btn btn-p" onclick="saveGeneratedDoc()">Guardar en expediente</button></div></div>`);
+  renderDocPreview()
+}
+function loadMatterIntoDoc(){
+  const mid=document.getElementById('dMatter').value;if(!mid)return;
+  const m=DB.matters.find(x=>x.id===mid);if(!m)return;
+  const c=DB.contacts.find(x=>x.id===m.clientId);
+  if(c){document.getElementById('dPartyA').value=c.name;document.getElementById('dPartyAId').value=c.idNum||''}
+  document.getElementById('dObject').value=m.description||'';
+  document.getElementById('dCourt').value=m.court||'';
+  renderDocPreview()
+}
+function renderDocPreview(){
+  const el=document.getElementById('dPreview');if(!el)return;
+  const key=document.getElementById('dTpl').value;
+  const data={city:document.getElementById('dCity').value,date:fmtDate(document.getElementById('dDate').value),partyA:document.getElementById('dPartyA').value,partyAId:document.getElementById('dPartyAId').value,partyB:document.getElementById('dPartyB').value,partyBId:document.getElementById('dPartyBId').value,amount:Number(document.getElementById('dAmount').value||0),terms:document.getElementById('dTerms').value,object:document.getElementById('dObject').value,court:document.getElementById('dCourt').value};
+  el.innerHTML=TEMPLATES[key]?.(data)||''
+}
+function closeSigModal(){document.getElementById('sigModalBg')?.remove()}
+function signDoc(){
+  closeSigModal();
+  const bg=document.createElement('div');
+  bg.id='sigModalBg';
+  bg.className='mbg on';
+  bg.style.zIndex='140';
+  bg.onclick=e=>{if(e.target===bg)closeSigModal()};
+  bg.innerHTML=`<div class="mbox"><div class="mh"><h3>Firma</h3><button class="btn btn-sm" onclick="closeSigModal()">✕</button></div><div class="mb">
+    <p style="margin-bottom:12px;font-size:12px;color:var(--tx2)">Firma con el mouse o el dedo.</p>
+    <canvas class="sig" id="sigCanvas"></canvas>
+    <div class="inl" style="margin-top:10px"><button class="btn btn-sm" onclick="clearSig()">Limpiar</button></div>
+  </div><div class="mf"><button class="btn" onclick="closeSigModal()">Cancelar</button><button class="btn btn-p" onclick="applySig()">Insertar firma</button></div></div>`;
+  document.body.appendChild(bg);
+  setTimeout(setupCanvas,50)
+}
+function setupCanvas(){
+  const c=document.getElementById('sigCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const r=c.getBoundingClientRect();
+  c.width=r.width;c.height=180;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.lineCap='round';
+  let draw=false;
+  const pos=e=>{const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}};
+  const start=e=>{e.preventDefault();draw=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.x,p.y)};
+  const move=e=>{if(!draw)return;e.preventDefault();const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
+  const end=()=>{draw=false};
+  c.addEventListener('mousedown',start);c.addEventListener('mousemove',move);c.addEventListener('mouseup',end);
+  c.addEventListener('touchstart',start,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',end)
+}
+function clearSig(){const c=document.getElementById('sigCanvas');if(!c)return;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+function applySig(){
+  const c=document.getElementById('sigCanvas');if(!c)return;
+  const url=c.toDataURL('image/png');
+  const p=document.getElementById('dPreview');
+  if(p)p.innerHTML+=`<div style="margin-top:28pt;text-align:center"><img src="${url}" style="height:60pt;display:block;margin:0 auto"><div style="border-top:1px solid #000;padding-top:4pt;margin-top:4pt;font-weight:700">${esc(currentUser().name)}</div></div>`;
+  closeSigModal()
+}
+function saveGeneratedDoc(){
+  const mid=document.getElementById('dMatter').value;
+  if(!mid)return toast('Selecciona un expediente','err');
+  const html=document.getElementById('dPreview').innerHTML;
+  const clean=sanitizeHTML(html);
+  const tpl=document.getElementById('dTpl').value;
+  DB.documents.push({id:uid('doc'),matterId:mid,name:tpl+' - '+today(),type:'generated',html:clean,date:today(),version:1,generatedBy:currentUser().id});
+  logActivity('Documento generado',tpl);scheduleSave();closeModal();renderDocs();toast('Documento guardado','ok')
+}
+
+function invoiceBalance(inv){return Number(inv.total||0)-(inv.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0)}
+function renderBilling(){
+  const total=DB.invoices.reduce((s,i)=>s+Number(i.total||0),0);
+  const col=DB.invoices.reduce((s,i)=>s+(i.payments||[]).reduce((ss,p)=>ss+Number(p.amount||0),0),0);
+  const pend=DB.invoices.reduce((s,i)=>s+invoiceBalance(i),0);
+  document.getElementById('billingKpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Facturado</div><div class="kpi-v">${money(total)}</div></div>
+    <div class="kpi"><div class="kpi-l">Cobrado</div><div class="kpi-v" style="color:var(--grn)">${money(col)}</div></div>
+    <div class="kpi"><div class="kpi-l">Por cobrar</div><div class="kpi-v" style="color:var(--amb)">${money(pend)}</div></div>
+    <div class="kpi"><div class="kpi-l">Facturas</div><div class="kpi-v">${DB.invoices.length}</div></div>`;
+  document.getElementById('invoicesBody').innerHTML=DB.invoices.sort((a,b)=>b.date.localeCompare(a.date)).map(i=>{
+    const m=DB.matters.find(x=>x.id===i.matterId);const c=DB.contacts.find(x=>x.id===i.clientId);
+    const bal=invoiceBalance(i);
+    const status=bal<=0?'Pagada':(i.dueDate&&i.dueDate<today())?'Vencida':'Pendiente';
+    const cls={Pagada:'pill-g',Pendiente:'pill-a',Vencida:'pill-r'}[status];
+    return `<tr><td><strong>${esc(i.number)}</strong></td><td>${fmtDate(i.date)}</td><td>${esc(c?.name||'—')}</td><td>${esc(m?.code||'—')}</td><td>${fmtDate(i.dueDate)}</td><td class="num">${money(i.total)}</td><td class="num">${money((i.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0))}</td><td><span class="pill ${cls}">${status}</span></td><td><button class="btn btn-sm" onclick="viewInvoice('${i.id}')">Ver</button><button class="btn btn-sm" onclick="addPayment('${i.id}')">Pago</button></td></tr>`
+  }).join('')||'<tr><td colspan="9"><div class="empty">Sin facturas.</div></td></tr>'
+}
+function openInvoiceModal(){
+  const unbilled=DB.timeEntries.filter(t=>t.billable&&!t.billed);
+  const unbilledE=DB.expenses.filter(e=>e.billable&&!e.billed);
+  openModal(`<div class="mbox lg"><div class="mh"><h3>Nueva Factura</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Cliente *</label><select id="invClient">${DB.contacts.filter(c=>c.role==='Cliente').map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="fg"><label>Expediente</label><select id="invMatter"><option value="">—</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div></div>
+    <div class="g2"><div class="fg"><label>Fecha</label><input type="date" id="invDate" value="${today()}"></div><div class="fg"><label>Vencimiento</label><input type="date" id="invDue" value="${new Date(Date.now()+(DB.firm?.dueDays||30)*86400000).toISOString().slice(0,10)}"></div></div>
+    <div class="fg"><label>NCF (opcional)</label><input id="invNCF" placeholder="${DB.firm?.ncfPrefix||'B01'}00000001"></div>
+    <div class="card" style="margin:12px 0"><div class="card-h"><h3>Líneas</h3><div class="inl"><button class="btn btn-sm" onclick="addInvLine()">+ Línea</button>${(unbilled.length||unbilledE.length)?`<button class="btn btn-sm btn-p" onclick="importUnbilled()">Importar no facturados</button>`:''}</div></div><div class="card-b" id="invLines"></div></div>
+    <div class="fg" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="invITBIS" style="width:auto"><label for="invITBIS" style="margin:0;font-weight:500">Aplicar ITBIS (${DB.firm?.itbis||18}%)</label></div>
+    <div style="text-align:right;font-size:14px;font-weight:700;color:var(--navy-900);padding:8px 0" id="invTotal">Total: RD$ 0.00</div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveInvoice()">Crear factura</button></div></div>`);
+  addInvLine()
+}
+function addInvLine(desc,qty,rate){
+  const div=document.createElement('div');div.className='inv-line';
+  div.style.cssText='display:grid;grid-template-columns:2fr 60px 100px 90px 30px;gap:6px;margin-bottom:6px;align-items:center';
+  div.innerHTML=`<input placeholder="Descripción" value="${esc(desc||'')}" class="il-desc"><input type="number" placeholder="Cant" value="${qty||1}" class="il-qty" step="0.01"><input type="number" placeholder="Precio" value="${rate||0}" class="il-rate" step="0.01"><span class="il-total" style="text-align:right;font-variant-numeric:tabular-nums;font-size:11.5px">0</span><button class="btn btn-sm btn-d" onclick="this.parentElement.remove();calcInvTotal()">✕</button>`;
+  div.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',calcInvTotal));
+  document.getElementById('invLines').appendChild(div);calcInvTotal()
+}
+function calcInvTotal(){
+  let sub=0;
+  document.querySelectorAll('.inv-line').forEach(l=>{
+    const q=Number(l.querySelector('.il-qty').value||0);const r=Number(l.querySelector('.il-rate').value||0);
+    const t=q*r;l.querySelector('.il-total').textContent=money(t);sub+=t
+  });
+  const itbis=document.getElementById('invITBIS')?.checked?sub*(DB.firm?.itbis||18)/100:0;
+  const total=sub+itbis;
+  const el=document.getElementById('invTotal');
+  if(el)el.textContent=`Subtotal: ${money(sub)}${itbis?' · ITBIS: '+money(itbis):''} · Total: ${money(total)}`;
+  return{sub,itbis,total}
+}
+function importUnbilled(){
+  DB.timeEntries.filter(t=>t.billable&&!t.billed).forEach(t=>{const m=DB.matters.find(x=>x.id===t.matterId);addInvLine(`${m?.code||''} ${t.description||'Tiempo'} (${t.hours}h)`,t.hours,t.rate)});
+  DB.expenses.filter(e=>e.billable&&!e.billed).forEach(e=>addInvLine(e.description,1,e.amount))
+}
+function saveInvoice(){
+  const lines=[...document.querySelectorAll('.inv-line')].map(l=>({description:l.querySelector('.il-desc').value.trim(),qty:Number(l.querySelector('.il-qty').value||0),rate:Number(l.querySelector('.il-rate').value||0)})).filter(l=>l.description&&l.qty);
+  if(!lines.length)return toast('Añade al menos una línea','err');
+  const{sub,itbis,total}=calcInvTotal();
+  const cid=document.getElementById('invClient').value;
+  if(!cid)return toast('Cliente obligatorio','err');
+  DB.invoices.push({id:uid('i'),number:nextInvoiceNumber(),date:document.getElementById('invDate').value,dueDate:document.getElementById('invDue').value,clientId:cid,matterId:document.getElementById('invMatter').value||null,ncf:document.getElementById('invNCF').value.trim(),lines,subtotal:sub,itbis,total,payments:[]});
+  DB.timeEntries.filter(t=>t.billable&&!t.billed).forEach(t=>t.billed=true);
+  DB.expenses.filter(e=>e.billable&&!e.billed).forEach(e=>e.billed=true);
+  logActivity('Factura creada',`Total ${money(total)}`);scheduleSave();closeModal();renderBilling();toast('Factura creada','ok')
+}
+function viewInvoice(id){
+  const inv=DB.invoices.find(x=>x.id===id);if(!inv)return;
+  const c=DB.contacts.find(x=>x.id===inv.clientId);const m=DB.matters.find(x=>x.id===inv.matterId);
+  const bal=invoiceBalance(inv);
+  openModal(`<div class="mbox lg"><div class="mh"><h3>${esc(inv.number)}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div style="background:#fff;padding:20px;border:1px solid var(--bd);border-radius:var(--r);font-family:'Aptos','Calibri',Arial,sans-serif;font-size:12pt;line-height:1.3">
+      <h2 style="text-align:center;font-size:15pt">${esc(DB.firm?.name||'Despacho')}</h2>
+      <div style="text-align:center;font-size:10pt;color:#444">RNC ${esc(DB.firm?.rnc||'')} · ${esc(DB.firm?.address||'')} · Tel. ${esc(DB.firm?.phone||'')}</div>
+      <hr style="margin:14pt 0">
+      <div style="display:flex;justify-content:space-between;padding:3pt 0"><strong>Factura:</strong><span>${esc(inv.number)} ${inv.ncf?'· NCF '+esc(inv.ncf):''}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:3pt 0"><strong>Fecha:</strong><span>${fmtDate(inv.date)}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:3pt 0"><strong>Vence:</strong><span>${fmtDate(inv.dueDate)}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:3pt 0"><strong>Cliente:</strong><span>${esc(c?.name||'—')}</span></div>
+      ${m?`<div style="display:flex;justify-content:space-between;padding:3pt 0"><strong>Expediente:</strong><span>${esc(m.code)}</span></div>`:''}
+      <table style="width:100%;border-collapse:collapse;margin:12pt 0"><thead><tr><th style="border:1px solid #333;padding:5pt;text-align:left;font-size:10.5pt">Descripción</th><th style="border:1px solid #333;padding:5pt;text-align:right;font-size:10.5pt">Cant</th><th style="border:1px solid #333;padding:5pt;text-align:right;font-size:10.5pt">Precio</th><th style="border:1px solid #333;padding:5pt;text-align:right;font-size:10.5pt">Total</th></tr></thead><tbody>${inv.lines.map(l=>`<tr><td style="border:1px solid #333;padding:5pt">${esc(l.description)}</td><td style="border:1px solid #333;padding:5pt;text-align:right">${l.qty}</td><td style="border:1px solid #333;padding:5pt;text-align:right">${money(l.rate)}</td><td style="border:1px solid #333;padding:5pt;text-align:right">${money(l.qty*l.rate)}</td></tr>`).join('')}</tbody></table>
+      <div style="text-align:right;padding:2pt 0"><strong>Subtotal:</strong> ${money(inv.subtotal)}</div>
+      ${inv.itbis?`<div style="text-align:right;padding:2pt 0"><strong>ITBIS:</strong> ${money(inv.itbis)}</div>`:''}
+      <div style="text-align:right;font-size:13pt;font-weight:700;padding:6pt 0;border-top:1px solid #333"><strong>TOTAL: ${money(inv.total)}</strong></div>
+      <div style="text-align:right;font-style:italic;font-size:10.5pt;padding:4pt;background:#fafafa;border:1px dashed #999">Son: ${numeroALetras(inv.total)} PESOS DOMINICANOS</div>
+      ${(inv.payments||[]).length?`<div style="margin-top:12pt"><strong>Pagos:</strong>${inv.payments.map(p=>`<div style="display:flex;justify-content:space-between;padding:2pt 0"><span>${fmtDate(p.date)} — ${esc(p.method||'')}</span><span>${money(p.amount)}</span></div>`).join('')}<div style="text-align:right;font-weight:700;margin-top:6pt">Saldo: ${money(bal)}</div></div>`:''}
+    </div>
+  </div><div class="mf"><button class="btn" onclick="window.print()">Imprimir</button><button class="btn" onclick="closeModal()">Cerrar</button></div></div>`)
+}
+function addPayment(id){
+  const inv=DB.invoices.find(x=>x.id===id);if(!inv)return;
+  openModal(`<div class="mbox"><div class="mh"><h3>Registrar pago</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Fecha</label><input type="date" id="payDate" value="${today()}"></div><div class="fg"><label>Monto</label><input type="number" id="payAmount" step="0.01" value="${invoiceBalance(inv)}"></div></div>
+    <div class="fg"><label>Método</label><select id="payMethod"><option>Efectivo</option><option>Transferencia</option><option>Cheque</option><option>Tarjeta</option><option>Fondo de cliente</option></select></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="savePayment('${id}')">Guardar pago</button></div></div>`)
+}
+function savePayment(id){
+  const inv=DB.invoices.find(x=>x.id===id);if(!inv)return;
+  const amt=Number(document.getElementById('payAmount').value||0);
+  if(amt<=0)return toast('Monto inválido','err');
+  if(!inv.payments)inv.payments=[];
+  inv.payments.push({date:document.getElementById('payDate').value,amount:amt,method:document.getElementById('payMethod').value});
+  logActivity('Pago registrado',`${money(amt)} en ${inv.number}`);
+  scheduleSave();closeModal();renderBilling()
+}
+
+function renderFunds(){
+  const byC={};
+  DB.funds.forEach(f=>{
+    if(!byC[f.clientId])byC[f.clientId]={bal:0,dep:0,ret:0};
+    if(f.type==='deposit'){byC[f.clientId].bal+=f.amount;byC[f.clientId].dep+=f.amount}
+    else{byC[f.clientId].bal-=f.amount;byC[f.clientId].ret+=f.amount}
+  });
+  const total=Object.values(byC).reduce((s,c)=>s+c.bal,0);
+  document.getElementById('fundsKpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Total en custodia</div><div class="kpi-v">${money(total)}</div></div>
+    <div class="kpi"><div class="kpi-l">Clientes</div><div class="kpi-v">${Object.keys(byC).length}</div></div>
+    <div class="kpi"><div class="kpi-l">Movimientos</div><div class="kpi-v">${DB.funds.length}</div></div>`;
+  document.getElementById('fundsByClient').innerHTML=Object.keys(byC).length?`<div class="tw"><table><thead><tr><th>Cliente</th><th class="num">Depósitos</th><th class="num">Retiros</th><th class="num">Saldo</th></tr></thead><tbody>${Object.entries(byC).map(([id,c])=>{const ct=DB.contacts.find(x=>x.id===id);return `<tr><td>${esc(ct?.name||'—')}</td><td class="num">${money(c.dep)}</td><td class="num">${money(c.ret)}</td><td class="num" style="color:${c.bal<0?'var(--red)':'var(--grn)'}">${money(c.bal)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Sin fondos registrados.</div>';
+  document.getElementById('fundsBody').innerHTML=DB.funds.sort((a,b)=>b.date.localeCompare(a.date)).map(f=>{
+    const c=DB.contacts.find(x=>x.id===f.clientId);
+    return `<tr><td>${fmtDate(f.date)}</td><td>${esc(c?.name||'—')}</td><td>${f.type==='deposit'?'<span class="pill pill-g">Depósito</span>':'<span class="pill pill-a">Retiro</span>'}</td><td>${esc(f.description)}</td><td class="num">${money(f.amount)}</td><td><button class="btn btn-sm btn-d" onclick="deleteFund('${f.id}')">✕</button></td></tr>`
+  }).join('')||'<tr><td colspan="6"><div class="empty">Sin movimientos.</div></td></tr>'
+}
+function openFundModal(){
+  openModal(`<div class="mbox"><div class="mh"><h3>Movimiento de fondos</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Cliente *</label><select id="fClient">${DB.contacts.filter(c=>c.role==='Cliente').map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="fg"><label>Fecha</label><input type="date" id="fDate" value="${today()}"></div></div>
+    <div class="g2"><div class="fg"><label>Tipo</label><select id="fType"><option value="deposit">Depósito</option><option value="withdrawal">Retiro</option></select></div><div class="fg"><label>Monto</label><input type="number" id="fAmount" step="0.01"></div></div>
+    <div class="fg"><label>Descripción</label><input id="fDesc" placeholder="Ej: Anticipo honorarios"></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveFund()">Guardar</button></div></div>`)
+}
+function saveFund(){
+  const cid=document.getElementById('fClient').value;const amt=Number(document.getElementById('fAmount').value||0);
+  if(!cid||amt<=0)return toast('Datos inválidos','err');
+  DB.funds.push({id:uid('f'),clientId:cid,date:document.getElementById('fDate').value,type:document.getElementById('fType').value,amount:amt,description:document.getElementById('fDesc').value.trim()||'Sin descripción'});
+  logActivity('Movimiento fondo',money(amt));
+  scheduleSave();closeModal();renderFunds()
+}
+function deleteFund(id){if(!confirm('¿Eliminar movimiento?'))return;DB.funds=DB.funds.filter(x=>x.id!==id);scheduleSave();renderFunds()}
+
+function renderReports(){
+  const totalH=DB.timeEntries.reduce((s,t)=>s+Number(t.hours||0),0);
+  const billable=DB.timeEntries.filter(t=>t.billable).reduce((s,t)=>s+Number(t.hours||0),0);
+  const totalInv=DB.invoices.reduce((s,i)=>s+Number(i.total||0),0);
+  const totalPaid=DB.invoices.reduce((s,i)=>s+(i.payments||[]).reduce((ss,p)=>ss+Number(p.amount||0),0),0);
+  document.getElementById('reportKpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Horas totales</div><div class="kpi-v">${totalH.toFixed(1)}</div><div class="kpi-s">${billable.toFixed(1)} facturables</div></div>
+    <div class="kpi"><div class="kpi-l">Facturado</div><div class="kpi-v">${can('seeFinancials')?money(totalInv):'🔒'}</div></div>
+    <div class="kpi"><div class="kpi-l">Cobrado</div><div class="kpi-v">${can('seeFinancials')?money(totalPaid):'🔒'}</div></div>
+    <div class="kpi"><div class="kpi-l">Expedientes</div><div class="kpi-v">${DB.matters.length}</div></div>`;
+  const byU={};
+  DB.timeEntries.forEach(t=>{const u=DB.users.find(x=>x.id===t.userId);if(!u)return;if(!byU[u.id])byU[u.id]={name:u.name,hours:0};byU[u.id].hours+=Number(t.hours||0)});
+  const maxH=Math.max(1,...Object.values(byU).map(v=>v.hours));
+  document.getElementById('chartUtilization').innerHTML=Object.values(byU).length?Object.values(byU).map(v=>`<div class="cbar"><div class="cbar-l">${esc(v.name)}</div><div class="cbar-t"><div class="cbar-f" style="width:${(v.hours/maxH)*100}%"></div></div><div class="cbar-v">${v.hours.toFixed(1)}h</div></div>`).join(''):'<div class="empty">Sin datos.</div>';
+  const maxInv=Math.max(totalInv,totalPaid,1);
+  document.getElementById('chartBilled').innerHTML=`
+    <div class="cbar"><div class="cbar-l">Facturado</div><div class="cbar-t"><div class="cbar-f" style="width:${(totalInv/maxInv)*100}%"></div></div><div class="cbar-v">${money(totalInv)}</div></div>
+    <div class="cbar"><div class="cbar-l">Cobrado</div><div class="cbar-t"><div class="cbar-f green" style="width:${(totalPaid/maxInv)*100}%"></div></div><div class="cbar-v">${money(totalPaid)}</div></div>
+    <div class="cbar"><div class="cbar-l">Pendiente</div><div class="cbar-t"><div class="cbar-f amber" style="width:${((totalInv-totalPaid)/maxInv)*100}%"></div></div><div class="cbar-v">${money(totalInv-totalPaid)}</div></div>`;
+  const now=new Date();const buckets={'0-30':0,'31-60':0,'61-90':0,'+90':0};
+  DB.invoices.forEach(i=>{const b=invoiceBalance(i);if(b<=0)return;const days=Math.max(0,Math.round((now-new Date(i.date+'T12:00:00'))/86400000));if(days<=30)buckets['0-30']+=b;else if(days<=60)buckets['31-60']+=b;else if(days<=90)buckets['61-90']+=b;else buckets['+90']+=b});
+  const maxAge=Math.max(...Object.values(buckets),1);
+  document.getElementById('chartAging').innerHTML=Object.entries(buckets).map(([k,v])=>`<div class="cbar"><div class="cbar-l">${k} días</div><div class="cbar-t"><div class="cbar-f ${k==='+90'?'red':k==='61-90'?'amber':'blue'}" style="width:${(v/maxAge)*100}%"></div></div><div class="cbar-v">${money(v)}</div></div>`).join('');
+  document.getElementById('activityBody').innerHTML=DB.activityLog.slice(0,50).map(a=>`<tr><td>${new Date(a.date).toLocaleString('es-DO')}</td><td>${esc(a.userName)}</td><td><span class="pill pill-b">${esc(a.action)}</span></td><td>${esc(a.detail||'—')}</td></tr>`).join('')||'<tr><td colspan="4"><div class="empty">Sin actividad.</div></td></tr>'
+}
+
+function renderSettings(){
+  const sb=getSupabaseConfig();
+  if(document.getElementById('sbUrl'))document.getElementById('sbUrl').value=sb.url||'';
+  if(document.getElementById('sbAnonKey'))document.getElementById('sbAnonKey').value=sb.anonKey||'';
+  updateLoginBadge();
+  const f=DB.firm||{};
+  document.getElementById('setName').value=f.name||'';
+  document.getElementById('setRNC').value=f.rnc||'';
+  document.getElementById('setAddress').value=f.address||'';
+  document.getElementById('setPhone').value=f.phone||'';
+  document.getElementById('setEmail').value=f.email||'';
+  document.getElementById('setITBIS').value=f.itbis||18;
+  document.getElementById('setNCF').value=f.ncfPrefix||'B01';
+  document.getElementById('setDueDays').value=f.dueDays||30;
+  document.getElementById('setHolidays').value=(f.holidays||[]).join('\n');
+  document.getElementById('sigPreview').innerHTML=f.signature?`<img src="${f.signature}" style="max-height:60px;border:1px solid var(--bd);border-radius:4px;padding:4px;background:#fff">`:'<span style="font-size:11.5px;color:var(--tx3)">Sin firma</span>';
+  document.getElementById('usersBody').innerHTML=DB.users.map(u=>`<tr><td><strong>${esc(u.name)}</strong></td><td>${esc(u.email)}</td><td><span class="pill ${u.role==='admin'?'pill-p':u.role==='senior'?'pill-b':'pill-g'}">${u.role}</span></td><td class="num">${money(u.hourlyRate||0)}</td><td><button class="btn btn-sm" onclick="editUser('${u.id}')">Editar</button>${u.id!==currentUser().id?`<button class="btn btn-sm btn-d" onclick="deleteUser('${u.id}')">✕</button>`:''}</td></tr>`).join('');
+  IDB.quota().then(q=>{const el=document.getElementById('storageInfo');if(!el)return;if(q)el.textContent=`Usado: ${(q.used/1024/1024).toFixed(2)} MB de ${(q.quota/1024/1024).toFixed(0)} MB · Modo: ${STORAGE_MODE}`;else el.textContent=`Modo: ${STORAGE_MODE}`}).catch(()=>{const el=document.getElementById('storageInfo');if(el)el.textContent=`Modo: ${STORAGE_MODE}`})
+}
+function saveSettings(){
+  DB.firm={...(DB.firm||{}),name:document.getElementById('setName').value.trim(),rnc:document.getElementById('setRNC').value.trim(),address:document.getElementById('setAddress').value.trim(),phone:document.getElementById('setPhone').value.trim(),email:document.getElementById('setEmail').value.trim(),itbis:Number(document.getElementById('setITBIS').value||18),ncfPrefix:document.getElementById('setNCF').value.trim()||'B01',dueDays:Number(document.getElementById('setDueDays').value||30),holidays:document.getElementById('setHolidays').value.split('\n').map(s=>s.trim()).filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s))};
+  logActivity('Configuración actualizada','');scheduleSave();
+  document.getElementById('firmNameSide').textContent=DB.firm.name;
+  document.getElementById('firmNameSide2').textContent=DB.firm.name;
+  toast('Configuración guardada','ok')
+}
+function uploadSignature(e){
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>500*1024)return toast('Firma muy grande (máx 500KB)','err');
+  const r=new FileReader();
+  r.onload=ev=>{DB.firm.signature=ev.target.result;document.getElementById('sigPreview').innerHTML=`<img src="${ev.target.result}" style="max-height:60px;border:1px solid var(--bd);border-radius:4px;padding:4px;background:#fff">`;scheduleSave()};
+  r.readAsDataURL(f)
+}
+function openUserModal(id){
+  const u=id?DB.users.find(x=>x.id===id):null;
+  openModal(`<div class="mbox"><div class="mh"><h3>${id?'Editar':'Nuevo'} usuario</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Nombre *</label><input id="uuName" value="${esc(u?.name||'')}"></div>
+    <div class="fg"><label>Email *</label><input id="uuEmail" type="email" value="${esc(u?.email||'')}"></div>
+    ${!id?`<div class="fg"><label>Contraseña *</label><input id="uuPwd" type="password" placeholder="Mín. 8 caracteres"></div>`:''}
+    <div class="g2"><div class="fg"><label>Rol</label><select id="uuRole">${['admin','senior','paralegal'].map(r=>`<option ${u?.role===r?'selected':''}>${r}</option>`).join('')}</select></div><div class="fg"><label>Tarifa/hora (RD$)</label><input type="number" id="uuRate" step="0.01" value="${u?.hourlyRate||0}"></div></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveUser('${id||''}')">Guardar</button></div></div>`)
+}
+async function saveUser(id){
+  if(!isAdmin())return toast('Solo admin','err');
+  try{
+    const name=document.getElementById('uuName').value.trim();
+    const email=document.getElementById('uuEmail').value.trim().toLowerCase();
+    if(!name||!email)return toast('Nombre y email obligatorios','err');
+    const data={name,email,role:document.getElementById('uuRole').value,hourlyRate:Number(document.getElementById('uuRate').value||0)};
+    if(id)Object.assign(DB.users.find(x=>x.id===id),data);
+    else{
+      const pwd=document.getElementById('uuPwd').value;
+      if(pwd.length<8)return toast('Contraseña mín. 8','err');
+      const salt=await newSalt();const hash=await hashPwd(pwd,salt);
+      DB.users.push({id:uid('u'),...data,salt,password_hash:hash,active:true})
+    }
+    logActivity(id?'Usuario editado':'Usuario creado',name);
+    scheduleSave();closeModal();renderSettings()
+  }catch(e){toast('Error: '+e.message,'err')}
+}
+function editUser(id){openUserModal(id)}
+function deleteUser(id){
+  if(!isAdmin())return;
+  if(id===currentUser().id)return toast('No puedes eliminarte','err');
+  if(DB.users.length<=1)return toast('Debe quedar al menos uno','err');
+  if(!confirm('¿Eliminar usuario?'))return;
+  DB.users=DB.users.filter(x=>x.id!==id);scheduleSave();renderSettings()
+}
+function forceAutoBackup(){const snap=JSON.parse(JSON.stringify(DB));snap.backups=[];DB.backups.unshift({id:uid('bk'),date:new Date().toISOString(),data:snap});if(DB.backups.length>3)DB.backups=DB.backups.slice(0,3);scheduleSave();toast('Respaldo interno creado','ok')}
+function exportBackup(){const b=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`castillo-backup-${today()}.json`;a.click();URL.revokeObjectURL(u);toast('Respaldo descargado','ok')}
+function importBackup(){document.getElementById('backupFile').click()}
+function handleBackupFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.users||!data.version)throw new Error('Estructura inválida');
+      if(!confirm('¿Restaurar respaldo? Se reemplazarán TODOS los datos.'))return;
+      DB=data;scheduleSave();renderAll();toast('Respaldo restaurado','ok')
+    }catch(err){toast('Archivo inválido: '+err.message,'err')}
+  };
+  r.readAsText(f);e.target.value=''
+}
+function resetAll(){
+  if(!isAdmin())return toast('Solo admin','err');
+  if(!confirm('¿BORRAR TODO? Descarga un respaldo antes.'))return;
+  if(!confirm('¿Completamente seguro?'))return;
+  try{localStorage.clear()}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  try{if(IDB.db)IDB.db.close();indexedDB.deleteDatabase('castillo_v6')}catch(e){}
+  setTimeout(()=>location.reload(),300)
+}
+
+function toggleUserMenu(){
+  const m=document.getElementById('userMenu');if(!m)return;
+  m.style.display=m.style.display==='block'?'none':'block';
+  if(m.style.display==='block'){
+    document.getElementById('userMenuList').innerHTML=DB.users.map(u=>`<button onclick="switchUser('${u.id}')" style="width:100%;text-align:left;padding:7px 10px;background:${u.id===currentUser().id?'var(--blue-l)':'none'};border:none;border-radius:5px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:8px"><div class="uav ${u.role}" style="width:22px;height:22px;font-size:10px">${u.name.charAt(0)}</div><div style="flex:1"><div style="font-weight:600">${esc(u.name)}</div><div style="font-size:10px;color:var(--tx3)">${u.role}</div></div></button>`).join('')
+  }
+}
+function switchUser(id){if(!confirm('Para cambiar de usuario debes cerrar sesión. ¿Continuar?'))return;document.getElementById('userMenu').style.display='none';doLogout()}
+function renderUserInfo(){
+  const u=currentUser();if(!u)return;
+  const av=document.getElementById('uAvatar');if(!av)return;
+  av.textContent=u.name.split(' ').filter(Boolean).slice(-1)[0].charAt(0).toUpperCase();
+  av.className='uav '+u.role;
+  document.getElementById('uName').textContent=u.name.split(' ').slice(0,2).join(' ');
+  document.getElementById('uRole').textContent=u.role==='admin'?'Admin':u.role==='senior'?'Senior':'Paralegal'
+}
+
+function renderLeads(){
+  document.getElementById('leadsBody').innerHTML=DB.leads.map(l=>{
+    const cls={Consulta:'pill-x',Cotizado:'pill-b',Negociación:'pill-a',Aprobado:'pill-g',Rechazado:'pill-r'}[l.stage]||'pill-x';
+    return `<tr><td>${fmtDate(l.date)}</td><td><strong>${esc(l.name)}</strong></td><td>${esc(l.matter)}</td><td class="num">${money(l.quote)}</td><td><span class="pill ${cls}">${esc(l.stage)}</span></td><td>${l.stage==='Aprobado'?`<button class="btn btn-sm btn-s" onclick="convertLead('${l.id}')">→ Convertir</button>`:''}<button class="btn btn-sm" onclick="editLead('${l.id}')">Editar</button></td></tr>`
+  }).join('')||'<tr><td colspan="6"><div class="empty">Sin consultas.</div></td></tr>'
+}
+function openLeadModal(){
+  openModal(`<div class="mbox"><div class="mh"><h3>Nueva consulta</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Fecha</label><input type="date" id="lDate" value="${today()}"></div><div class="fg"><label>Prospecto *</label><input id="lName"></div></div>
+    <div class="fg"><label>Materia y asunto *</label><input id="lMatter"></div>
+    <div class="g2"><div class="fg"><label>Cotización</label><input type="number" id="lQuote" step="0.01"></div><div class="fg"><label>Etapa</label><select id="lStage">${['Consulta','Cotizado','Negociación','Aprobado','Rechazado'].map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+    <div class="fg"><label>Notas</label><textarea id="lNotes" rows="2"></textarea></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveLead()">Guardar</button></div></div>`)
+}
+function saveLead(){
+  const name=document.getElementById('lName').value.trim();
+  const matter=document.getElementById('lMatter').value.trim();
+  if(!name||!matter)return toast('Nombre y materia obligatorios','err');
+  DB.leads.push({id:uid('l'),date:document.getElementById('lDate').value,name,matter,quote:Number(document.getElementById('lQuote').value||0),stage:document.getElementById('lStage').value,notes:document.getElementById('lNotes').value.trim()});
+  logActivity('Lead creado',name);scheduleSave();closeModal();renderLeads();updateBadges()
+}
+function editLead(id){
+  const l=DB.leads.find(x=>x.id===id);if(!l)return;
+  openModal(`<div class="mbox"><div class="mh"><h3>Editar consulta</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Fecha</label><input type="date" id="llDate" value="${l.date}"></div><div class="fg"><label>Prospecto</label><input id="llName" value="${esc(l.name)}"></div></div>
+    <div class="fg"><label>Materia</label><input id="llMatter" value="${esc(l.matter)}"></div>
+    <div class="g2"><div class="fg"><label>Cotización</label><input type="number" id="llQuote" step="0.01" value="${l.quote||0}"></div><div class="fg"><label>Etapa</label><select id="llStage">${['Consulta','Cotizado','Negociación','Aprobado','Rechazado'].map(s=>`<option ${l.stage===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
+  </div><div class="mf"><button class="btn btn-d" onclick="deleteLead('${id}')">Eliminar</button><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="updateLead('${id}')">Guardar</button></div></div>`)
+}
+function updateLead(id){
+  const l=DB.leads.find(x=>x.id===id);if(!l)return;
+  Object.assign(l,{date:document.getElementById('llDate').value,name:document.getElementById('llName').value.trim(),matter:document.getElementById('llMatter').value.trim(),quote:Number(document.getElementById('llQuote').value||0),stage:document.getElementById('llStage').value});
+  scheduleSave();closeModal();renderLeads()
+}
+function deleteLead(id){if(!confirm('¿Eliminar?'))return;DB.leads=DB.leads.filter(x=>x.id!==id);scheduleSave();closeModal();renderLeads()}
+function convertLead(id){
+  const l=DB.leads.find(x=>x.id===id);if(!l)return;
+  let contact=DB.contacts.find(c=>c.name.toLowerCase()===l.name.toLowerCase());
+  if(!contact){contact={id:uid('c'),name:l.name,role:'Cliente',idNum:'',phone:'',email:''};DB.contacts.push(contact)}
+  const conflicts=findConflicts(l.name);
+  if(conflicts.length){
+    if(!confirm('⚠ POSIBLE CONFLICTO:\n\n'+conflicts.slice(0,5).map(c=>`• ${c.type}: ${c.text}`).join('\n')+'\n\n¿Continuar?'))return
+  }
+  const practice=prompt('Materia (Inmobiliario/Civil/Penal/Societario/Laboral):','Civil')||'Civil';
+  const code=nextMatterCode();
+  DB.matters.push({id:uid('m'),code,caseNumber:'',clientId:contact.id,practice,stage:'Activo',assigneeId:currentUser().id,feeModality:'hourly',openDate:today(),closeDate:null,description:l.matter,court:'',notes:l.notes||'',parties:[],customFields:{},createdAt:today()});
+  DB.leads=DB.leads.filter(x=>x.id!==id);
+  logActivity('Lead convertido',`${l.name} → ${code}`);
+  scheduleSave();renderLeads();updateBadges();toast(`Expediente ${code} creado`,'ok')
+}
+
+function findConflicts(query){
+  const q=query.toLowerCase().trim();if(!q)return[];
+  const found=[];
+  DB.contacts.forEach(c=>{if((c.name+' '+(c.idNum||'')+' '+(c.phone||'')+' '+(c.email||'')).toLowerCase().includes(q))found.push({type:'Contacto',text:`${c.name} (${c.role})`,id:c.id})});
+  DB.matters.forEach(m=>{
+    if((m.code+' '+(m.caseNumber||'')+' '+(m.notes||'')).toLowerCase().includes(q))found.push({type:'Expediente',text:m.code,id:m.id});
+    (m.parties||[]).forEach(p=>{const pc=DB.contacts.find(x=>x.id===p.contactId);if(pc&&pc.name.toLowerCase().includes(q))found.push({type:'Parte',text:`${pc.name} (${p.role}) en ${m.code}`,id:m.id})})
+  });
+  DB.communications.forEach(c=>{if((c.subject+' '+(c.content||'')).toLowerCase().includes(q)){const m=DB.matters.find(x=>x.id===c.matterId);found.push({type:'Comunicación',text:`${c.subject} (${m?.code||'—'})`,id:c.id})}});
+  return found
+}
+function globalSearch(q){
+  let banner=document.getElementById('globalSearchBanner');
+  if(!q.trim()){if(banner)banner.style.display='none';return}
+  if(!banner){
+    banner=document.createElement('div');
+    banner.id='globalSearchBanner';
+    banner.style.cssText='background:#fff;border-bottom:2px solid var(--blue);padding:12px 24px;box-shadow:var(--sh2);position:sticky;top:56px;z-index:25';
+    banner.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><strong style="color:var(--navy-900);font-size:12.5px">Resultados:</strong><button class="btn btn-sm" onclick="document.getElementById('globalSearchBanner').remove()">Cerrar ✕</button></div><div id="globalSearchResults"></div>`;
+    document.querySelector('.main').insertBefore(banner,document.querySelector('.view.on'))
+  }
+  banner.style.display='block';
+  const found=findConflicts(q);
+  document.getElementById('globalSearchResults').innerHTML=found.length?found.map(f=>`<div style="padding:6px 10px;background:var(--surf2);border-radius:4px;border-left:3px solid var(--blue);font-size:12px;margin-bottom:4px"><span class="pill pill-x">${f.type}</span> ${esc(f.text)}</div>`).join(''):'<div class="empty">Sin coincidencias.</div>'
+}
+
+function renderWorkflowsList(){
+  document.getElementById('workflowsList').innerHTML=DB.workflows.length?DB.workflows.map(wf=>`<div style="border:1px solid var(--bd);border-radius:6px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><div><strong style="font-size:13px">${esc(wf.name)}</strong> <span class="pill pill-b">${esc(wf.practice)}</span><div style="font-size:11px;color:var(--tx2)">${wf.steps.length} pasos</div></div><div class="inl"><button class="btn btn-sm btn-p" onclick="openApplyWorkflowModal('${wf.id}')">Aplicar</button><button class="btn btn-sm" onclick="openWorkflowEditor('${wf.id}')">Editar</button></div></div></div>`).join(''):'<div class="empty">Sin workflows. Crea uno nuevo.</div>'
+}
+let wfEdit=null;
+Object.defineProperty(window,'wfEdit',{get:()=>wfEdit,set:v=>{wfEdit=v}});
+function openWorkflowEditor(id){
+  const wf=id?DB.workflows.find(w=>w.id===id):{name:'',practice:'Inmobiliario',steps:[{label:'',days:0,priority:'Alta'}]};
+  wfEdit=JSON.parse(JSON.stringify(wf));if(id)wfEdit.id=id;
+  renderWfEditor()
+}
+function renderWfEditor(){
+  openModal(`<div class="mbox xl"><div class="mh"><h3>${wfEdit.id?'Editar':'Nuevo'} workflow</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="g2"><div class="fg"><label>Nombre</label><input id="wfName" value="${esc(wfEdit.name)}"></div><div class="fg"><label>Materia</label><select id="wfPractice">${['Inmobiliario','Civil','Penal','Societario','Laboral','General'].map(p=>`<option ${wfEdit.practice===p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+    <div style="display:flex;justify-content:space-between;margin:10px 0"><strong style="font-size:12px">Pasos</strong><button class="btn btn-sm" onclick="wfAddStep()">+ Añadir</button></div>
+    <div id="wfSteps">${wfEdit.steps.map((s,i)=>`<div style="display:grid;grid-template-columns:2fr 70px 100px 30px;gap:6px;margin-bottom:6px;align-items:center"><input value="${esc(s.label)}" onchange="wfEdit.steps[${i}].label=this.value" placeholder="Descripción"><input type="number" value="${s.days}" onchange="wfEdit.steps[${i}].days=+this.value" placeholder="Días"><select onchange="wfEdit.steps[${i}].priority=this.value">${['Baja','Media','Alta','Urgente'].map(p=>`<option ${s.priority===p?'selected':''}>${p}</option>`).join('')}</select><button class="btn btn-sm btn-d" onclick="wfEdit.steps.splice(${i},1);renderWfEditor()">✕</button></div>`).join('')}</div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveWorkflow()">Guardar</button></div></div>`)
+}
+function wfAddStep(){wfEdit.steps.push({label:'',days:7,priority:'Media'});renderWfEditor()}
+function saveWorkflow(){
+  const name=document.getElementById('wfName').value.trim();
+  if(!name)return toast('Nombre obligatorio','err');
+  if(wfEdit.steps.some(s=>!s.label.trim()))return toast('Todos los pasos deben tener descripción','err');
+  wfEdit.name=name;wfEdit.practice=document.getElementById('wfPractice').value;
+  if(wfEdit.id){const idx=DB.workflows.findIndex(w=>w.id===wfEdit.id);if(idx>=0)DB.workflows[idx]=wfEdit}
+  else{wfEdit.id=uid('wf');DB.workflows.push(wfEdit)}
+  logActivity('Workflow guardado',name);scheduleSave();closeModal();renderWorkflowsList()
+}
+function openApplyWorkflowModal(wfId,preMatterId){
+  if(!DB.workflows.length)return toast('Crea un workflow primero','err');
+  const matters=DB.matters.map(m=>`<option value="${m.id}" ${preMatterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('');
+  openModal(`<div class="mbox"><div class="mh"><h3>Aplicar workflow</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Workflow</label><select id="wfSel">${DB.workflows.map(w=>`<option value="${w.id}" ${wfId===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+    <div class="fg"><label>Expediente</label><select id="wfMatter">${matters}</select></div>
+    <div class="fg"><label>Fecha base</label><input type="date" id="wfBase" value="${today()}"></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="applyWorkflow()">Aplicar</button></div></div>`)
+}
+function applyWorkflow(){
+  const wfId=document.getElementById('wfSel').value;
+  const mid=document.getElementById('wfMatter').value;
+  const base=document.getElementById('wfBase').value;
+  const wf=DB.workflows.find(w=>w.id===wfId);
+  if(!wf||!mid)return toast('Datos incompletos','err');
+  wf.steps.forEach((s,i)=>{
+    const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+s.days);
+    DB.tasks.push({id:uid('t'),description:s.label,matterId:mid,assigneeId:currentUser().id,priority:s.priority,due:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),notes:`Workflow: ${wf.name} · Paso ${i+1}`,done:false,createdAt:today()})
+  });
+  logActivity('Workflow aplicado',`${wf.name} → ${wf.steps.length} tareas`);
+  scheduleSave();closeModal();renderTasks();updateBadges();toast(`${wf.steps.length} tareas creadas`,'ok')
+}
+function applyChecklistToMatter(mid,silent){
+  const m=DB.matters.find(x=>x.id===mid);if(!m)return;
+  const lists={Inmobiliario:['Verificar título','Solicitar certificación','Revisar plano','Identificar colindantes'],Civil:['Recopilar contratos','Calcular monto','Verificar prescripción'],Penal:['Recopilar declaraciones','Solicitar carpeta fiscal','Revisar medidas'],Societario:['Verificar nombre','Reunir documentos','Redactar estatutos'],Laboral:['Revisar contrato','Solicitar liquidación','Calcular prestaciones']};
+  const items=lists[m.practice]||[];
+  items.forEach((label,i)=>{
+    const d=new Date();d.setDate(d.getDate()+i*3);
+    DB.tasks.push({id:uid('t'),description:`[Checklist] ${label}`,matterId:mid,assigneeId:m.assigneeId,priority:'Media',due:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),notes:'',done:false,createdAt:today()})
+  });
+  scheduleSave();
+  if(!silent){toast(`${items.length} tareas creadas`,'ok');renderTasks();updateBadges()}
+}
+function openChecklistModal(){
+  if(!DB.matters.length)return toast('Crea un expediente primero','err');
+  openModal(`<div class="mbox"><div class="mh"><h3>Aplicar checklist</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="fg"><label>Expediente</label><select id="chkMatter">${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)} — ${esc(m.practice)}</option>`).join('')}</select></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="applyChecklistToMatter(document.getElementById('chkMatter').value);closeModal()">Aplicar</button></div></div>`)
+}
+
+let commMid=null;
+function openCommunications(id){
+  commMid=id;
+  const m=DB.matters.find(x=>x.id===id);
+  openModal(`<div class="mbox lg"><div class="mh"><h3>Comunicaciones — ${esc(m?.code||'')}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="card"><div class="card-h"><h3>Nueva</h3></div><div class="card-b">
+      <div class="g3"><div class="fg"><label>Tipo</label><select id="cmType"><option>Llamada</option><option>Correo</option><option>Reunión</option><option>WhatsApp</option><option>Nota interna</option><option>Escrito judicial</option></select></div><div class="fg"><label>Fecha</label><input type="date" id="cmDate" value="${today()}"></div><div class="fg"><label>Hora</label><input type="time" id="cmTime" value="${new Date().toTimeString().slice(0,5)}"></div></div>
+      <div class="fg"><label>Asunto *</label><input id="cmSubj"></div>
+      <div class="fg"><label>Contenido</label><textarea id="cmContent" rows="2"></textarea></div>
+      <button class="btn btn-p" onclick="saveComm()">Guardar</button>
+    </div></div>
+    <div id="commList" style="margin-top:12px"></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div></div>`);
+  renderCommList()
+}
+function renderCommList(){
+  const list=DB.communications.filter(c=>c.matterId===commMid);
+  document.getElementById('commList').innerHTML=list.length?list.map(c=>`<div style="padding:10px;border:1px solid var(--bd);border-radius:6px;margin-bottom:6px"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11.5px;color:var(--tx2)"><div><span class="pill pill-b">${esc(c.type)}</span> <strong style="color:var(--navy-900);margin-left:4px">${esc(c.subject)}</strong></div><div>${fmtDate(c.date)} ${c.time||''}</div></div>${c.content?`<div style="font-size:12px;white-space:pre-wrap">${esc(c.content)}</div>`:''}<div style="font-size:10.5px;color:var(--tx3);margin-top:4px;font-style:italic">— ${esc(c.authorName)}</div></div>`).join(''):'<div class="empty">Sin comunicaciones.</div>'
+}
+function saveComm(){
+  const sub=document.getElementById('cmSubj').value.trim();
+  if(!sub)return toast('Asunto obligatorio','err');
+  DB.communications.unshift({id:uid('cm'),matterId:commMid,type:document.getElementById('cmType').value,date:document.getElementById('cmDate').value,time:document.getElementById('cmTime').value,subject:sub,content:document.getElementById('cmContent').value.trim(),authorId:currentUser().id,authorName:currentUser().name,createdAt:new Date().toISOString()});
+  scheduleSave();
+  document.getElementById('cmSubj').value='';
+  document.getElementById('cmContent').value='';
+  renderCommList()
+}
+
+function parseCSV(text){
+  const rows=[];let cur='',row=[],inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else inQ=false}else cur+=c
+    }else{
+      if(c==='"')inQ=true;
+      else if(c===','){row.push(cur);cur=''}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;if(cur||row.length){row.push(cur);rows.push(row);row=[];cur=''}}
+      else cur+=c
+    }
+  }
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows.filter(r=>r.length>1||(r.length===1&&r[0]))
+}
+function openImportModal(){
+  openModal(`<div class="mbox lg"><div class="mh"><h3>📥 Importar desde CSV</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="banner blue"><span>Los CSV deben tener cabecera. Descarga las plantillas para empezar.</span></div>
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card" style="margin:0"><div class="card-h"><h3>Contactos</h3><button class="btn btn-sm" onclick="downloadCSVTemplate('contacts')">Plantilla</button></div><div class="card-b">
+        <div class="dz" onclick="document.getElementById('csvContacts').click()"><strong>Arrastra o haz clic</strong><small>Nombre, Rol, Cédula/RNC, Teléfono, Correo</small><input type="file" id="csvContacts" accept=".csv" style="display:none" onchange="importCSV(event,'contacts')"></div>
+      </div></div>
+      <div class="card" style="margin:0"><div class="card-h"><h3>Expedientes</h3><button class="btn btn-sm" onclick="downloadCSVTemplate('matters')">Plantilla</button></div><div class="card-b">
+        <div class="dz" onclick="document.getElementById('csvMatters').click()"><strong>Arrastra o haz clic</strong><small>Código, Cliente, Materia, Etapa, Descripción, Tribunal</small><input type="file" id="csvMatters" accept=".csv" style="display:none" onchange="importCSV(event,'matters')"></div>
+      </div></div>
+    </div>
+    <div id="csvPreview"></div>
+  </div><div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div></div>`)
+}
+function downloadCSVTemplate(type){
+  let csv='';
+  if(type==='contacts'){
+    csv='Nombre,Rol,Cédula/RNC,Teléfono,Correo\nJuan Pérez,Cliente,001-1234567-8,809-555-0101,juan@email.com\nMaría Rodríguez,Contraparte,001-7654321-0,809-555-0202,\n'
+  }else{
+    csv='Código,Cliente,Materia,Etapa,Descripción,Tribunal\nEXP-2024-001,Juan Pérez,Civil,Activo,Cobro de facturas,Juzgado de Paz\nEXP-2024-002,María Rodríguez,Inmobiliario,Activo,Deslinde,Tribunal de Tierras\n'
+  }
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`plantilla-${type}-${today()}.csv`;a.click();
+  URL.revokeObjectURL(url)
+}
+function importCSV(e,type){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const text=ev.target.result.replace(/^\ufeff/,'');
+      const rows=parseCSV(text);
+      if(rows.length<2)throw new Error('CSV vacío o inválido');
+      const headers=rows[0].map(h=>h.trim().toLowerCase());
+      let imported=0,skipped=0;
+      if(type==='contacts'){
+        for(let i=1;i<rows.length;i++){
+          const r=rows[i];if(!r[0]?.trim())continue;
+          const name=r[0].trim();
+          if(DB.contacts.find(c=>c.name.toLowerCase()===name.toLowerCase())){skipped++;continue}
+          DB.contacts.push({id:uid('c'),name,role:r[1]?.trim()||'Cliente',idNum:r[2]?.trim()||'',phone:r[3]?.trim()||'',email:r[4]?.trim()||''});
+          imported++
+        }
+        logActivity('Importación CSV contactos',`${imported} importados, ${skipped} omitidos`);
+        toast(`${imported} contactos importados${skipped?`, ${skipped} omitidos`:''}`,'ok');
+        renderContacts()
+      }else{
+        for(let i=1;i<rows.length;i++){
+          const r=rows[i];if(!r[0]?.trim())continue;
+          const code=r[0].trim();
+          if(DB.matters.find(m=>m.code.toLowerCase()===code.toLowerCase())){skipped++;continue}
+          let client=DB.contacts.find(c=>c.name.toLowerCase()===(r[1]?.trim()||'').toLowerCase());
+          if(!client){client={id:uid('c'),name:r[1]?.trim()||'Sin nombre',role:'Cliente',idNum:'',phone:'',email:''};DB.contacts.push(client)}
+          DB.matters.push({id:uid('m'),code,caseNumber:'',clientId:client.id,practice:r[2]?.trim()||'Civil',stage:r[3]?.trim()||'Activo',assigneeId:currentUser().id,feeModality:'hourly',openDate:today(),closeDate:null,description:r[4]?.trim()||'',court:r[5]?.trim()||'',notes:'',parties:[],customFields:{},createdAt:today()});
+          imported++
+        }
+        logActivity('Importación CSV expedientes',`${imported} importados, ${skipped} omitidos`);
+        toast(`${imported} expedientes importados${skipped?`, ${skipped} omitidos`:''}`,'ok');
+        renderMatters();updateBadges()
+      }
+      closeModal()
+    }catch(err){toast('Error: '+err.message,'err')}
+  };
+  r.readAsText(f,'UTF-8');e.target.value=''
+}
+
+function openModal(html){const m=document.getElementById('modals');if(m)m.innerHTML=`<div class="mbg on" onclick="if(event.target===this)closeModal()">${html}</div>`}
+function closeModal(){const m=document.getElementById('modals');if(m)m.innerHTML=''}
+
+function updateBadges(){
+  const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  el('bgEvents',DB.events.filter(e=>!e.done&&e.date>=today()).length);
+  el('bgTasks',DB.tasks.filter(t=>!t.done).length);
+  el('bgMatters',DB.matters.filter(m=>m.stage!=='Cerrado').length);
+  el('bgLeads',DB.leads.filter(l=>l.stage!=='Rechazado'&&l.stage!=='Aprobado').length)
+}
+
+async function showApp(){
+  try{
+    document.getElementById('setupScreen').classList.remove('on');
+    document.getElementById('loginScreen').classList.remove('on');
+    document.getElementById('appShell').classList.add('on');
+    if(DB.firm?.name){
+      const f1=document.getElementById('firmNameSide');if(f1)f1.textContent=DB.firm.name;
+      const f2=document.getElementById('firmNameSide2');if(f2)f2.textContent=DB.firm.name
+    }
+    const sd=document.getElementById('sideDate');if(sd)sd.textContent=new Date().toLocaleDateString('es-DO',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    renderUserInfo();renderAll();updateNotifBadge();restoreTimer();
+    const tm=document.getElementById('timerMatter');
+    if(tm)tm.innerHTML='<option value="">—</option>'+DB.matters.filter(m=>m.stage!=='Cerrado').map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('');
+    if(window._notifInterval)clearInterval(window._notifInterval);
+    window._notifInterval=setInterval(updateNotifBadge,60000)
+  }catch(e){console.error('showApp error:',e);showGlobalError('Error: '+e.message)}
+}
+function renderAll(){
+  try{renderUserInfo()}catch(e){}
+  const tryR=(id,fn)=>{if(document.getElementById(id)?.classList.contains('on')){try{fn()}catch(e){console.warn(id+':',e)}}};
+  tryR('v-dashboard',renderDashboard);
+  tryR('v-matters',renderMatters);
+  tryR('v-tasks',()=>{renderTasks();renderWorkflowsList()});
+  tryR('v-contacts',renderContacts);
+  tryR('v-calendar',renderCalendar);
+  tryR('v-intake',renderLeads);
+  tryR('v-time',renderTimePage);
+  tryR('v-documents',renderDocs);
+  tryR('v-billing',renderBilling);
+  tryR('v-funds',renderFunds);
+  tryR('v-reports',renderReports);
+  tryR('v-settings',renderSettings);
+  updateBadges()
+}
+
+async function init(){
+  try{
+    await loadDB();
+    const session=getSession();
+    if(session&&DB.users.find(u=>u.id===session.userId)){await showApp()}
+    else{showLoginScreen()}
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()})
+  }catch(e){
+    console.error('Init falló:',e);
+    try{showLoginScreen();const err=document.getElementById('loginError');if(err){err.textContent='Error de inicio: '+(e.message||e);err.classList.add('on')}}catch(_){showGlobalError('Error crítico: '+(e.message||e))}
+  }
+}
+
+Object.assign(window,{
+  doSetup,doLogin,doLogout,skipAuth,showLoginScreen,showSetupScreen,openSupabaseModal,saveSupabaseFromModal,saveSupabaseSettings,clearSupabaseSettings,testSupabaseConnection,
+  go,toggleTimer,saveTimer,
+  openMatterModal,saveMatter,editMatter,deleteMatter,setMatterView,renderMatters,
+  openTaskModal,saveTask,editTask,deleteTask,toggleTaskDone,renderTasks,
+  openEventModal,saveEvent,editEvent,updateEvent,deleteEvent,toggleEventDone,
+  setCalView,calNav,calToday,renderCalendar,
+  renderTimePage,openTimeModal,saveTime,editTime,deleteTime,renderTimeEntries,renderExpenses,openExpenseModal,saveExpense,deleteExpense,
+  renderContacts,openContactModal,saveContact,deleteContact,
+  renderDocs,openUploadModal,downloadDoc,deleteDoc,openDocModal,loadMatterIntoDoc,renderDocPreview,signDoc,saveGeneratedDoc,openMatterDocs,
+  renderBilling,openInvoiceModal,saveInvoice,addInvLine,calcInvTotal,importUnbilled,viewInvoice,addPayment,savePayment,
+  renderFunds,openFundModal,saveFund,deleteFund,
+  renderReports,renderSettings,saveSettings,uploadSignature,
+  openUserModal,saveUser,editUser,deleteUser,toggleUserMenu,switchUser,
+  exportBackup,importBackup,handleBackupFile,forceAutoBackup,resetAll,
+  renderLeads,openLeadModal,saveLead,editLead,updateLead,deleteLead,convertLead,
+  globalSearch,findConflicts,
+  renderWorkflowsList,openWorkflowEditor,wfAddStep,saveWorkflow,openApplyWorkflowModal,applyWorkflow,
+  applyChecklistToMatter,openChecklistModal,
+  openCommunications,saveComm,
+  openImportModal,downloadCSVTemplate,importCSV,
+  openModal,closeModal,closeSigModal,clearSig,applySig,uploadFile,renderWfEditor,
+  toggleNotif,markAllNotifsRead,renderNotifPanel,
+  renderDashboard,updateBadges,updateNotifBadge,
+  scheduleSave,saveNow
+});
+
+document.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+</body>
+</html>
