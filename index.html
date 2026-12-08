@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Castillo Legal OS - Cloud</title>
 <meta name="theme-color" content="#101d31">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <style>
 :root{--navy-950:#0b1729;--navy-900:#101d31;--navy-800:#1d3350;--blue:#0070e0;--blue-h:#005bc2;--blue-l:#e7f1fc;--blue-t:#f2f7fe;--bg:#f5f7fa;--surf:#fff;--surf2:#fafbfd;--bd:#dfe4ec;--bd2:#c9d1dc;--tx:#1a2533;--tx2:#5a6678;--tx3:#8993a4;--red:#d93025;--red-bg:#fce8e6;--red-bd:#f3c4c0;--amb:#b06000;--amb-bg:#fef6e3;--amb-bd:#f0d69a;--grn:#188038;--grn-bg:#e6f4ea;--grn-bd:#b7e0c1;--purp:#6e3ff3;--purp-bg:#f1ecfe;--r:5px;--rm:8px;--rl:12px;--sh1:0 1px 2px rgba(15,27,45,.04);--sh2:0 4px 12px rgba(15,27,45,.10);--sh3:0 12px 32px rgba(15,27,45,.16)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -55,6 +58,16 @@ button,input,select,textarea{font-family:inherit}
 .uav{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
 .upill .name{font-size:12px;font-weight:600;line-height:1.1}
 .upill small{font-size:10px;color:var(--tx3);display:block}
+.umenu-wrap{position:relative}
+.umenu{position:absolute;right:0;top:calc(100% + 6px);width:230px;background:#fff;border:1px solid var(--bd);border-radius:var(--rm);box-shadow:var(--sh3);padding:6px;display:none;z-index:200}
+.umenu.on{display:block}
+.umenu-h{padding:8px 10px;border-bottom:1px solid var(--bd);margin-bottom:4px}
+.umenu-h strong{display:block;font-size:12.5px;color:var(--navy-900)}
+.umenu-h small{display:block;font-size:11px;color:var(--tx2);word-break:break-all}
+.umenu-i{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border:none;background:transparent;border-radius:5px;font-size:12.5px;font-weight:500;color:var(--tx);cursor:pointer;text-align:left}
+.umenu-i:hover{background:var(--blue-t);color:var(--blue)}
+.umenu-i.danger{color:var(--red)}
+.umenu-i.danger:hover{background:var(--red-bg)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border-radius:var(--r);font-size:12.5px;font-weight:600;border:1px solid var(--bd2);background:#fff;color:var(--tx);cursor:pointer;white-space:nowrap;height:30px;text-decoration:none}
 .btn:hover{background:var(--surf2);border-color:#b8c2d0}
 .btn:disabled{opacity:.6;cursor:not-allowed}
@@ -239,10 +252,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <input type="text" id="globalSearch" placeholder="Buscar expedientes, contactos, tareas..." oninput="globalSearch(this.value)">
       </div>
       <div class="top-r">
-        <button class="upill" onclick="toggleUserMenu()">
-          <div class="uav" id="uAvatar">?</div>
-          <div><div class="name" id="uName">...</div><small id="uRole">—</small></div>
-        </button>
+        <div class="umenu-wrap" id="userMenuWrap">
+          <button class="upill" onclick="toggleUserMenu(event)">
+            <div class="uav" id="uAvatar">?</div>
+            <div><div class="name" id="uName">...</div><small id="uRole">—</small></div>
+          </button>
+          <div class="umenu" id="userMenu">
+            <div class="umenu-h">
+              <strong id="umName">Usuario</strong>
+              <small id="umEmail">—</small>
+            </div>
+            <button class="umenu-i" onclick="switchUserAccount()">🔄 Cambiar de usuario</button>
+            <button class="umenu-i" id="umTeamBtn" onclick="closeUserMenu();go('settings',document.querySelector('[data-view=settings]'));setSettingsTab('users')">👥 Usuarios y roles</button>
+            <button class="umenu-i danger" onclick="closeUserMenu();doLogout()">🚪 Cerrar sesión</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -438,7 +462,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
     <!-- 12. CONFIGURACIÓN -->
     <section class="view" id="v-settings">
-      <div class="ph"><div><h2>Configuración</h2><p>Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div></div>
+      <div class="ph">
+        <div><h2>Configuración</h2><p>Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div>
+        <div class="ph-a"><button class="btn btn-s" onclick="forceAppUpdate()">🔄 Actualizar sistema</button></div>
+      </div>
       <div class="tabs" style="flex-wrap:wrap">
         <button class="tab on" id="stTabFirm" onclick="setSettingsTab('firm')">Despacho</button>
         <button class="tab" id="stTabSupa" onclick="setSettingsTab('supabase')">Conexión Supabase</button>
@@ -2095,10 +2122,37 @@ async function runMasterImport() {
   }
 }
 
-function toggleUserMenu() {
+function toggleUserMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById('userMenu');
+  if (!menu) return;
   const u = currentUser();
-  toast(`${u.name || 'Usuario'} (${u.role || 'paralegal'})`);
+  document.getElementById('umName').textContent = u.name || 'Usuario';
+  document.getElementById('umEmail').textContent = (currentSession?.user?.email || '') + ' · ' + (u.role || 'paralegal').toUpperCase();
+  const teamBtn = document.getElementById('umTeamBtn');
+  if (teamBtn) teamBtn.style.display = can('manageUsers') ? 'flex' : 'none';
+  menu.classList.toggle('on');
 }
+
+function closeUserMenu() {
+  document.getElementById('userMenu')?.classList.remove('on');
+}
+
+async function switchUserAccount() {
+  closeUserMenu();
+  await doLogout();
+  setAuthMode('login');
+  const emailInp = document.getElementById('authEmail');
+  const passInp = document.getElementById('authPassword');
+  if (emailInp) { emailInp.value = ''; emailInp.focus(); }
+  if (passInp) passInp.value = '';
+  toast('Ingresa las credenciales del otro usuario');
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('userMenuWrap');
+  if (wrap && !wrap.contains(e.target)) closeUserMenu();
+});
 
 /* ==========================================================
    MODALES GENÉRICOS Y ELIMINACIÓN SEGURA
@@ -2134,6 +2188,7 @@ async function execDelete(table, id) {
    ========================================================== */
 window.addEventListener('load', async () => {
   document.getElementById('sideDate').textContent = fmtDate(today());
+  checkAppUpdate(true);
   const { data: { session } } = await sb.auth.getSession();
   currentSession = session;
 
@@ -2731,9 +2786,62 @@ function saveMatterComm(matterId) {
   openMatterLog(matterId);
 }
 
+/* ==========================================================
+   AUTO-ACTUALIZACIÓN Y RECARGA LIMPIA (GITHUB PAGES)
+   ========================================================== */
+let initialPageSignature = null;
+
+async function checkAppUpdate(silent = true) {
+  if (!window.location.protocol.startsWith('http')) return false;
+  try {
+    const res = await fetch(window.location.pathname + '?_chk=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return false;
+    const html = await res.text();
+    const sig = (res.headers.get('etag') || res.headers.get('last-modified') || '') + '|' + html.length;
+    if (!initialPageSignature) {
+      initialPageSignature = sig;
+      return false;
+    }
+    if (sig !== initialPageSignature) {
+      const lastReload = Number(sessionStorage.getItem('cl_last_auto_reload') || 0);
+      if (Date.now() - lastReload > 15000) {
+        sessionStorage.setItem('cl_last_auto_reload', String(Date.now()));
+        toast('Nueva versión detectada. Actualizando...', 'ok');
+        setTimeout(() => forceAppUpdate(true), 900);
+        return true;
+      }
+    } else if (!silent) {
+      toast('Ya estás usando la versión más reciente', 'ok');
+    }
+  } catch (e) {
+    if (!silent) toast('No se pudo verificar actualización', 'err');
+  }
+  return false;
+}
+
+async function forceAppUpdate(skipCheck = false) {
+  if (!skipCheck) toast('Buscando última versión...');
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  try {
+    window.location.replace(window.location.pathname + '?v=' + Date.now());
+  } catch (e) {
+    window.location.reload();
+  }
+}
+
+setInterval(() => checkAppUpdate(true), 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkAppUpdate(true);
+});
+
 Object.assign(window, {
   setAuthMode, handleAuthSubmit, doLogout, go, openModal, closeModal,
-  confirmDelete, execDelete, globalSearch, toggleUserMenu, saveSettings, changeUserRole,
+  confirmDelete, execDelete, globalSearch, toggleUserMenu, closeUserMenu, switchUserAccount, forceAppUpdate, checkAppUpdate, saveSettings, changeUserRole,
   openContactModal, saveContact,
   openMatterModal, saveMatter, setMatterView, moveMatterStage,
   openEventModal, saveEvent, renderCalendar,
