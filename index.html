@@ -226,26 +226,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     </div>
     <div class="nav">
       <div class="nav-g">Operación</div>
-      <button class="nav-i on" data-view="dashboard" onclick="go('dashboard',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Panel</span><span class="nav-b" id="bgEvents">0</span></button>
-      <button class="nav-i" data-view="calendar" onclick="go('calendar',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</span></button>
-      <button class="nav-i" data-view="intake" onclick="go('intake',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Admisión</span><span class="nav-b" id="bgLeads">0</span></button>
-      <button class="nav-i" data-view="matters" onclick="go('matters',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Expedientes</span><span class="nav-b" id="bgMatters">0</span></button>
-      <button class="nav-i" data-view="tasks" onclick="go('tasks',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tareas</span><span class="nav-b" id="bgTasks">0</span></button>
+      <button type="button" class="nav-i on" data-view="dashboard" onclick="go('dashboard',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Panel</span><span class="nav-b" id="bgEvents">0</span></button>
+      <button type="button" class="nav-i" data-view="calendar" onclick="go('calendar',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</span></button>
+      <button type="button" class="nav-i" data-view="intake" onclick="go('intake',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Admisión</span><span class="nav-b" id="bgLeads">0</span></button>
+      <button type="button" class="nav-i" data-view="matters" onclick="go('matters',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Expedientes</span><span class="nav-b" id="bgMatters">0</span></button>
+      <button type="button" class="nav-i" data-view="tasks" onclick="go('tasks',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tareas</span><span class="nav-b" id="bgTasks">0</span></button>
       <div class="nav-g">Registro</div>
-      <button class="nav-i" data-view="time" id="navTime" onclick="go('time',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Tiempo y Gastos</span></button>
-      <button class="nav-i" data-view="contacts" onclick="go('contacts',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Contactos</span></button>
-      <button class="nav-i" data-view="documents" onclick="go('documents',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Documentos</span></button>
+      <button type="button" class="nav-i" data-view="time" id="navTime" onclick="go('time',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Tiempo y Gastos</span></button>
+      <button type="button" class="nav-i" data-view="contacts" onclick="go('contacts',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Contactos</span></button>
+      <button type="button" class="nav-i" data-view="documents" onclick="go('documents',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Documentos</span></button>
       <div class="nav-g">Finanzas</div>
-      <button class="nav-i" data-view="billing" id="navBilling" onclick="go('billing',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Facturación</span></button>
-      <button class="nav-i" data-view="funds" id="navFunds" onclick="go('funds',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Fondos</span></button>
-      <button class="nav-i" data-view="reports" onclick="go('reports',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reportes</span></button>
+      <button type="button" class="nav-i" data-view="billing" id="navBilling" onclick="go('billing',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Facturación</span></button>
+      <button type="button" class="nav-i" data-view="funds" id="navFunds" onclick="go('funds',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Fondos</span></button>
+      <button type="button" class="nav-i" data-view="reports" onclick="go('reports',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Reportes</span></button>
       <div class="nav-g">Sistema</div>
-      <button class="nav-i" data-view="settings" onclick="go('settings',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>Configuración</span></button>
+      <button type="button" class="nav-i" data-view="settings" onclick="go('settings',this)"><span class="nav-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>Configuración</span></button>
     </div>
     <div class="sb-b">
       <div><strong id="firmNameSide2">Castillo Law Firm</strong></div>
       <div id="sideDate" style="color:#7dd3fc;margin-top:2px"></div>
-      <button class="btn" style="width:100%;margin-top:8px;background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.12);font-size:11px" onclick="doLogout()">Cerrar sesión</button>
+      <button type="button" class="btn" style="width:100%;margin-top:8px;background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.12);font-size:11px" onclick="event.stopPropagation();doLogout()">Cerrar sesión</button>
     </div>
   </aside>
 
@@ -256,9 +256,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <input type="text" id="globalSearch" placeholder="Buscar expedientes, contactos, tareas..." oninput="globalSearch(this.value)">
       </div>
       <div class="top-r">
-        <button class="btn btn-sm" id="syncNowBtn" onclick="manualSync()" title="Sincronizar con Supabase">🔄</button>
+        <button type="button" class="btn btn-sm" id="syncNowBtn" onclick="manualSync()" title="Sincronizar con Supabase">🔄</button>
         <div class="umenu-wrap" id="userMenuWrap">
-          <button class="upill" onclick="toggleUserMenu(event)">
+          <button type="button" class="upill" onclick="toggleUserMenu(event)">
             <div class="uav" id="uAvatar">?</div>
             <div><div class="name" id="uName">...</div><small id="uRole">—</small></div>
           </button>
@@ -267,9 +267,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
               <strong id="umName">Usuario</strong>
               <small id="umEmail">—</small>
             </div>
-            <button class="umenu-i" onclick="switchUserAccount()">🔄 Cambiar de usuario</button>
-            <button class="umenu-i" id="umTeamBtn" onclick="closeUserMenu();go('settings',document.querySelector('[data-view=settings]'));setSettingsTab('users')">👥 Usuarios y roles</button>
-            <button class="umenu-i danger" onclick="closeUserMenu();doLogout()">🚪 Cerrar sesión</button>
+            <button type="button" class="umenu-i" onclick="event.stopPropagation();switchUserAccount()">🔄 Cambiar de usuario</button>
+            <button type="button" class="umenu-i" id="umTeamBtn" onclick="event.stopPropagation();closeUserMenu();go('settings',document.querySelector('[data-view=settings]'));setSettingsTab('users')">👥 Usuarios y roles</button>
+            <button type="button" class="umenu-i danger" onclick="event.stopPropagation();closeUserMenu();doLogout()">🚪 Cerrar sesión</button>
           </div>
         </div>
       </div>
@@ -280,20 +280,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <div class="ph">
         <div><h2>Panel Operativo</h2><p>Resumen ejecutivo, plazos y tareas</p></div>
         <div class="ph-a">
-          <button class="btn" onclick="openEventModal()">+ Evento</button>
-          <button class="btn" onclick="openTaskModal()">+ Tarea</button>
-          <button class="btn btn-p" onclick="openMatterModal()">+ Expediente</button>
+          <button type="button" class="btn" onclick="openEventModal()">+ Evento</button>
+          <button type="button" class="btn" onclick="openTaskModal()">+ Tarea</button>
+          <button type="button" class="btn btn-p" onclick="openMatterModal()">+ Expediente</button>
         </div>
       </div>
       <div id="dashSearchBox"></div>
       <div class="kpis" id="dashKpis"></div>
       <div class="dash-grid" style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
         <div class="card">
-          <div class="card-h"><h3>Agenda y Plazos</h3><button class="btn btn-sm" onclick="go('calendar',document.querySelector('[data-view=calendar]'))">Ver todo</button></div>
+          <div class="card-h"><h3>Agenda y Plazos</h3><button type="button" class="btn btn-sm" onclick="go('calendar',document.querySelector('[data-view=calendar]'))">Ver todo</button></div>
           <div class="card-b" id="dashEvents"><div class="empty">Sin eventos próximos.</div></div>
         </div>
         <div class="card">
-          <div class="card-h"><h3>Tareas Prioritarias</h3><button class="btn btn-sm" onclick="go('tasks',document.querySelector('[data-view=tasks]'))">Ver todo</button></div>
+          <div class="card-h"><h3>Tareas Prioritarias</h3><button type="button" class="btn btn-sm" onclick="go('tasks',document.querySelector('[data-view=tasks]'))">Ver todo</button></div>
           <div class="card-b" id="dashTasks"><div class="empty">Sin tareas pendientes.</div></div>
         </div>
       </div>
@@ -311,7 +311,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             <option>Reunión</option>
             <option>Vencimiento</option>
           </select>
-          <button class="btn btn-p" onclick="openEventModal()">+ Nuevo Evento</button>
+          <button type="button" class="btn btn-p" onclick="openEventModal()">+ Nuevo Evento</button>
         </div>
       </div>
       <div class="card"><div class="tw"><table>
@@ -325,7 +325,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <div class="ph">
         <div><h2>Admisión de Casos</h2><p>Prospectos, consultas iniciales y conflictos</p></div>
         <div class="ph-a">
-          <button class="btn" onclick="openConflictCheckModal()">⚖️ Verificar Conflicto</button><button class="btn btn-p" onclick="openLeadModal()">+ Nueva Consulta</button>
+          <button type="button" class="btn" onclick="openConflictCheckModal()">⚖️ Verificar Conflicto</button><button type="button" class="btn btn-p" onclick="openLeadModal()">+ Nueva Consulta</button>
         </div>
       </div>
       <div class="card"><div class="tw"><table>
@@ -340,10 +340,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <div><h2>Expedientes</h2><p>Kanban por etapas y vista detallada</p></div>
         <div class="ph-a">
           <div class="tabs" style="margin:0">
-            <button class="tab on" id="mViewKanbanBtn" onclick="setMatterView('kanban')">Kanban</button>
-            <button class="tab" id="mViewTableBtn" onclick="setMatterView('table')">Tabla</button>
+            <button type="button" class="tab on" id="mViewKanbanBtn" onclick="setMatterView('kanban')">Kanban</button>
+            <button type="button" class="tab" id="mViewTableBtn" onclick="setMatterView('table')">Tabla</button>
           </div>
-          <button class="btn" onclick="openMasterImporter()">📥 Importar Maestro</button><button class="btn btn-p" onclick="openMatterModal()">+ Nuevo</button>
+          <button type="button" class="btn" onclick="openMasterImporter()">📥 Importar Maestro</button><button type="button" class="btn btn-p" onclick="openMatterModal()">+ Nuevo</button>
         </div>
       </div>
       <div id="mattersKanban" class="kb"></div>
@@ -363,7 +363,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             <option value="pending">Pendientes</option>
             <option value="done">Completadas</option>
           </select>
-          <button class="btn btn-p" onclick="openTaskModal()">+ Nueva Tarea</button>
+          <button type="button" class="btn btn-p" onclick="openTaskModal()">+ Nueva Tarea</button>
         </div>
       </div>
       <div class="card"><div class="card-b" id="tasksList"></div></div>
@@ -374,14 +374,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <div class="ph">
         <div><h2>Tiempo y Gastos</h2><p>Control de horas facturables y desembolsos</p></div>
         <div class="ph-a">
-          <button class="btn" onclick="openExpenseModal()">+ Registrar Gasto</button>
-          <button class="btn btn-p" onclick="openTimeModal()">+ Registrar Tiempo</button>
+          <button type="button" class="btn" onclick="openExpenseModal()">+ Registrar Gasto</button>
+          <button type="button" class="btn btn-p" onclick="openTimeModal()">+ Registrar Tiempo</button>
         </div>
       </div>
       <div class="kpis" id="timeKpis"></div>
       <div class="tabs">
-        <button class="tab on" id="tgTabTime" onclick="setTimeTab('time')">Registro de Tiempo</button>
-        <button class="tab" id="tgTabExp" onclick="setTimeTab('expenses')">Gastos Reembolsables</button>
+        <button type="button" class="tab on" id="tgTabTime" onclick="setTimeTab('time')">Registro de Tiempo</button>
+        <button type="button" class="tab" id="tgTabExp" onclick="setTimeTab('expenses')">Gastos Reembolsables</button>
       </div>
       <div class="card" id="timeCard"><div class="tw"><table>
         <thead><tr><th>Fecha</th><th>Expediente</th><th>Descripción</th><th class="num">Horas</th><th class="num">Tarifa</th><th class="num">Total</th><th>Acciones</th></tr></thead>
@@ -406,7 +406,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             <option>Alguacil</option>
             <option>Perito</option>
           </select>
-          <button class="btn btn-p" onclick="openContactModal()">+ Nuevo</button>
+          <button type="button" class="btn btn-p" onclick="openContactModal()">+ Nuevo</button>
         </div>
       </div>
       <div class="card"><div class="tw"><table>
@@ -421,7 +421,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <div><h2>Documentos</h2><p>Biblioteca de documentos del despacho</p></div>
         <div class="ph-a">
           <select id="docMatterFilter" style="width:auto" onchange="renderDocs()"><option value="">Todos los expedientes</option></select>
-          <button class="btn" onclick="openTemplateModal()">📄 Plantillas</button><button class="btn btn-p" onclick="openUploadModal()">📎 Subir documento</button>
+          <button type="button" class="btn" onclick="openTemplateModal()">📄 Plantillas</button><button type="button" class="btn btn-p" onclick="openUploadModal()">📎 Subir documento</button>
         </div>
       </div>
       <div class="card"><div class="card-b" id="docsList"></div></div>
@@ -431,7 +431,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <section class="view" id="v-billing">
       <div class="ph">
         <div><h2>Facturación</h2><p>Facturas, cobros y cuentas por cobrar</p></div>
-        <div class="ph-a"><button class="btn btn-p" onclick="openInvoiceModal()">+ Nueva Factura</button></div>
+        <div class="ph-a"><button type="button" class="btn btn-p" onclick="openInvoiceModal()">+ Nueva Factura</button></div>
       </div>
       <div class="kpis" id="billingKpis"></div>
       <div class="card"><div class="tw"><table>
@@ -444,7 +444,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <section class="view" id="v-funds">
       <div class="ph">
         <div><h2>Fondos y Anticipos</h2><p>Control de retainers, provisiones de gastos y movimientos</p></div>
-        <div class="ph-a"><button class="btn btn-p" onclick="openFundModal()">+ Registrar Movimiento</button></div>
+        <div class="ph-a"><button type="button" class="btn btn-p" onclick="openFundModal()">+ Registrar Movimiento</button></div>
       </div>
       <div class="kpis" id="fundsKpis"></div>
       <div class="card"><div class="tw"><table>
@@ -457,7 +457,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <section class="view" id="v-reports">
       <div class="ph">
         <div><h2>Reportes y Analítica</h2><p>Métricas operativas y financieras del despacho</p></div>
-        <div class="ph-a"><button class="btn" onclick="exportMattersCSV()">Exportar Expedientes (CSV)</button></div>
+        <div class="ph-a"><button type="button" class="btn" onclick="exportMattersCSV()">Exportar Expedientes (CSV)</button></div>
       </div>
       <div class="kpis" id="reportsKpis"></div>
       <div class="g2">
@@ -470,15 +470,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <section class="view" id="v-settings">
       <div class="ph">
         <div><h2>Configuración</h2><p>Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div>
-        <div class="ph-a"><button class="btn btn-s" onclick="forceAppUpdate()">🔄 Actualizar sistema</button></div>
+        <div class="ph-a"><button type="button" class="btn btn-s" onclick="forceAppUpdate()">🔄 Actualizar sistema</button></div>
       </div>
       <div class="tabs" style="flex-wrap:wrap">
-        <button class="tab on" id="stTabFirm" onclick="setSettingsTab('firm')">Despacho</button>
-        <button class="tab" id="stTabSupa" onclick="setSettingsTab('supabase')">Conexión Supabase</button>
-        <button class="tab" id="stTabUsers" onclick="setSettingsTab('users')">Usuarios y Permisos</button>
-        <button class="tab" id="stTabFlows" onclick="setSettingsTab('flows')">Flujos y Plazos</button>
-        <button class="tab" id="stTabTemplates" onclick="setSettingsTab('templates')">Plantillas y Modelos</button>
-        <button class="tab" id="stTabImport" onclick="setSettingsTab('import')">Importar Maestro</button>
+        <button type="button" class="tab on" id="stTabFirm" onclick="setSettingsTab('firm')">Despacho</button>
+        <button type="button" class="tab" id="stTabSupa" onclick="setSettingsTab('supabase')">Conexión Supabase</button>
+        <button type="button" class="tab" id="stTabUsers" onclick="setSettingsTab('users')">Usuarios y Permisos</button>
+        <button type="button" class="tab" id="stTabFlows" onclick="setSettingsTab('flows')">Flujos y Plazos</button>
+        <button type="button" class="tab" id="stTabTemplates" onclick="setSettingsTab('templates')">Plantillas y Modelos</button>
+        <button type="button" class="tab" id="stTabImport" onclick="setSettingsTab('import')">Importar Maestro</button>
       </div>
 
       <!-- TAB 1: DESPACHO -->
@@ -496,7 +496,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
               <div class="fg"><label>Tarifa/hora predeterminada (RD$)</label><input type="number" id="setDefaultRate" value="5000"></div>
             </div>
             <div class="fg"><label>Dirección</label><input type="text" id="setAddress" placeholder="Santo Domingo, República Dominicana"></div>
-            <button class="btn btn-p" onclick="saveSettings()">Guardar configuración</button>
+            <button type="button" class="btn btn-p" onclick="saveSettings()">Guardar configuración</button>
           </div>
         </div>
       </div>
@@ -504,16 +504,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <!-- TAB 2: SUPABASE -->
       <div id="stPaneSupabase" style="display:none">
         <div class="card">
-          <div class="card-h"><h3>Credenciales y Estado de Supabase</h3><button class="btn btn-sm btn-p" onclick="diagnoseSupabase()">Probar conexión</button></div>
+          <div class="card-h"><h3>Credenciales y Estado de Supabase</h3><button type="button" class="btn btn-sm btn-p" onclick="diagnoseSupabase()">Probar conexión</button></div>
           <div class="card-b">
             <div class="g2">
               <div class="fg"><label>Supabase Project URL</label><input type="text" id="cfgSupaUrl"></div>
               <div class="fg"><label>Supabase Anon / Publishable Key</label><input type="text" id="cfgSupaKey"></div>
             </div>
             <div class="inl" style="flex-wrap:wrap;margin-bottom:14px">
-              <button class="btn btn-p" onclick="saveSupabaseConfig()">Guardar y reconectar</button>
-              <button class="btn" onclick="resetSupabaseConfig()">Restaurar predeterminado</button>
-              <button class="btn" onclick="copySupabaseSQL()">Copiar SQL de tablas y permisos</button>
+              <button type="button" class="btn btn-p" onclick="saveSupabaseConfig()">Guardar y reconectar</button>
+              <button type="button" class="btn" onclick="resetSupabaseConfig()">Restaurar predeterminado</button>
+              <button type="button" class="btn" onclick="copySupabaseSQL()">Copiar SQL de tablas y permisos</button>
             </div>
             <div id="supaDiagResult"><div class="empty">Pulsa "Probar conexión" para verificar el estado de cada tabla en Supabase.</div></div>
           </div>
@@ -530,7 +530,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
           </table></div>
         </div>
         <div class="card">
-          <div class="card-h"><h3>Matriz de Accesos y Funciones por Rol</h3><button class="btn btn-sm" onclick="resetRolePerms()">Restaurar por defecto</button></div>
+          <div class="card-h"><h3>Matriz de Accesos y Funciones por Rol</h3><button type="button" class="btn btn-sm" onclick="resetRolePerms()">Restaurar por defecto</button></div>
           <div class="tw"><table>
             <thead><tr><th>Función / Módulo</th><th>Admin</th><th>Abogado</th><th>Paralegal</th><th>Secretaria</th><th>Asistente</th></tr></thead>
             <tbody id="permsMatrixBody"></tbody>
@@ -547,15 +547,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
               <select id="wfPracticeSelect" style="width:auto" onchange="renderWorkflowEditor()">
                 <option>Civil</option><option>Penal</option><option>Inmobiliario</option><option>Laboral</option><option>Societario</option><option>Administrativo</option>
               </select>
-              <button class="btn btn-sm" onclick="resetWorkflows()">Restaurar predeterminados</button>
+              <button type="button" class="btn btn-sm" onclick="resetWorkflows()">Restaurar predeterminados</button>
             </div>
           </div>
           <div class="card-b">
             <p style="color:var(--tx2);margin-bottom:12px">Define las tareas, días de plazo (desde la apertura del expediente) y prioridad que se generarán automáticamente al crear un expediente en cada materia.</p>
             <div id="wfStepsList"></div>
             <div class="inl" style="margin-top:12px">
-              <button class="btn" onclick="addWorkflowStep()">+ Agregar paso</button>
-              <button class="btn btn-p" onclick="saveWorkflowEditor()">Guardar flujo</button>
+              <button type="button" class="btn" onclick="addWorkflowStep()">+ Agregar paso</button>
+              <button type="button" class="btn btn-p" onclick="saveWorkflowEditor()">Guardar flujo</button>
             </div>
           </div>
         </div>
@@ -567,9 +567,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
           <div class="card-h">
             <h3>Gestión de Plantillas y Modelos de Documentos</h3>
             <div class="inl">
-              <button class="btn btn-sm" onclick="document.getElementById('tplUploadFile').click()">Subir modelo (.txt/.html)</button>
+              <button type="button" class="btn btn-sm" onclick="document.getElementById('tplUploadFile').click()">Subir modelo (.txt/.html)</button>
               <input type="file" id="tplUploadFile" accept=".txt,.md,.html" style="display:none" onchange="uploadTemplateModel(event)">
-              <button class="btn btn-sm btn-p" onclick="newTemplateModel()">+ Nueva plantilla</button>
+              <button type="button" class="btn btn-sm btn-p" onclick="newTemplateModel()">+ Nueva plantilla</button>
             </div>
           </div>
           <div class="card-b">
@@ -579,8 +579,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
                 <div class="fg"><label>Seleccionar plantilla a editar</label><select id="admTplSelect" onchange="loadAdminTemplateEditor()"></select></div>
                 <div class="fg"><label>Título del modelo</label><input type="text" id="admTplTitle"></div>
                 <div class="inl">
-                  <button class="btn btn-p" onclick="saveAdminTemplate()">Guardar plantilla</button>
-                  <button class="btn btn-d" onclick="deleteAdminTemplate()">Eliminar</button>
+                  <button type="button" class="btn btn-p" onclick="saveAdminTemplate()">Guardar plantilla</button>
+                  <button type="button" class="btn btn-d" onclick="deleteAdminTemplate()">Eliminar</button>
                 </div>
               </div>
               <div class="fg" style="margin:0">
@@ -597,7 +597,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <div class="card">
           <div class="card-h">
             <h3>Importador Maestro de Casos (Excel / CSV)</h3>
-            <button class="btn btn-sm" onclick="downloadMasterTemplate()">Descargar plantilla Excel (.xlsx)</button>
+            <button type="button" class="btn btn-sm" onclick="downloadMasterTemplate()">Descargar plantilla Excel (.xlsx)</button>
           </div>
           <div class="card-b">
             <p style="color:var(--tx2);margin-bottom:12px">Sube directamente tu archivo <strong>Excel (.xlsx / .xls)</strong> con el formato de <em>Tablero Maestro</em> (o un CSV/TSV) o pega las filas. El sistema dividirá y acomodará automáticamente <strong>Clientes</strong>, <strong>Expedientes</strong>, <strong>Tareas / Próximas Acciones</strong>, <strong>Calendario</strong>, <strong>Facturas / Presupuestos</strong> y <strong>Carpetas Drive</strong>.</p>
@@ -654,6 +654,9 @@ let currentProfile = null;
 let authMode = 'login';
 let matterViewMode = 'kanban';
 let timeTabMode = 'time';
+let isLoadingData = false;
+let isLoggingOut = false;
+let lastLoadAt = 0;
 
 const STAGES = ['Admisión', 'En trámite', 'Audiencia', 'Sentencia', 'Cerrado'];
 
@@ -664,6 +667,13 @@ const DB = {
   contacts: [], matters: [], tasks: [], events: [], timeEntries: [],
   expenses: [], invoices: [], funds: [], documents: [], leads: [], team: [], communications: [], firmSettings: {}
 };
+
+function resetDB() {
+  DB.contacts = []; DB.matters = []; DB.tasks = []; DB.events = [];
+  DB.timeEntries = []; DB.expenses = []; DB.invoices = []; DB.funds = [];
+  DB.documents = []; DB.leads = []; DB.team = []; DB.communications = [];
+  DB.firmSettings = {};
+}
 
 /* ==========================================================
    HELPERS
@@ -702,6 +712,45 @@ function setAuthMode(mode) {
   document.getElementById('authSuccess').classList.remove('on');
 }
 
+function clearLocalSupabaseSession() {
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (_) {}
+}
+
+function stopRealtimeSync() {
+  clearTimeout(_rtTimer);
+  if (_rtChannel) {
+    try { sb.removeChannel(_rtChannel); } catch (_) {}
+    _rtChannel = null;
+  }
+}
+
+function resetToAuthScreen(prefillEmail = '') {
+  currentSession = null;
+  currentFirmId = null;
+  currentProfile = null;
+  isLoadingData = false;
+  resetDB();
+  stopRealtimeSync();
+  closeModal();
+  closeUserMenu();
+
+  document.getElementById('appShell')?.classList.remove('on');
+  document.getElementById('authScreen')?.classList.add('on');
+  document.getElementById('authError')?.classList.remove('on');
+  document.getElementById('authSuccess')?.classList.remove('on');
+
+  const emailInp = document.getElementById('authEmail');
+  const passInp = document.getElementById('authPassword');
+  if (emailInp) emailInp.value = prefillEmail;
+  if (passInp) passInp.value = '';
+}
+
 async function handleAuthSubmit(e) {
   e.preventDefault();
   const err = document.getElementById('authError');
@@ -724,6 +773,7 @@ async function handleAuthSubmit(e) {
   btn.textContent = authMode === 'register' ? 'Registrando...' : 'Ingresando...';
 
   try {
+    isLoggingOut = false;
     if (authMode === 'register') {
       const { data, error } = await sb.auth.signUp({
         email,
@@ -759,35 +809,59 @@ async function handleAuthSubmit(e) {
   }
 }
 
-async function doLogout() {
-  await sb.auth.signOut();
-  currentSession = null;
-  currentFirmId = null;
-  currentProfile = null;
-  document.getElementById('appShell').classList.remove('on');
-  document.getElementById('authScreen').classList.add('on');
+function doLogout() {
+  isLoggingOut = true;
+  resetToAuthScreen('');
+  clearLocalSupabaseSession();
+  if (sb?.auth) {
+    Promise.race([
+      sb.auth.signOut({ scope: 'local' }),
+      new Promise(resolve => setTimeout(resolve, 1200))
+    ]).catch(() => {}).finally(() => { isLoggingOut = false; });
+  } else {
+    isLoggingOut = false;
+  }
+  toast('Sesión cerrada', 'ok');
 }
 
 /* ==========================================================
-   CARGA DE DATOS DESDE SUPABASE
+   CARGA DE DATOS DESDE SUPABASE (EN PARALELO + SIN DEADLOCK)
    ========================================================== */
 async function loadAllData() {
-  if (!currentSession) return;
+  if (!currentSession || isLoadingData || isLoggingOut) return;
+  isLoadingData = true;
+  lastLoadAt = Date.now();
   const userId = currentSession.user.id;
 
   try {
     const { data: profile, error: pErr } = await sb.from('profiles').select('*').eq('id', userId).single();
     if (pErr) throw pErr;
+    if (isLoggingOut) return;
 
     currentProfile = profile;
     currentFirmId = profile.firm_id;
 
     const tables = ['contacts', 'matters', 'tasks', 'events', 'time_entries', 'expenses', 'invoices', 'funds', 'documents', 'leads', 'communications'];
 
-    for (const table of tables) {
-      const { data, error } = await sb.from(table).select('*').eq('firm_id', currentFirmId);
-      if (error) { console.warn(`Error loading ${table}:`, error.message); continue; }
+    const [tableResults, firmRes, teamRes] = await Promise.all([
+      Promise.allSettled(tables.map(t => sb.from(t).select('*').eq('firm_id', currentFirmId))),
+      sb.from('firms').select('*').eq('id', currentFirmId).single(),
+      can('manageUsers') ? sb.from('profiles').select('*').eq('firm_id', currentFirmId) : Promise.resolve({ data: [] })
+    ]);
 
+    if (isLoggingOut) return;
+
+    tableResults.forEach((res, idx) => {
+      const table = tables[idx];
+      if (res.status !== 'fulfilled') {
+        console.warn(`Error loading ${table}:`, res.reason);
+        return;
+      }
+      const { data, error } = res.value;
+      if (error) {
+        console.warn(`Error loading ${table}:`, error.message);
+        return;
+      }
       if (table === 'contacts') DB.contacts = (data||[]).map(c => ({...c, idNum: c.id_num, phone2: c.phone2, email2: c.email2}));
       if (table === 'matters') DB.matters = (data||[]).map(m => ({...m, clientId: m.client_id, assigneeId: m.assignee_id, caseNumber: m.case_number, priority: m.priority || 'Media', stage: m.stage || 'Admisión', openDate: m.open_date}));
       if (table === 'tasks') DB.tasks = (data||[]);
@@ -799,9 +873,9 @@ async function loadAllData() {
       if (table === 'leads') DB.leads = (data||[]);
       if (table === 'communications') DB.communications = (data||[]);
       if (table === 'documents') DB.documents = (data||[]).map(d => ({...d, driveWebLink: d.drive_web_link, driveFileId: d.drive_file_id}));
-    }
+    });
 
-    const { data: firm } = await sb.from('firms').select('*').eq('id', currentFirmId).single();
+    const firm = firmRes?.data;
     if (firm) {
       document.getElementById('firmNameSide').textContent = firm.name || 'Castillo Legal';
       document.getElementById('firmNameSide2').textContent = firm.name || 'Castillo Legal';
@@ -817,21 +891,24 @@ async function loadAllData() {
         } catch (e) {}
       }
     }
-    startRealtimeSync();
 
     if (can('manageUsers')) {
-      const { data: teamData } = await sb.from('profiles').select('*').eq('firm_id', currentFirmId);
-      DB.team = teamData || [];
+      DB.team = teamRes?.data || [];
     }
 
+    startRealtimeSync();
     applyRoleUI();
     renderAll();
 
   } catch (e) {
     console.error('Error en carga:', e);
-    applyRoleUI();
-    renderAll();
-    toast('Error al cargar datos: ' + (e.message || 'Revisa la consola.'), 'err');
+    if (!isLoggingOut) {
+      applyRoleUI();
+      renderAll();
+      toast('Error al cargar datos: ' + (e.message || 'Revisa la consola.'), 'err');
+    }
+  } finally {
+    isLoadingData = false;
   }
 }
 
@@ -851,7 +928,7 @@ function startRealtimeSync() {
     _rtChannel = sb.channel('cl_firm_sync_' + currentFirmId)
       .on('postgres_changes', { event: '*', schema: 'public' }, () => {
         clearTimeout(_rtTimer);
-        _rtTimer = setTimeout(() => { if (currentSession) loadAllData(); }, 600);
+        _rtTimer = setTimeout(() => { if (currentSession && !isLoggingOut) loadAllData(); }, 600);
       })
       .subscribe();
   } catch (e) { console.warn('Realtime init:', e); }
@@ -976,7 +1053,7 @@ function globalSearch(val) {
   const tHits = DB.tasks.filter(t => (t.title||'').toLowerCase().includes(q)).slice(0, 4);
   const total = mHits.length + cHits.length + tHits.length;
   box.innerHTML = `<div class="card" style="margin-bottom:14px;border-color:var(--blue)">
-    <div class="card-h"><h3>Resultados para "${esc(val.trim())}" (${total})</h3><button class="btn btn-sm" onclick="document.getElementById('globalSearch').value='';globalSearch('')">Limpiar</button></div>
+    <div class="card-h"><h3>Resultados para "${esc(val.trim())}" (${total})</h3><button type="button" class="btn btn-sm" onclick="document.getElementById('globalSearch').value='';globalSearch('')">Limpiar</button></div>
     <div class="card-b">
       ${total ? [
         ...mHits.map(m => `<div class="drow click" onclick="openMatterModal('${m.id}')"><div><strong>${esc(m.code)}</strong> · ${esc(contactName(m.clientId))}</div><span class="pill pill-b">Expediente</span></div>`),
@@ -1052,8 +1129,8 @@ function renderCalendar(filter = '') {
       <td>${esc(matterName(e.matter_id))}</td>
       <td>${esc(e.location || '—')}</td>
       <td>
-        <button class="btn btn-sm" onclick="openEventModal('${e.id}')">Editar</button>
-        <button class="btn btn-sm btn-d" onclick="confirmDelete('events','${e.id}','evento')">✕</button>
+        <button type="button" class="btn btn-sm" onclick="openEventModal('${e.id}')">Editar</button>
+        <button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('events','${e.id}','evento')">✕</button>
       </td>
     </tr>
   `).join('') || '<tr><td colspan="6"><div class="empty">No hay eventos o plazos registrados.</div></td></tr>';
@@ -1063,7 +1140,7 @@ function openEventModal(id = '') {
   const ev = id ? DB.events.find(x => x.id === id) : null;
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Evento / Plazo</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Evento / Plazo</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="fg"><label>Título *</label><input id="evTitle" value="${esc(ev?.title || '')}" placeholder="Ej. Audiencia de conocimiento de medidas"></div>
         <div class="g3">
@@ -1076,7 +1153,7 @@ function openEventModal(id = '') {
           <div class="fg"><label>Tribunal / Lugar</label><input id="evLoc" value="${esc(ev?.location || '')}"></div>
         </div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveEvent('${id}')">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveEvent('${id}')">Guardar</button></div>
     </div>
   `);
 }
@@ -1116,9 +1193,9 @@ function renderLeads(filter = '') {
       <td><span class="pill ${l.status==='Convertido'?'pill-g':l.status==='Descartado'?'pill-x':'pill-a'}">${esc(l.status || 'Nuevo')}</span></td>
       <td>${esc(l.notes || '—')}</td>
       <td style="white-space:nowrap">
-        ${l.status !== 'Convertido' ? `<button class="btn btn-sm btn-s" onclick="convertLead('${l.id}')">Convertir</button>` : ''}
-        <button class="btn btn-sm" onclick="openLeadModal('${l.id}')">Editar</button>
-        <button class="btn btn-sm btn-d" onclick="confirmDelete('leads','${l.id}','prospecto')">✕</button>
+        ${l.status !== 'Convertido' ? `<button type="button" class="btn btn-sm btn-s" onclick="convertLead('${l.id}')">Convertir</button>` : ''}
+        <button type="button" class="btn btn-sm" onclick="openLeadModal('${l.id}')">Editar</button>
+        <button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('leads','${l.id}','prospecto')">✕</button>
       </td>
     </tr>
   `).join('') || '<tr><td colspan="6"><div class="empty">No hay consultas en admisión.</div></td></tr>';
@@ -1128,7 +1205,7 @@ function openLeadModal(id = '') {
   const l = id ? DB.leads.find(x => x.id === id) : null;
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Consulta de Admisión</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Consulta de Admisión</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="fg"><label>Nombre del prospecto *</label><input id="lName" value="${esc(l?.name || '')}" oninput="liveConflictHint(this.value,'leadConflictHint')"></div><div id="leadConflictHint"></div>
         <div class="g2">
@@ -1141,7 +1218,7 @@ function openLeadModal(id = '') {
         </div>
         <div class="fg"><label>Notas / Resumen del caso</label><textarea id="lNotes" rows="3">${esc(l?.notes || '')}</textarea></div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveLead('${id}')">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveLead('${id}')">Guardar</button></div>
     </div>
   `);
 }
@@ -1217,10 +1294,10 @@ function renderMatters(filter = '') {
               <div class="kc-d">${esc(m.description || 'Sin descripción')}</div>
               <div class="kc-f"><span>${esc(m.practice)}</span><span>${fmtDate(m.openDate)}</span></div>
               <div class="kacts">
-                ${idx > 0 ? `<button class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx-1]}')">←</button>` : ''}
-                ${idx < STAGES.length - 1 ? `<button class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx+1]}')">→</button>` : ''}
-                <button class="kbtn" onclick="openMatterLog('${m.id}')">Bitácora</button><button class="kbtn" onclick="openMatterModal('${m.id}')">Editar</button>
-                ${can('deleteMatter') ? `<button class="kbtn" style="color:var(--red)" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
+                ${idx > 0 ? `<button type="button" class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx-1]}')">←</button>` : ''}
+                ${idx < STAGES.length - 1 ? `<button type="button" class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx+1]}')">→</button>` : ''}
+                <button type="button" class="kbtn" onclick="openMatterLog('${m.id}')">Bitácora</button><button type="button" class="kbtn" onclick="openMatterModal('${m.id}')">Editar</button>
+                ${can('deleteMatter') ? `<button type="button" class="kbtn" style="color:var(--red)" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
               </div>
             </div>
           `).join('') || '<div class="empty" style="padding:12px">Vacío</div>'}
@@ -1239,8 +1316,8 @@ function renderMatters(filter = '') {
         <td><span class="pill pill-b">${esc(m.stage || 'Admisión')}</span></td>
         <td><span class="pill ${m.priority==='Alta'?'pill-r':m.priority==='Media'?'pill-a':'pill-x'}">${esc(m.priority || 'Media')}</span></td>
         <td>
-          <button class="btn btn-sm" onclick="openMatterLog('${m.id}')">Bitácora</button><button class="btn btn-sm" onclick="openMatterModal('${m.id}')">Editar</button>
-          ${can('deleteMatter') ? `<button class="btn btn-sm btn-d" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
+          <button type="button" class="btn btn-sm" onclick="openMatterLog('${m.id}')">Bitácora</button><button type="button" class="btn btn-sm" onclick="openMatterModal('${m.id}')">Editar</button>
+          ${can('deleteMatter') ? `<button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
         </td>
       </tr>
     `).join('') || '<tr><td colspan="7"><div class="empty">No hay expedientes.</div></td></tr>';
@@ -1266,7 +1343,7 @@ function openMatterModal(id = '') {
   const m = id ? DB.matters.find(x => x.id === id) : null;
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Expediente</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Expediente</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g2">
           <div class="fg"><label>Código *</label><input id="mCode" value="${esc(m?.code || '')}" placeholder="EXP-2026-001"></div>
@@ -1284,7 +1361,7 @@ function openMatterModal(id = '') {
         <div class="fg"><label>Descripción / Objeto</label><textarea id="mDesc" rows="3">${esc(m?.description || '')}</textarea></div>
         ${!id ? `<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy-900);font-weight:600;margin-top:6px;cursor:pointer"><input type="checkbox" id="mAutoFlow" checked style="width:auto"> Generar flujo automático de tareas según la materia</label>` : ''}
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveMatter('${id}')">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveMatter('${id}')">Guardar</button></div>
     </div>
   `);
 }
@@ -1344,8 +1421,8 @@ function renderTasks(filter = '') {
           <div style="font-size:11.5px;color:var(--tx2)">Vence: ${fmtDate(t.due_date)} · Expediente: ${esc(matterName(t.matter_id))}</div>
         </div>
         <span class="pill ${t.priority==='Alta'?'pill-r':t.priority==='Media'?'pill-a':'pill-x'}">${esc(t.priority || 'Media')}</span>
-        <button class="btn btn-sm" onclick="openTaskModal('${t.id}')">Editar</button>
-        ${can('deleteTask') ? `<button class="btn btn-sm btn-d" onclick="confirmDelete('tasks','${t.id}','tarea')">✕</button>` : ''}
+        <button type="button" class="btn btn-sm" onclick="openTaskModal('${t.id}')">Editar</button>
+        ${can('deleteTask') ? `<button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('tasks','${t.id}','tarea')">✕</button>` : ''}
       </div>
     `;
   }).join('') || '<div class="empty">No hay tareas registradas.</div>';
@@ -1355,7 +1432,7 @@ function openTaskModal(id = '') {
   const t = id ? DB.tasks.find(x => x.id === id) : null;
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Tarea</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Tarea</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="fg"><label>Título *</label><input id="tTitle" value="${esc(t?.title || '')}" placeholder="Ej. Depositar escrito de defensa"></div>
         <div class="g3">
@@ -1364,7 +1441,7 @@ function openTaskModal(id = '') {
           <div class="fg"><label>Expediente</label><select id="tMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${t?.matter_id===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
         </div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveTask('${id}')">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveTask('${id}')">Guardar</button></div>
     </div>
   `);
 }
@@ -1428,7 +1505,7 @@ function renderTimeAndExpenses() {
         <td class="num">${Number(t.hours||0).toFixed(2)}</td>
         <td class="num">${fmtMoney(t.rate)}</td>
         <td class="num">${fmtMoney(Number(t.hours||0)*Number(t.rate||0))}</td>
-        <td><button class="btn btn-sm btn-d" onclick="confirmDelete('time_entries','${t.id}','registro de tiempo')">✕</button></td>
+        <td><button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('time_entries','${t.id}','registro de tiempo')">✕</button></td>
       </tr>
     `).join('') || '<tr><td colspan="7"><div class="empty">Sin registros de tiempo.</div></td></tr>';
   }
@@ -1442,7 +1519,7 @@ function renderTimeAndExpenses() {
         <td>${esc(ex.description || ex.concept || '')}</td>
         <td><span class="pill ${ex.billable !== false ? 'pill-g' : 'pill-x'}">${ex.billable !== false ? 'Sí' : 'No'}</span></td>
         <td class="num">${fmtMoney(ex.amount)}</td>
-        <td><button class="btn btn-sm btn-d" onclick="confirmDelete('expenses','${ex.id}','gasto')">✕</button></td>
+        <td><button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('expenses','${ex.id}','gasto')">✕</button></td>
       </tr>
     `).join('') || '<tr><td colspan="6"><div class="empty">Sin gastos registrados.</div></td></tr>';
   }
@@ -1451,7 +1528,7 @@ function renderTimeAndExpenses() {
 function openTimeModal() {
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>Registrar Tiempo</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Registrar Tiempo</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g2">
           <div class="fg"><label>Fecha</label><input type="date" id="tmDate" value="${today()}"></div>
@@ -1463,7 +1540,7 @@ function openTimeModal() {
         </div>
         <div class="fg"><label>Descripción *</label><input id="tmDesc" placeholder="Ej. Revisión de contrato y redacción de instancia"></div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveTimeEntry()">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveTimeEntry()">Guardar</button></div>
     </div>
   `);
 }
@@ -1489,7 +1566,7 @@ async function saveTimeEntry() {
 function openExpenseModal() {
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>Registrar Gasto</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Registrar Gasto</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g2">
           <div class="fg"><label>Fecha</label><input type="date" id="exDate" value="${today()}"></div>
@@ -1501,7 +1578,7 @@ function openExpenseModal() {
         </div>
         <div class="fg"><label>Concepto *</label><input id="exDesc" placeholder="Ej. Acto de alguacil / Impuestos DGII"></div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveExpense()">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveExpense()">Guardar</button></div>
     </div>
   `);
 }
@@ -1540,8 +1617,8 @@ function renderContacts(filter = '') {
       <td>${esc(c.idNum || '—')}</td>
       <td>${esc(c.phone || '')} ${esc(c.email || '')}</td>
       <td>
-        <button class="btn btn-sm" onclick="openContactModal('${c.id}')">Editar</button>
-        ${can('deleteContact') ? `<button class="btn btn-sm btn-d" onclick="confirmDelete('contacts','${c.id}','contacto')">✕</button>` : ''}
+        <button type="button" class="btn btn-sm" onclick="openContactModal('${c.id}')">Editar</button>
+        ${can('deleteContact') ? `<button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('contacts','${c.id}','contacto')">✕</button>` : ''}
       </td>
     </tr>
   `).join('') || '<tr><td colspan="5"><div class="empty">No hay contactos.</div></td></tr>';
@@ -1551,7 +1628,7 @@ function openContactModal(id = '') {
   const c = id ? DB.contacts.find(x => x.id === id) : null;
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Contacto</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Contacto</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="fg"><label>Nombre *</label><input id="cName" value="${esc(c?.name || '')}" oninput="liveConflictHint(this.value,'contactConflictHint')"></div><div id="contactConflictHint"></div>
         <div class="g2">
@@ -1563,7 +1640,7 @@ function openContactModal(id = '') {
           <div class="fg"><label>Correo</label><input id="cEmail" type="email" value="${esc(c?.email || '')}"></div>
         </div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveContact('${id}')">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveContact('${id}')">Guardar</button></div>
     </div>
   `);
 }
@@ -1604,7 +1681,7 @@ function renderDocs() {
       <div><strong>${esc(d.name)}</strong><br><small style="color:var(--tx2)">${esc(matterName(d.matter_id))} · Subido: ${fmtDate(d.created_at)}</small></div>
       <div class="inl">
         ${d.driveWebLink ? `<a href="${esc(d.driveWebLink)}" target="_blank" rel="noopener" class="btn btn-sm">Abrir</a>` : ''}
-        <button class="btn btn-sm btn-d" onclick="confirmDelete('documents','${d.id}','documento')">✕</button>
+        <button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('documents','${d.id}','documento')">✕</button>
       </div>
     </div>
   `).join('') || '<div class="empty">No hay documentos.</div>';
@@ -1613,7 +1690,7 @@ function renderDocs() {
 function openUploadModal() {
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>Subir documento</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Subir documento</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="fg"><label>Expediente</label><select id="upMatter">${DB.matters.map(m => `<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
         <div class="dz" onclick="document.getElementById('upFile').click()">
@@ -1621,7 +1698,7 @@ function openUploadModal() {
           <input type="file" id="upFile" style="display:none" onchange="handleFileUpload(event)">
         </div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>
     </div>
   `);
 }
@@ -1677,9 +1754,9 @@ function renderBilling() {
         <td><span class="pill ${inv.status==='Pagada'?'pill-g':inv.status==='Vencida'?'pill-r':'pill-a'}">${esc(inv.status || 'Enviada')}</span></td>
         <td class="num">${fmtMoney(inv.amount)}</td>
         <td style="white-space:nowrap">
-          ${inv.status !== 'Pagada' ? `<button class="btn btn-sm btn-s" onclick="markInvoicePaid('${inv.id}')">Cobrar</button>` : ''}
-          <button class="btn btn-sm" onclick="openInvoiceModal('${inv.id}')">Editar</button>
-          ${can('deleteInvoice') ? `<button class="btn btn-sm btn-d" onclick="confirmDelete('invoices','${inv.id}','factura')">✕</button>` : ''}
+          ${inv.status !== 'Pagada' ? `<button type="button" class="btn btn-sm btn-s" onclick="markInvoicePaid('${inv.id}')">Cobrar</button>` : ''}
+          <button type="button" class="btn btn-sm" onclick="openInvoiceModal('${inv.id}')">Editar</button>
+          ${can('deleteInvoice') ? `<button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('invoices','${inv.id}','factura')">✕</button>` : ''}
         </td>
       </tr>
     `).join('') || '<tr><td colspan="7"><div class="empty">No hay facturas registradas.</div></td></tr>';
@@ -1691,7 +1768,7 @@ function openInvoiceModal(id = '') {
   const nextNum = 'FAC-' + String(DB.invoices.length + 1).padStart(4, '0');
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Factura</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Factura</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g3">
           <div class="fg"><label>N° Factura *</label><input id="invNum" value="${esc(inv?.number || nextNum)}"></div>
@@ -1704,7 +1781,7 @@ function openInvoiceModal(id = '') {
         </div>
         <div class="fg"><label>Monto Total (RD$) *</label><input type="number" step="0.01" id="invAmt" value="${esc(inv?.amount || '')}"></div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveInvoice('${id}')">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveInvoice('${id}')">Guardar</button></div>
     </div>
   `);
 }
@@ -1759,7 +1836,7 @@ function renderFunds() {
         <td>${esc(f.description || '—')}</td>
         <td><span class="pill ${f.type==='Egreso'?'pill-r':'pill-g'}">${esc(f.type || 'Ingreso')}</span></td>
         <td class="num">${fmtMoney(f.amount)}</td>
-        <td><button class="btn btn-sm btn-d" onclick="confirmDelete('funds','${f.id}','movimiento')">✕</button></td>
+        <td><button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('funds','${f.id}','movimiento')">✕</button></td>
       </tr>
     `).join('') || '<tr><td colspan="6"><div class="empty">Sin movimientos de fondos.</div></td></tr>';
   }
@@ -1768,7 +1845,7 @@ function renderFunds() {
 function openFundModal() {
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>Registrar Movimiento de Fondos</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Registrar Movimiento de Fondos</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g3">
           <div class="fg"><label>Tipo</label><select id="fType"><option>Ingreso</option><option>Egreso</option></select></div>
@@ -1778,7 +1855,7 @@ function openFundModal() {
         <div class="fg"><label>Expediente</label><select id="fMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
         <div class="fg"><label>Concepto *</label><input id="fDesc" placeholder="Ej. Provisión de fondos para gastos legales"></div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="saveFund()">Guardar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveFund()">Guardar</button></div>
     </div>
   `);
 }
@@ -2242,7 +2319,7 @@ function parseMasterMatrix(matrix) {
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;padding:10px 12px;background:var(--blue-t);border:1px solid var(--blue-l);border-radius:6px">
       <div><strong>${parsedMasterRows.length}</strong> expedientes · <strong>${uniqueClients}</strong> clientes · <strong>${nTasks}</strong> tareas · <strong>${nEvents}</strong> plazos en calendario · <strong>${nInvoices}</strong> presupuestos/facturas · <strong>${nDocs}</strong> carpetas Drive</div>
-      <button class="btn btn-p" onclick="runMasterImport()">Importar y Acomodar Todo</button>
+      <button type="button" class="btn btn-p" onclick="runMasterImport()">Importar y Acomodar Todo</button>
     </div>
     <div class="tw"><table>
       <thead><tr><th>ID Caso</th><th>Cliente</th><th>Materia</th><th>Etapa</th><th>Próxima Acción</th><th>Fecha Límite</th><th>Presupuesto</th></tr></thead>
@@ -2352,14 +2429,12 @@ function closeUserMenu() {
   document.getElementById('userMenu')?.classList.remove('on');
 }
 
-async function switchUserAccount() {
-  closeUserMenu();
-  await doLogout();
+function switchUserAccount() {
+  doLogout();
   setAuthMode('login');
-  const emailInp = document.getElementById('authEmail');
-  const passInp = document.getElementById('authPassword');
-  if (emailInp) { emailInp.value = ''; emailInp.focus(); }
-  if (passInp) passInp.value = '';
+  setTimeout(() => {
+    document.getElementById('authEmail')?.focus();
+  }, 50);
   toast('Ingresa las credenciales del otro usuario');
 }
 
@@ -2375,15 +2450,16 @@ function openModal(html) {
   document.getElementById('modals').innerHTML = `<div class="mbg on" onclick="if(event.target===this)closeModal()">${html}</div>`;
 }
 function closeModal() {
-  document.getElementById('modals').innerHTML = '';
+  const m = document.getElementById('modals');
+  if (m) m.innerHTML = '';
 }
 
 function confirmDelete(table, id, label) {
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>Eliminar ${esc(label)}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Eliminar ${esc(label)}</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb"><p>¿Confirmas que deseas eliminar este ${esc(label)} de forma permanente?</p></div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-d" onclick="execDelete('${table}','${id}')">Eliminar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-d" onclick="execDelete('${table}','${id}')">Eliminar</button></div>
     </div>
   `);
 }
@@ -2398,32 +2474,41 @@ async function execDelete(table, id) {
 }
 
 /* ==========================================================
-   INICIALIZACIÓN
+   INICIALIZACIÓN Y LISTENER NO BLOQUEANTE DE SUPABASE
    ========================================================== */
 window.addEventListener('load', async () => {
   document.getElementById('sideDate').textContent = fmtDate(today());
   checkAppUpdate(true);
-  const { data: { session } } = await sb.auth.getSession();
-  currentSession = session;
-
-  if (session) {
-    document.getElementById('authScreen').classList.remove('on');
-    document.getElementById('appShell').classList.add('on');
-    await loadAllData();
-  } else {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    currentSession = session;
+    if (session) {
+      document.getElementById('authScreen').classList.remove('on');
+      document.getElementById('appShell').classList.add('on');
+      await loadAllData();
+    } else {
+      document.getElementById('authScreen').classList.add('on');
+    }
+  } catch (e) {
     document.getElementById('authScreen').classList.add('on');
   }
 });
 
-sb.auth.onAuthStateChange(async (_event, session) => {
-  currentSession = session;
-  if (session) {
-    document.getElementById('authScreen').classList.remove('on');
-    document.getElementById('appShell').classList.add('on');
-    await loadAllData();
-  } else {
-    document.getElementById('appShell').classList.remove('on');
-    document.getElementById('authScreen').classList.add('on');
+sb.auth.onAuthStateChange((event, session) => {
+  if (isLoggingOut && event !== 'SIGNED_OUT') return;
+  currentSession = session || null;
+
+  if (event === 'SIGNED_OUT' || !session) {
+    resetToAuthScreen('');
+    return;
+  }
+
+  if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
+    document.getElementById('authScreen')?.classList.remove('on');
+    document.getElementById('appShell')?.classList.add('on');
+    setTimeout(() => {
+      if (currentSession && !isLoggingOut) loadAllData();
+    }, 0);
   }
 });
 
@@ -2463,12 +2548,12 @@ function liveConflictHint(val, targetId) {
 function openConflictCheckModal() {
   openModal(`
     <div class="mbox">
-      <div class="mh"><h3>Verificador de Conflictos de Interés</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Verificador de Conflictos de Interés</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="fg"><label>Nombre, empresa o Cédula/RNC a verificar</label><input id="cfQuery" placeholder="Escribe al menos 3 letras..." oninput="runConflictModalSearch(this.value)"></div>
         <div id="cfResults"><div class="empty">Ingresa un nombre o documento para cruzar contra clientes, contrapartes y consultas.</div></div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>
     </div>
   `);
 }
@@ -2545,7 +2630,7 @@ function renderWorkflowEditor() {
       <div class="fg" style="margin:0"><label>Plazo (días desde apertura)</label><input type="number" class="wf-days" min="0" value="${Number(st.days||3)}" ${!isAdm?'disabled':''}></div>
       <div class="inl">
         <div class="fg" style="margin:0;flex:1"><label>Prioridad</label><select class="wf-pri" ${!isAdm?'disabled':''}>${['Alta','Media','Baja'].map(pr=>`<option ${st.priority===pr?'selected':''}>${pr}</option>`).join('')}</select></div>
-        ${isAdm ? `<button class="btn btn-sm btn-d" style="margin-bottom:2px" onclick="removeWorkflowStep(${i})">✕</button>` : ''}
+        ${isAdm ? `<button type="button" class="btn btn-sm btn-d" style="margin-bottom:2px" onclick="removeWorkflowStep(${i})">✕</button>` : ''}
       </div>
     </div>
   `).join('') || '<div class="empty">Sin pasos configurados para esta materia.</div>';
@@ -2648,8 +2733,7 @@ Hecho y firmado en Santo Domingo, el {{FECHA}}.
 
 ___________________________          ___________________________
 {{DESPACHO}}                         {{CLIENTE}}`
-  }
-,
+  },
   acto_venta: {
     title: 'Acto de Venta (Inmueble / Mueble)',
     body: `ACTO DE VENTA BAJO FIRMA PRIVADA
@@ -2790,8 +2874,8 @@ function openTemplateModal() {
       <div class="mh">
         <h3>Generador Automático de Documentos</h3>
         <div class="inl">
-          ${can('manageUsers') ? `<button class="btn btn-sm" onclick="closeModal();go('settings',document.querySelector('[data-view=settings]'));setSettingsTab('templates')">Editar modelos</button>` : ''}
-          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+          ${can('manageUsers') ? `<button type="button" class="btn btn-sm" onclick="closeModal();go('settings',document.querySelector('[data-view=settings]'));setSettingsTab('templates')">Editar modelos</button>` : ''}
+          <button type="button" class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
       </div>
       <div class="mb">
@@ -2803,7 +2887,7 @@ function openTemplateModal() {
         <div class="card" style="margin-bottom:12px">
           <div class="card-h" style="min-height:38px;padding:6px 12px">
             <h3 style="font-size:12px">Vincular Clientes / Partes y su Calidad en el Documento</h3>
-            <button class="btn btn-sm btn-p" onclick="addDocParty()">+ Agregar parte</button>
+            <button type="button" class="btn btn-sm btn-p" onclick="addDocParty()">+ Agregar parte</button>
           </div>
           <div class="card-b" style="padding:10px 12px" id="docPartiesBox">
             <div class="empty" style="padding:8px">Pulsa "+ Agregar parte" para asignar clientes como Comprador, Vendedor, Propietario, Inquilino, Deudor, Acreedor, etc.</div>
@@ -2822,8 +2906,8 @@ function openTemplateModal() {
         </div>
       </div>
       <div class="mf">
-        <button class="btn" onclick="copyTemplateText()">Copiar texto</button>
-        <button class="btn btn-p" onclick="downloadTemplateDoc()">Descargar Word (.doc)</button>
+        <button type="button" class="btn" onclick="copyTemplateText()">Copiar texto</button>
+        <button type="button" class="btn btn-p" onclick="downloadTemplateDoc()">Descargar Word (.doc)</button>
       </div>
     </div>
   `);
@@ -2865,7 +2949,7 @@ function renderDocParties() {
       <select onchange="updateDocParty(${i},'role',this.value)">
         ${DOC_ROLES.map(r=>`<option value="${r}" ${p.role===r?'selected':''}>${r}</option>`).join('')}
       </select>
-      <button class="btn btn-sm btn-d" style="width:auto;justify-self:start" onclick="removeDocParty(${i})">Quitar</button>
+      <button type="button" class="btn btn-sm btn-d" style="width:auto;justify-self:start" onclick="removeDocParty(${i})">Quitar</button>
     </div>
   `).join('');
 }
@@ -3004,18 +3088,18 @@ function openMatterLog(matterId) {
   const logs = getAuditLogs(matterId);
   openModal(`
     <div class="mbox lg">
-      <div class="mh"><h3>Bitácora y Comunicaciones — ${esc(m?.code || '')}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+      <div class="mh"><h3>Bitácora y Comunicaciones — ${esc(m?.code || '')}</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g3" style="margin-bottom:10px">
           <div class="fg"><label>Canal</label><select id="logChan"><option>Llamada</option><option>WhatsApp</option><option>Correo</option><option>Reunión</option><option>Nota interna</option></select></div>
           <div class="fg" style="grid-column:span 2"><label>Detalle de comunicación o gestión</label><input id="logText" placeholder="Ej. Se informó al cliente sobre la fecha de audiencia..."></div>
         </div>
-        <button class="btn btn-p" style="margin-bottom:14px" onclick="saveMatterComm('${matterId}')">Registrar en bitácora</button>
+        <button type="button" class="btn btn-p" style="margin-bottom:14px" onclick="saveMatterComm('${matterId}')">Registrar en bitácora</button>
         <div style="max-height:280px;overflow-y:auto;border-top:1px solid var(--bd);padding-top:8px">
           ${logs.map(l => `<div class="drow"><div><strong>${esc(l.text)}</strong><br><small style="color:var(--tx2)">${esc(l.user)} · ${esc(l.at)}</small></div><span class="pill ${l.channel==='Sistema'?'pill-x':'pill-b'}">${esc(l.channel)}</span></div>`).join('') || '<div class="empty">Aún no hay registros en la bitácora de este expediente.</div>'}
         </div>
       </div>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cerrar</button></div>
+      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>
     </div>
   `);
 }
@@ -3079,7 +3163,10 @@ async function forceAppUpdate(skipCheck = false) {
 
 setInterval(() => checkAppUpdate(true), 60000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { checkAppUpdate(true); if (currentSession) loadAllData(); }
+  if (document.visibilityState === 'visible') {
+    checkAppUpdate(true);
+    if (currentSession && !isLoggingOut && Date.now() - lastLoadAt > 3000) loadAllData();
+  }
 });
 
 Object.assign(window, {
