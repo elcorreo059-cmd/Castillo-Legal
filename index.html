@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Castillo Legal OS - Cloud</title>
+<title>Castillo Legal OS - Cloud V0.1</title>
 <meta name="theme-color" content="#101d31">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -211,9 +211,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <label for="authPassword">Contraseña</label>
         <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" minlength="6" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-p" id="authSubmitBtn" style="width:100%;height:40px;font-size:13.5px;margin-top:6px">Iniciar sesión</button>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin:2px 0 10px;cursor:pointer">
+        <input type="checkbox" id="authRemember" style="width:auto"> Guardar sesión en este equipo
+      </label>
+      <button type="submit" class="btn btn-p" id="authSubmitBtn" style="width:100%;height:40px;font-size:13.5px;margin-top:4px">Iniciar sesión</button>
     </form>
-    <div class="auth-f">Acceso seguro mediante Supabase Auth (correo y contraseña).</div>
+    <div class="auth-f" id="authVersionFoot">Castillo Legal OS · V0.1 — Acceso seguro mediante Supabase Auth.</div>
   </div>
 </div>
 
@@ -222,7 +225,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <aside class="sb">
     <div class="brand">
       <div class="brand-l">CL</div>
-      <div class="brand-m"><strong id="firmNameSide">Castillo Legal</strong><span id="userRoleDisplay">Cloud Edition</span></div>
+      <div class="brand-m"><strong id="firmNameSide">Castillo Legal</strong><span id="userRoleDisplay">Cloud Edition · V0.1</span></div>
     </div>
     <div class="nav">
       <div class="nav-g">Operación</div>
@@ -245,6 +248,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div class="sb-b">
       <div><strong id="firmNameSide2">Castillo Law Firm</strong></div>
       <div id="sideDate" style="color:#7dd3fc;margin-top:2px"></div>
+      <div id="sideVersion" style="color:#9fb4ca;margin-top:2px;font-weight:600">Versión V0.1</div>
       <button type="button" class="btn" style="width:100%;margin-top:8px;background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.12);font-size:11px" onclick="event.stopPropagation();doLogout()">Cerrar sesión</button>
     </div>
   </aside>
@@ -469,8 +473,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <!-- 12. CONFIGURACIÓN -->
     <section class="view" id="v-settings">
       <div class="ph">
-        <div><h2>Configuración</h2><p>Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div>
-        <div class="ph-a"><button type="button" class="btn btn-s" onclick="forceAppUpdate()">🔄 Actualizar sistema</button></div>
+        <div><h2>Configuración</h2><p id="settingsSub">Versión V0.1 · Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div>
+        <div class="ph-a"><span class="pill pill-b" id="settingsVerPill">V0.1</span><button type="button" class="btn btn-s" onclick="forceAppUpdate()">🔄 Actualizar sistema</button></div>
       </div>
       <div class="tabs" style="flex-wrap:wrap">
         <button type="button" class="tab on" id="stTabFirm" onclick="setSettingsTab('firm')">Despacho</button>
@@ -504,7 +508,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <!-- TAB 2: SUPABASE -->
       <div id="stPaneSupabase" style="display:none">
         <div class="card">
-          <div class="card-h"><h3>Credenciales y Estado de Supabase</h3><button type="button" class="btn btn-sm btn-p" onclick="diagnoseSupabase()">Probar conexión</button></div>
+          <div class="card-h">
+            <div class="inl"><h3>Credenciales y Estado de Supabase</h3><span class="pill pill-a" id="supaConnBadge">Verificando...</span></div>
+            <button type="button" class="btn btn-sm btn-p" onclick="diagnoseSupabase()">Probar conexión</button>
+          </div>
           <div class="card-b">
             <div class="g2">
               <div class="fg"><label>Supabase Project URL</label><input type="text" id="cfgSupaUrl"></div>
@@ -629,8 +636,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <script>
 /* ==========================================================
-   CONFIGURACIÓN DE SUPABASE
+   VERSIÓN Y CONFIGURACIÓN DE SUPABASE
    ========================================================== */
+const APP_VERSION = 'V0.1';
 const DEFAULT_SUPABASE_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
 function getStoredSupa() {
@@ -643,10 +651,41 @@ function getStoredSupa() {
     return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
   }
 }
+
+const clAuthStorage = {
+  getItem(key) {
+    try {
+      const remember = localStorage.getItem('cl_remember_me') === 'true';
+      if (remember) return localStorage.getItem(key) || sessionStorage.getItem(key);
+      return sessionStorage.getItem(key);
+    } catch (e) { return null; }
+  },
+  setItem(key, value) {
+    try {
+      const remember = localStorage.getItem('cl_remember_me') === 'true';
+      if (remember) {
+        localStorage.setItem(key, value);
+        sessionStorage.removeItem(key);
+      } else {
+        sessionStorage.setItem(key, value);
+        localStorage.removeItem(key);
+      }
+    } catch (e) {}
+  },
+  removeItem(key) {
+    try {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    } catch (e) {}
+  }
+};
+
 const _supaCfg = getStoredSupa();
 const SUPABASE_URL = _supaCfg.url;
 const SUPABASE_ANON_KEY = _supaCfg.key;
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { storage: clAuthStorage, persistSession: true, autoRefreshToken: true }
+});
 
 let currentSession = null;
 let currentFirmId = null;
@@ -714,10 +753,12 @@ function setAuthMode(mode) {
 
 function clearLocalSupabaseSession() {
   try {
+    localStorage.removeItem('cl_remember_me');
     Object.keys(localStorage).forEach(k => {
-      if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
-        localStorage.removeItem(k);
-      }
+      if (k.startsWith('sb-') && k.endsWith('-auth-token')) localStorage.removeItem(k);
+    });
+    Object.keys(sessionStorage).forEach(k => {
+      if (k.startsWith('sb-') && k.endsWith('-auth-token')) sessionStorage.removeItem(k);
     });
   } catch (_) {}
 }
@@ -747,8 +788,10 @@ function resetToAuthScreen(prefillEmail = '') {
 
   const emailInp = document.getElementById('authEmail');
   const passInp = document.getElementById('authPassword');
+  const remInp = document.getElementById('authRemember');
   if (emailInp) emailInp.value = prefillEmail;
   if (passInp) passInp.value = '';
+  if (remInp) remInp.checked = false;
 }
 
 async function handleAuthSubmit(e) {
@@ -762,6 +805,7 @@ async function handleAuthSubmit(e) {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const name = document.getElementById('authName').value.trim();
+  const remember = !!document.getElementById('authRemember')?.checked;
 
   if (!email || !password) {
     err.textContent = 'Ingresa tu correo y contraseña.';
@@ -774,6 +818,15 @@ async function handleAuthSubmit(e) {
 
   try {
     isLoggingOut = false;
+    try {
+      localStorage.setItem('cl_remember_me', remember ? 'true' : 'false');
+      if (!remember) {
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith('sb-') && k.endsWith('-auth-token')) localStorage.removeItem(k);
+        });
+      }
+    } catch (_) {}
+
     if (authMode === 'register') {
       const { data, error } = await sb.auth.signUp({
         email,
@@ -821,7 +874,7 @@ function doLogout() {
   } else {
     isLoggingOut = false;
   }
-  toast('Sesión cerrada', 'ok');
+  toast('Sesión cerrada y acceso automático eliminado', 'ok');
 }
 
 /* ==========================================================
@@ -1006,7 +1059,7 @@ function applyRoleUI() {
   document.getElementById('uAvatar').textContent = displayName.charAt(0).toUpperCase();
   document.getElementById('uName').textContent = displayName;
   document.getElementById('uRole').textContent = role.toUpperCase();
-  document.getElementById('userRoleDisplay').textContent = 'Rol: ' + role;
+  document.getElementById('userRoleDisplay').textContent = 'Rol: ' + role + ' · ' + APP_VERSION;
 }
 
 /* ==========================================================
@@ -1931,7 +1984,7 @@ function exportMattersCSV() {
 }
 
 /* ==========================================================
-   12. CONFIGURACIÓN Y EQUIPO
+   12. CONFIGURACIÓN, ESTADO SUPABASE Y EQUIPO
    ========================================================== */
 function setSettingsTab(tab) {
   const map = { firm: ['stTabFirm', 'stPaneFirm'], supabase: ['stTabSupa', 'stPaneSupabase'], users: ['stTabUsers', 'stPaneUsers'], flows: ['stTabFlows', 'stPaneFlows'], templates: ['stTabTemplates', 'stPaneTemplates'], import: ['stTabImport', 'stPaneImport'] };
@@ -1943,10 +1996,36 @@ function setSettingsTab(tab) {
   if (tab === 'supabase') {
     document.getElementById('cfgSupaUrl').value = SUPABASE_URL;
     document.getElementById('cfgSupaKey').value = SUPABASE_ANON_KEY;
+    checkSupabaseConnection();
   }
   if (tab === 'users') renderPermissionsMatrix();
   if (tab === 'flows') renderWorkflowEditor();
   if (tab === 'templates') renderAdminTemplatesList();
+}
+
+async function checkSupabaseConnection() {
+  const badge = document.getElementById('supaConnBadge');
+  if (!badge) return;
+  badge.className = 'pill pill-a';
+  badge.textContent = 'Verificando...';
+  const t0 = performance.now();
+  try {
+    const { error } = await sb.from('firms').select('id', { count: 'exact', head: true });
+    const ms = Math.round(performance.now() - t0);
+    if (error) {
+      badge.className = 'pill pill-r';
+      badge.textContent = '● Desconectado';
+      badge.title = error.message;
+    } else {
+      badge.className = 'pill pill-g';
+      badge.textContent = `● Conectado (${ms} ms)`;
+      badge.title = 'Conexión activa con Supabase';
+    }
+  } catch (e) {
+    badge.className = 'pill pill-r';
+    badge.textContent = '● Desconectado';
+    badge.title = e.message || 'Error de red';
+  }
 }
 
 function openMasterImporter() {
@@ -2088,7 +2167,9 @@ function resetSupabaseConfig() {
 
 async function diagnoseSupabase() {
   const box = document.getElementById('supaDiagResult');
+  const badge = document.getElementById('supaConnBadge');
   if (!box) return;
+  if (badge) { badge.className = 'pill pill-a'; badge.textContent = 'Verificando...'; }
   box.innerHTML = '<div class="empty">Verificando tablas en Supabase...</div>';
   const tables = ['firms','profiles','contacts','matters','tasks','events','leads','time_entries','expenses','invoices','funds','documents'];
   const rows = [];
@@ -2097,6 +2178,11 @@ async function diagnoseSupabase() {
     const { error } = await sb.from(t).select('id', { count: 'exact', head: true });
     const ms = Math.round(performance.now() - t0);
     rows.push({ table: t, ok: !error, msg: error ? error.message : 'Conectada', ms });
+  }
+  const allOk = rows.some(r => r.ok);
+  if (badge) {
+    badge.className = 'pill ' + (allOk ? 'pill-g' : 'pill-r');
+    badge.textContent = allOk ? `● Conectado (${rows[0]?.ms || 0} ms)` : '● Desconectado';
   }
   box.innerHTML = `<div class="tw"><table><thead><tr><th>Tabla</th><th>Estado</th><th>Detalle</th><th class="num">Latencia</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td><strong>${esc(r.table)}</strong></td><td><span class="pill ${r.ok?'pill-g':'pill-r'}">${r.ok?'OK':'Error'}</span></td><td>${esc(r.msg)}</td><td class="num">${r.ms} ms</td></tr>`).join('')}
@@ -2476,7 +2562,20 @@ async function execDelete(table, id) {
 /* ==========================================================
    INICIALIZACIÓN Y LISTENER NO BLOQUEANTE DE SUPABASE
    ========================================================== */
+function syncVersionLabels() {
+  document.title = `Castillo Legal OS - Cloud ${APP_VERSION}`;
+  const sv = document.getElementById('sideVersion');
+  if (sv) sv.textContent = `Versión ${APP_VERSION}`;
+  const af = document.getElementById('authVersionFoot');
+  if (af) af.textContent = `Castillo Legal OS · ${APP_VERSION} — Acceso seguro mediante Supabase Auth.`;
+  const vp = document.getElementById('settingsVerPill');
+  if (vp) vp.textContent = APP_VERSION;
+  const ss = document.getElementById('settingsSub');
+  if (ss) ss.textContent = `Versión ${APP_VERSION} · Despacho, conexión Supabase, usuarios, permisos e importador maestro`;
+}
+
 window.addEventListener('load', async () => {
+  syncVersionLabels();
   document.getElementById('sideDate').textContent = fmtDate(today());
   checkAppUpdate(true);
   try {
@@ -3171,7 +3270,7 @@ document.addEventListener('visibilitychange', () => {
 
 Object.assign(window, {
   setAuthMode, handleAuthSubmit, doLogout, go, navTo, openModal, closeModal,
-  confirmDelete, execDelete, globalSearch, toggleUserMenu, closeUserMenu, switchUserAccount, manualSync, forceAppUpdate, checkAppUpdate, saveSettings, changeUserRole,
+  confirmDelete, execDelete, globalSearch, toggleUserMenu, closeUserMenu, switchUserAccount, manualSync, forceAppUpdate, checkAppUpdate, checkSupabaseConnection, saveSettings, changeUserRole,
   openContactModal, saveContact,
   openMatterModal, saveMatter, setMatterView, moveMatterStage, handleMatterDrop,
   openEventModal, saveEvent, renderCalendar,
