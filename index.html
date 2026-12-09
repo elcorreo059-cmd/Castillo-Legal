@@ -83,7 +83,11 @@ button,input,select,textarea{font-family:inherit}
 .ph p{font-size:12.5px;color:var(--tx2);margin-top:2px}
 .ph-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
-.kpi{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm);padding:14px 16px;box-shadow:var(--sh1)}
+.kpi{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm);padding:14px 16px;box-shadow:var(--sh1);transition:.15s}
+.kpi.click{cursor:pointer}
+.kpi.click:hover{border-color:var(--blue);transform:translateY(-1px);box-shadow:var(--sh2)}
+.drow.click,.trow.click{cursor:pointer;border-radius:5px;padding-left:6px;padding-right:6px;transition:.12s}
+.drow.click:hover,.trow.click:hover{background:var(--blue-t)}
 .kpi-l{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--tx3);letter-spacing:.5px}
 .kpi-v{font-size:22px;font-weight:800;color:var(--navy-900);margin:5px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .kpi-s{font-size:11.5px;color:var(--tx2)}
@@ -252,6 +256,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <input type="text" id="globalSearch" placeholder="Buscar expedientes, contactos, tareas..." oninput="globalSearch(this.value)">
       </div>
       <div class="top-r">
+        <button class="btn btn-sm" id="syncNowBtn" onclick="manualSync()" title="Sincronizar con Supabase">🔄</button>
         <div class="umenu-wrap" id="userMenuWrap">
           <button class="upill" onclick="toggleUserMenu(event)">
             <div class="uav" id="uAvatar">?</div>
@@ -280,6 +285,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
           <button class="btn btn-p" onclick="openMatterModal()">+ Expediente</button>
         </div>
       </div>
+      <div id="dashSearchBox"></div>
       <div class="kpis" id="dashKpis"></div>
       <div class="dash-grid" style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
         <div class="card">
@@ -539,7 +545,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             <h3>Editor de Flujos Automáticos y Plazos</h3>
             <div class="inl">
               <select id="wfPracticeSelect" style="width:auto" onchange="renderWorkflowEditor()">
-                <option>Civil</option><option>Penal</option><option>Inmobiliario</option><option>Laboral</option><option>Societario</option>
+                <option>Civil</option><option>Penal</option><option>Inmobiliario</option><option>Laboral</option><option>Societario</option><option>Administrativo</option>
               </select>
               <button class="btn btn-sm" onclick="resetWorkflows()">Restaurar predeterminados</button>
             </div>
@@ -656,7 +662,7 @@ const STAGES = ['Admisión', 'En trámite', 'Audiencia', 'Sentencia', 'Cerrado']
    ========================================================== */
 const DB = {
   contacts: [], matters: [], tasks: [], events: [], timeEntries: [],
-  expenses: [], invoices: [], funds: [], documents: [], leads: [], team: []
+  expenses: [], invoices: [], funds: [], documents: [], leads: [], team: [], communications: [], firmSettings: {}
 };
 
 /* ==========================================================
@@ -776,7 +782,7 @@ async function loadAllData() {
     currentProfile = profile;
     currentFirmId = profile.firm_id;
 
-    const tables = ['contacts', 'matters', 'tasks', 'events', 'time_entries', 'expenses', 'invoices', 'funds', 'documents', 'leads'];
+    const tables = ['contacts', 'matters', 'tasks', 'events', 'time_entries', 'expenses', 'invoices', 'funds', 'documents', 'leads', 'communications'];
 
     for (const table of tables) {
       const { data, error } = await sb.from(table).select('*').eq('firm_id', currentFirmId);
@@ -791,6 +797,7 @@ async function loadAllData() {
       if (table === 'invoices') DB.invoices = (data||[]);
       if (table === 'funds') DB.funds = (data||[]);
       if (table === 'leads') DB.leads = (data||[]);
+      if (table === 'communications') DB.communications = (data||[]);
       if (table === 'documents') DB.documents = (data||[]).map(d => ({...d, driveWebLink: d.drive_web_link, driveFileId: d.drive_file_id}));
     }
 
@@ -800,7 +807,17 @@ async function loadAllData() {
       document.getElementById('firmNameSide2').textContent = firm.name || 'Castillo Legal';
       document.getElementById('setName').value = firm.name || '';
       document.getElementById('setRNC').value = firm.rnc || '';
+      if (firm.settings && typeof firm.settings === 'object') {
+        DB.firmSettings = firm.settings;
+        try {
+          if (firm.settings.workflows) localStorage.setItem('cl_workflows', JSON.stringify(firm.settings.workflows));
+          if (firm.settings.doc_templates) localStorage.setItem('cl_doc_templates', JSON.stringify(firm.settings.doc_templates));
+          if (firm.settings.role_perms) localStorage.setItem('cl_role_perms', JSON.stringify(firm.settings.role_perms));
+          if (firm.settings.firm_extra) localStorage.setItem('cl_firm_extra', JSON.stringify(firm.settings.firm_extra));
+        } catch (e) {}
+      }
     }
+    startRealtimeSync();
 
     if (can('manageUsers')) {
       const { data: teamData } = await sb.from('profiles').select('*').eq('firm_id', currentFirmId);
@@ -816,6 +833,36 @@ async function loadAllData() {
     renderAll();
     toast('Error al cargar datos: ' + (e.message || 'Revisa la consola.'), 'err');
   }
+}
+
+async function syncFirmSettingsToSupabase(patch) {
+  if (!currentFirmId) return;
+  DB.firmSettings = { ...(DB.firmSettings || {}), ...patch };
+  try {
+    await sb.from('firms').update({ settings: DB.firmSettings }).eq('id', currentFirmId);
+  } catch (e) { console.warn('Sync settings skipped:', e); }
+}
+
+let _rtChannel = null;
+let _rtTimer = null;
+function startRealtimeSync() {
+  if (_rtChannel || !currentFirmId) return;
+  try {
+    _rtChannel = sb.channel('cl_firm_sync_' + currentFirmId)
+      .on('postgres_changes', { event: '*', schema: 'public' }, () => {
+        clearTimeout(_rtTimer);
+        _rtTimer = setTimeout(() => { if (currentSession) loadAllData(); }, 600);
+      })
+      .subscribe();
+  } catch (e) { console.warn('Realtime init:', e); }
+}
+
+async function manualSync() {
+  const btn = document.getElementById('syncNowBtn');
+  if (btn) btn.disabled = true;
+  await loadAllData();
+  if (btn) btn.disabled = false;
+  toast('Sincronizado con Supabase', 'ok');
 }
 
 async function saveToSupabase(table, data, id = null) {
@@ -920,23 +967,45 @@ function globalSearch(val) {
   renderMatters(val);
   renderTasks(val);
   renderContacts(val);
+  const box = document.getElementById('dashSearchBox');
+  if (!box) return;
+  const q = String(val || '').trim().toLowerCase();
+  if (q.length < 2) { box.innerHTML = ''; return; }
+  const mHits = DB.matters.filter(m => (m.code||'').toLowerCase().includes(q) || (m.description||'').toLowerCase().includes(q)).slice(0, 4);
+  const cHits = DB.contacts.filter(c => (c.name||'').toLowerCase().includes(q) || (c.idNum||'').toLowerCase().includes(q)).slice(0, 4);
+  const tHits = DB.tasks.filter(t => (t.title||'').toLowerCase().includes(q)).slice(0, 4);
+  const total = mHits.length + cHits.length + tHits.length;
+  box.innerHTML = `<div class="card" style="margin-bottom:14px;border-color:var(--blue)">
+    <div class="card-h"><h3>Resultados para "${esc(val.trim())}" (${total})</h3><button class="btn btn-sm" onclick="document.getElementById('globalSearch').value='';globalSearch('')">Limpiar</button></div>
+    <div class="card-b">
+      ${total ? [
+        ...mHits.map(m => `<div class="drow click" onclick="openMatterModal('${m.id}')"><div><strong>${esc(m.code)}</strong> · ${esc(contactName(m.clientId))}</div><span class="pill pill-b">Expediente</span></div>`),
+        ...cHits.map(c => `<div class="drow click" onclick="openContactModal('${c.id}')"><div><strong>${esc(c.name)}</strong> · ${esc(c.idNum||'')}</div><span class="pill pill-g">Contacto</span></div>`),
+        ...tHits.map(t => `<div class="drow click" onclick="openTaskModal('${t.id}')"><div><strong>${esc(t.title)}</strong></div><span class="pill pill-a">Tarea</span></div>`)
+      ].join('') : '<div class="empty" style="padding:10px">Sin coincidencias.</div>'}
+    </div>
+  </div>`;
 }
 
 /* ==========================================================
    1. PANEL OPERATIVO
    ========================================================== */
+function navTo(view) {
+  go(view, document.querySelector(`[data-view="${view}"]`));
+}
+
 function renderDashboard() {
   const pendingTasks = DB.tasks.filter(t => !t.done && t.status !== 'completed');
   const pendingBills = DB.invoices.filter(i => i.status !== 'Pagada').reduce((a, b) => a + Number(b.amount || 0), 0);
 
   let kpisHtml = `
-    <div class="kpi"><div class="kpi-l">Expedientes</div><div class="kpi-v">${DB.matters.length}</div><div class="kpi-s">Activos en despacho</div></div>
-    <div class="kpi"><div class="kpi-l">Tareas Pendientes</div><div class="kpi-v">${pendingTasks.length}</div><div class="kpi-s">De ${DB.tasks.length} totales</div></div>
-    <div class="kpi"><div class="kpi-l">Eventos Próximos</div><div class="kpi-v">${DB.events.length}</div><div class="kpi-s">Audiencias y plazos</div></div>
-    <div class="kpi"><div class="kpi-l">Contactos</div><div class="kpi-v">${DB.contacts.length}</div><div class="kpi-s">Clientes y partes</div></div>
+    <div class="kpi click" onclick="navTo('matters')"><div class="kpi-l">Expedientes</div><div class="kpi-v">${DB.matters.length}</div><div class="kpi-s">Ver todos los casos →</div></div>
+    <div class="kpi click" onclick="navTo('tasks')"><div class="kpi-l">Tareas Pendientes</div><div class="kpi-v">${pendingTasks.length}</div><div class="kpi-s">De ${DB.tasks.length} totales →</div></div>
+    <div class="kpi click" onclick="navTo('calendar')"><div class="kpi-l">Eventos Próximos</div><div class="kpi-v">${DB.events.length}</div><div class="kpi-s">Ver calendario →</div></div>
+    <div class="kpi click" onclick="navTo('contacts')"><div class="kpi-l">Contactos</div><div class="kpi-v">${DB.contacts.length}</div><div class="kpi-s">Ver directorio →</div></div>
   `;
   if (can('seeFinancials')) {
-    kpisHtml += `<div class="kpi"><div class="kpi-l">Por Cobrar</div><div class="kpi-v">${fmtMoney(pendingBills)}</div><div class="kpi-s">Facturas pendientes</div></div>`;
+    kpisHtml += `<div class="kpi click" onclick="navTo('billing')"><div class="kpi-l">Por Cobrar</div><div class="kpi-v">${fmtMoney(pendingBills)}</div><div class="kpi-s">Ir a facturación →</div></div>`;
   }
   document.getElementById('dashKpis').innerHTML = kpisHtml;
 
@@ -947,7 +1016,7 @@ function renderDashboard() {
 
   const evSorted = [...DB.events].sort((a,b) => (a.date||'').localeCompare(b.date||'')).slice(0, 6);
   document.getElementById('dashEvents').innerHTML = evSorted.map(ev => `
-    <div class="drow">
+    <div class="drow click" onclick="openEventModal('${ev.id}')">
       <div><strong>${esc(ev.title)}</strong><div style="font-size:11.5px;color:var(--tx2)">${fmtDate(ev.date)} ${ev.time ? '· '+esc(ev.time) : ''} · ${esc(matterName(ev.matter_id))}</div></div>
       <span class="pill pill-b">${esc(ev.type || 'Evento')}</span>
     </div>
@@ -955,8 +1024,8 @@ function renderDashboard() {
 
   const tSorted = pendingTasks.slice(0, 6);
   document.getElementById('dashTasks').innerHTML = tSorted.map(t => `
-    <div class="trow">
-      <input type="checkbox" class="tchk" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}', this.checked)">
+    <div class="trow click" onclick="openTaskModal('${t.id}')">
+      <input type="checkbox" class="tchk" ${t.done ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleTask('${t.id}', this.checked)">
       <div style="flex:1"><div class="ttitle"><strong>${esc(t.title)}</strong></div><div style="font-size:11px;color:var(--tx2)">${fmtDate(t.due_date)} · ${esc(matterName(t.matter_id))}</div></div>
       <span class="pill ${t.priority==='Alta'?'pill-r':t.priority==='Media'?'pill-a':'pill-x'}">${esc(t.priority||'Media')}</span>
     </div>
@@ -1067,7 +1136,7 @@ function openLeadModal(id = '') {
           <div class="fg"><label>Correo</label><input type="email" id="lEmail" value="${esc(l?.email || '')}"></div>
         </div>
         <div class="g2">
-          <div class="fg"><label>Materia</label><select id="lPractice">${['Civil','Penal','Inmobiliario','Laboral','Societario'].map(p=>`<option ${l?.practice===p?'selected':''}>${p}</option>`).join('')}</select></div>
+          <div class="fg"><label>Materia</label><select id="lPractice">${['Civil','Penal','Inmobiliario','Laboral','Societario','Administrativo'].map(p=>`<option ${l?.practice===p?'selected':''}>${p}</option>`).join('')}</select></div>
           <div class="fg"><label>Estado</label><select id="lStatus">${['Nuevo','En evaluación','Propuesta','Convertido','Descartado'].map(s=>`<option ${l?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
         </div>
         <div class="fg"><label>Notas / Resumen del caso</label><textarea id="lNotes" rows="3">${esc(l?.notes || '')}</textarea></div>
@@ -1139,10 +1208,10 @@ function renderMatters(filter = '') {
     kb.innerHTML = STAGES.map((stage, idx) => {
       const items = list.filter(m => (m.stage || 'Admisión') === stage);
       return `
-        <div class="kc">
+        <div class="kc" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="this.classList.remove('over');handleMatterDrop(event,'${stage}')">
           <div class="kc-h"><span>${esc(stage)}</span><span class="pill pill-x">${items.length}</span></div>
           ${items.map(m => `
-            <div class="kcard">
+            <div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${m.id}')">
               <strong>${esc(m.code)}</strong>
               <div class="kc-cl">${esc(contactName(m.clientId))}</div>
               <div class="kc-d">${esc(m.description || 'Sin descripción')}</div>
@@ -1178,6 +1247,12 @@ function renderMatters(filter = '') {
   }
 }
 
+function handleMatterDrop(ev, stage) {
+  ev.preventDefault();
+  const id = ev.dataTransfer?.getData('text/plain');
+  if (id) moveMatterStage(id, stage);
+}
+
 async function moveMatterStage(id, newStage) {
   try {
     await saveToSupabase('matters', { stage: newStage }, id);
@@ -1199,7 +1274,7 @@ function openMatterModal(id = '') {
         </div>
         <div class="g2">
           <div class="fg"><label>Cliente</label><select id="mClient"><option value="">Seleccionar cliente...</option>${DB.contacts.map(c=>`<option value="${c.id}" ${m?.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
-          <div class="fg"><label>Materia</label><select id="mPractice">${['Civil','Penal','Inmobiliario','Laboral','Societario'].map(p=>`<option ${m?.practice===p?'selected':''}>${p}</option>`).join('')}</select></div>
+          <div class="fg"><label>Materia</label><select id="mPractice">${['Civil','Penal','Inmobiliario','Laboral','Societario','Administrativo'].map(p=>`<option ${m?.practice===p?'selected':''}>${p}</option>`).join('')}</select></div>
         </div>
         <div class="g3">
           <div class="fg"><label>Etapa</label><select id="mStage">${STAGES.map(s=>`<option ${(m?.stage||'Admisión')===s?'selected':''}>${s}</option>`).join('')}</select></div>
@@ -1798,6 +1873,7 @@ function setSettingsTab(tab) {
 }
 
 function openMasterImporter() {
+  if (!can('importMaster')) return toast('No tienes permiso para importar el maestro', 'err');
   go('settings', document.querySelector('[data-view=settings]'));
   setSettingsTab('import');
 }
@@ -1867,12 +1943,14 @@ function toggleRolePerm(role, action, val) {
   if (!perms[role]) perms[role] = {};
   perms[role][action] = val;
   try { localStorage.setItem('cl_role_perms', JSON.stringify(perms)); } catch (e) {}
+  syncFirmSettingsToSupabase({ role_perms: perms });
   toast('Permiso actualizado para ' + role, 'ok');
 }
 
 function resetRolePerms() {
   if (!can('manageUsers')) return;
   try { localStorage.removeItem('cl_role_perms'); } catch (e) {}
+  syncFirmSettingsToSupabase({ role_perms: null });
   renderPermissionsMatrix();
   toast('Permisos restaurados', 'ok');
 }
@@ -1900,7 +1978,9 @@ async function saveSettings() {
     }));
   } catch (e) {}
   try {
-    const { error } = await sb.from('firms').update({ name, rnc }).eq('id', currentFirmId);
+    const extra = { phone: document.getElementById('setPhone')?.value.trim() || '', email: document.getElementById('setEmail')?.value.trim() || '', rate: document.getElementById('setDefaultRate')?.value || '5000', address: document.getElementById('setAddress')?.value.trim() || '' };
+    DB.firmSettings = { ...(DB.firmSettings || {}), firm_extra: extra };
+    const { error } = await sb.from('firms').update({ name, rnc, settings: DB.firmSettings }).eq('id', currentFirmId);
     if (error) throw error;
     document.getElementById('firmNameSide').textContent = name || 'Castillo Legal';
     document.getElementById('firmNameSide2').textContent = name || 'Castillo Legal';
@@ -2180,6 +2260,7 @@ function parseMasterMatrix(matrix) {
 }
 
 async function runMasterImport() {
+  if (!can('importMaster')) return toast('No tienes permiso para importar el maestro', 'err');
   if (!parsedMasterRows.length) return toast('No hay filas para importar', 'err');
   if (!currentFirmId) return toast('Sin firma asignada', 'err');
   toast('Importando y distribuyendo información...');
@@ -2435,6 +2516,11 @@ const DEFAULT_WORKFLOWS = {
     { title: 'Redactar estatutos sociales y asamblea constitutiva', days: 6, priority: 'Media' },
     { title: 'Registrar en Cámara de Comercio (Registro Mercantil)', days: 12, priority: 'Media' },
     { title: 'Solicitar RNC ante DGII', days: 18, priority: 'Media' }
+  ],
+  'Administrativo': [
+    { title: 'Recopilar documentación institucional y poder', days: 2, priority: 'Alta' },
+    { title: 'Depositar instancia o recurso ante organismo', days: 6, priority: 'Media' },
+    { title: 'Dar seguimiento a oficio / respuesta administrativa', days: 15, priority: 'Media' }
   ]
 };
 
@@ -2497,12 +2583,14 @@ function saveWorkflowEditor() {
     priority: pris[i].value || 'Media'
   }));
   localStorage.setItem('cl_workflows', JSON.stringify(wfs));
+  syncFirmSettingsToSupabase({ workflows: wfs });
   toast('Flujo de ' + practice + ' guardado', 'ok');
 }
 
 function resetWorkflows() {
   if (!can('manageUsers')) return toast('Solo administradores', 'err');
   localStorage.removeItem('cl_workflows');
+  syncFirmSettingsToSupabase({ workflows: null });
   renderWorkflowEditor();
   toast('Flujos restaurados', 'ok');
 }
@@ -2619,6 +2707,7 @@ function getDocTemplates() {
 
 function saveDocTemplatesMap(map) {
   localStorage.setItem('cl_doc_templates', JSON.stringify(map));
+  syncFirmSettingsToSupabase({ doc_templates: map });
 }
 
 function renderAdminTemplatesList(selectedKey = '') {
@@ -2868,25 +2957,46 @@ function downloadTemplateDoc() {
    BITÁCORA DE AUDITORÍA Y COMUNICACIONES POR EXPEDIENTE
    ========================================================== */
 function getAuditLogs(matterId) {
-  try {
-    const all = JSON.parse(localStorage.getItem('cl_audit_logs') || '[]');
-    return matterId ? all.filter(x => x.matterId === matterId) : all;
-  } catch (e) { return []; }
+  const remote = (DB.communications || []).map(c => ({
+    id: c.id,
+    matterId: c.matter_id,
+    channel: c.channel || 'Sistema',
+    text: c.text || c.notes || '',
+    user: c.user_name || 'Usuario',
+    at: c.created_at ? new Date(c.created_at).toLocaleString('es-DO') : ''
+  }));
+  let local = [];
+  try { local = JSON.parse(localStorage.getItem('cl_audit_logs') || '[]'); } catch (e) {}
+  const merged = remote.length ? remote : local;
+  const filtered = matterId ? merged.filter(x => x.matterId === matterId) : merged;
+  return filtered.sort((a, b) => String(b.id).localeCompare(String(a.id)));
 }
 
-function addAuditLog(matterId, text, channel = 'Sistema') {
+async function addAuditLog(matterId, text, channel = 'Sistema') {
+  const entry = {
+    matterId,
+    channel,
+    text,
+    user: currentUser().name || 'Usuario',
+    at: new Date().toLocaleString('es-DO')
+  };
   try {
-    const all = getAuditLogs();
-    all.unshift({
-      id: Date.now(),
-      matterId,
-      channel,
-      text,
-      user: currentUser().name || 'Usuario',
-      at: new Date().toLocaleString('es-DO')
-    });
-    localStorage.setItem('cl_audit_logs', JSON.stringify(all.slice(0, 300)));
+    const local = JSON.parse(localStorage.getItem('cl_audit_logs') || '[]');
+    local.unshift({ id: Date.now(), ...entry });
+    localStorage.setItem('cl_audit_logs', JSON.stringify(local.slice(0, 300)));
   } catch (e) {}
+  if (currentFirmId) {
+    try {
+      const { data } = await sb.from('communications').insert({
+        firm_id: currentFirmId,
+        matter_id: matterId,
+        channel,
+        text,
+        user_name: entry.user
+      }).select().single();
+      if (data) DB.communications.unshift(data);
+    } catch (e) { console.warn('Comm sync skipped:', e); }
+  }
 }
 
 function openMatterLog(matterId) {
@@ -2969,14 +3079,14 @@ async function forceAppUpdate(skipCheck = false) {
 
 setInterval(() => checkAppUpdate(true), 60000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') checkAppUpdate(true);
+  if (document.visibilityState === 'visible') { checkAppUpdate(true); if (currentSession) loadAllData(); }
 });
 
 Object.assign(window, {
-  setAuthMode, handleAuthSubmit, doLogout, go, openModal, closeModal,
-  confirmDelete, execDelete, globalSearch, toggleUserMenu, closeUserMenu, switchUserAccount, forceAppUpdate, checkAppUpdate, saveSettings, changeUserRole,
+  setAuthMode, handleAuthSubmit, doLogout, go, navTo, openModal, closeModal,
+  confirmDelete, execDelete, globalSearch, toggleUserMenu, closeUserMenu, switchUserAccount, manualSync, forceAppUpdate, checkAppUpdate, saveSettings, changeUserRole,
   openContactModal, saveContact,
-  openMatterModal, saveMatter, setMatterView, moveMatterStage,
+  openMatterModal, saveMatter, setMatterView, moveMatterStage, handleMatterDrop,
   openEventModal, saveEvent, renderCalendar,
   openLeadModal, saveLead, convertLead,
   openTaskModal, saveTask, toggleTask, renderTasks,
