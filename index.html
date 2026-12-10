@@ -961,7 +961,7 @@ function isCriticalMatter(m) {
   return diff <= 7;
 }
 
-/* ---------- DYNAMIC SCHEMA DISCOVERY ---------- */
+/* ---------- DYNAMIC SCHEMA DISCOVERY & SELF-HEALING MUTATION ---------- */
 async function fetchSupabaseSchema() {
   try {
     const { data: { session } } = await sb.auth.getSession();
@@ -982,8 +982,25 @@ async function fetchSupabaseSchema() {
   }
 }
 
+function inferColsFromLoaded(table) {
+  if (S.schema[table] && S.schema[table].length) return S.schema[table];
+  const stateMap = {
+    contacts: S.contacts, matters: S.matters, tasks: S.tasks, events: S.events,
+    leads: S.leads, documents: S.documents, invoices: S.invoices,
+    time_entries: S.timeEntries, expenses: S.expenses, funds: S.funds
+  };
+  const arr = stateMap[table] || [];
+  if (arr.length) {
+    const sample = arr[0].raw || arr[0];
+    const cols = Object.keys(sample);
+    S.schema[table] = cols;
+    return cols;
+  }
+  return null;
+}
+
 function buildPayload(table, logical) {
-  const cols = S.schema[table];
+  const cols = inferColsFromLoaded(table);
   const map = ALIASES[table] || {};
   const out = {};
   if (cols && cols.length) {
@@ -1000,6 +1017,30 @@ function buildPayload(table, logical) {
     }
   }
   return out;
+}
+
+async function smartMutate(table, mode, id, logical) {
+  let payload = buildPayload(table, logical);
+  if (!Object.keys(payload).length) {
+    throw new Error(`No hay columnas compatibles para guardar en ${table}`);
+  }
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const q = mode === 'update'
+      ? sb.from(table).update(payload).eq('id', id).select()
+      : sb.from(table).insert(payload).select();
+    const res = await q;
+    if (!res.error) return res;
+    const msg = res.error.message || '';
+    const m = msg.match(/Could not find the '([^']+)' column/i);
+    if (m && m[1] && Object.prototype.hasOwnProperty.call(payload, m[1])) {
+      delete payload[m[1]];
+      if (S.schema[table]) S.schema[table] = S.schema[table].filter(c => c !== m[1]);
+      if (!Object.keys(payload).length) throw new Error(msg);
+      continue;
+    }
+    throw new Error(msg);
+  }
+  throw new Error(`No se pudo completar la operación en ${table}`);
 }
 
 function pickField(row, candidates, fallback = '') {
@@ -1614,28 +1655,28 @@ function toggleInlineClient(force) {
 async function saveInlineNewClient() {
   const name = document.getElementById('icName').value.trim();
   if (!name) return toast('El nombre del cliente es obligatorio', true);
-  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const phone = document.getElementById('icPhone').value.trim();
   const email = document.getElementById('icEmail').value.trim();
   const document_id = document.getElementById('icDoc').value.trim();
 
-  const payload = buildPayload('contacts', {
-    full_name: name, type: 'Cliente', phone, email, document_id
-  });
-  const { data, error } = await sb.from('contacts').insert(payload).select().single();
-  if (error) return toast('Error creando cliente: ' + error.message, true);
-  saveContactMeta(data.id, { full_name: name, type: 'Cliente', phone, email, document_id });
-  const c = normContact(data);
-  S.contacts.push(c);
-  S.contacts.sort((a,b) => a.full_name.localeCompare(b.full_name));
-  populateClientSelect(c.id);
-  document.getElementById('icName').value = '';
-  document.getElementById('icPhone').value = '';
-  document.getElementById('icEmail').value = '';
-  document.getElementById('icDoc').value = '';
-  toggleInlineClient(false);
-  updateBadges();
-  toast('Cliente creado y seleccionado');
+  try {
+    const res = await smartMutate('contacts', 'insert', null, { full_name: name, type: 'Cliente', phone, email, document_id });
+    const row = Array.isArray(res.data) ? res.data[0] : res.data;
+    saveContactMeta(row.id, { full_name: name, type: 'Cliente', phone, email, document_id });
+    const c = normContact(row);
+    S.contacts.push(c);
+    S.contacts.sort((a,b) => a.full_name.localeCompare(b.full_name));
+    populateClientSelect(c.id);
+    document.getElementById('icName').value = '';
+    document.getElementById('icPhone').value = '';
+    document.getElementById('icEmail').value = '';
+    document.getElementById('icDoc').value = '';
+    toggleInlineClient(false);
+    updateBadges();
+    toast('Cliente creado y seleccionado');
+  } catch (err) {
+    toast('Error creando cliente: ' + err.message, true);
+  }
 }
 
 function openMatterModal(id = '') {
@@ -1660,7 +1701,6 @@ function openMatterModal(id = '') {
 }
 
 async function saveMatter() {
-  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const editId = document.getElementById('mEditId').value;
   const matter_number = document.getElementById('mNumber').value.trim() || generateNextMatterNumber();
   const title = document.getElementById('mTitle').value.trim();
@@ -1678,31 +1718,26 @@ async function saveMatter() {
   const drive_url = document.getElementById('mDrive').value.trim();
   const notes = document.getElementById('mNotes').value.trim();
 
-  const payload = buildPayload('matters', {
-    matter_number, title, client_id, practice_area, stage,
-    status: stage === 'cerrado' ? 'Cerrado' : 'Activo',
-    due_date, court, assignee, budget, paid_amount, location, drive_url, notes
-  });
-
-  let res;
-  if (editId) {
-    res = await sb.from('matters').update(payload).eq('id', editId).select();
-  } else {
-    res = await sb.from('matters').insert(payload).select();
+  try {
+    const res = await smartMutate('matters', editId ? 'update' : 'insert', editId || null, {
+      matter_number, title, client_id, practice_area, stage,
+      status: stage === 'cerrado' ? 'Cerrado' : 'Activo',
+      due_date, court, assignee, budget, paid_amount, location, drive_url, notes
+    });
+    const savedRow = Array.isArray(res.data) ? res.data[0] : res.data;
+    const savedId = savedRow?.id || editId;
+    const meta = {
+      title, client_id, client_name: getContactName(client_id), practice_area, stage,
+      due_date, court, assignee, budget, paid_amount, location, drive_url, notes
+    };
+    saveMatterMeta(savedId, meta);
+    saveMatterMeta(matter_number, meta);
+    closeModal('modalMatter');
+    toast(editId ? 'Expediente actualizado' : 'Expediente creado');
+    await loadAllData();
+  } catch (err) {
+    toast('Error guardando expediente: ' + err.message, true);
   }
-  if (res.error) return toast('Error guardando expediente: ' + res.error.message, true);
-  const savedRow = Array.isArray(res.data) ? res.data[0] : res.data;
-  const savedId = savedRow?.id || editId;
-
-  const meta = {
-    title, client_id, client_name: getContactName(client_id), practice_area, stage,
-    due_date, court, assignee, budget, paid_amount, location, drive_url, notes
-  };
-  saveMatterMeta(savedId, meta);
-  saveMatterMeta(matter_number, meta);
-  closeModal('modalMatter');
-  toast(editId ? 'Expediente actualizado' : 'Expediente creado');
-  await loadAllData();
 }
 
 async function moveMatterStage(id, dir) {
@@ -1711,13 +1746,12 @@ async function moveMatterStage(id, dir) {
   const idx = STAGES.findIndex(s => s.id === m.stage);
   const next = STAGES[idx + dir];
   if (!next) return;
-  const payload = buildPayload('matters', {
-    stage: next.id,
-    status: next.id === 'cerrado' ? 'Cerrado' : 'Activo'
-  });
-  if (Object.keys(payload).length) {
-    await sb.from('matters').update(payload).eq('id', id);
-  }
+  try {
+    await smartMutate('matters', 'update', id, {
+      stage: next.id,
+      status: next.id === 'cerrado' ? 'Cerrado' : 'Activo'
+    });
+  } catch {}
   m.stage = next.id;
   saveMatterMeta(id, { stage: next.id });
   saveMatterMeta(m.matter_number, { stage: next.id });
@@ -1914,9 +1948,8 @@ async function handleMasterExcel(e) {
       if (clientName) {
         let existingC = S.contacts.find(c => c.full_name.toLowerCase() === clientName.toLowerCase());
         if (!existingC) {
-          const cPayload = buildPayload('contacts', { full_name: clientName, type: 'Cliente' });
-          const { data: cData, error: cErr } = await sb.from('contacts').insert(cPayload).select().single();
-          if (cErr) throw new Error(`Cliente "${clientName}": ${cErr.message}`);
+          const cRes = await smartMutate('contacts', 'insert', null, { full_name: clientName, type: 'Cliente' });
+          const cData = Array.isArray(cRes.data) ? cRes.data[0] : cRes.data;
           existingC = normContact(cData);
           S.contacts.push(existingC);
           newClients++;
@@ -1938,7 +1971,7 @@ async function handleMasterExcel(e) {
       const paid_amount = parseNum(r[idxPaid]);
       const drive_url = String(r[idxDrive] || '').trim();
 
-      const mPayload = buildPayload('matters', {
+      const mLogical = {
         matter_number,
         title: title || clientName || matter_number,
         client_id: clientId,
@@ -1953,19 +1986,17 @@ async function handleMasterExcel(e) {
         budget,
         paid_amount,
         notes
-      });
+      };
 
       let existingM = S.matters.find(m => m.matter_number.toLowerCase() === matter_number.toLowerCase());
       let savedM;
       if (existingM) {
-        const { data: mUpd, error: mErr } = await sb.from('matters').update(mPayload).eq('id', existingM.id).select().single();
-        if (mErr) throw new Error(`Actualizar ${matter_number}: ${mErr.message}`);
-        savedM = mUpd;
+        const mRes = await smartMutate('matters', 'update', existingM.id, mLogical);
+        savedM = Array.isArray(mRes.data) ? mRes.data[0] : mRes.data;
         updMatters++;
       } else {
-        const { data: mIns, error: mErr } = await sb.from('matters').insert(mPayload).select().single();
-        if (mErr) throw new Error(`Crear ${matter_number}: ${mErr.message}`);
-        savedM = mIns;
+        const mRes = await smartMutate('matters', 'insert', null, mLogical);
+        savedM = Array.isArray(mRes.data) ? mRes.data[0] : mRes.data;
         newMatters++;
       }
 
@@ -1997,19 +2028,18 @@ async function handleMasterExcel(e) {
       if (nextAct) {
         const dup = S.tasks.some(t => String(t.matter_id) === String(savedM.id) && t.title.toLowerCase() === nextAct.toLowerCase());
         if (!dup) {
-          const tPayload = buildPayload('tasks', {
-            title: nextAct,
-            matter_id: savedM.id,
-            due_date,
-            priority: deadline_status.toLowerCase().includes('venc') ? 'Alta' : 'Media',
-            status: 'Pendiente',
-            assignee
-          });
-          const { data: tIns, error: tErr } = await sb.from('tasks').insert(tPayload).select().single();
-          if (!tErr && tIns) {
-            S.tasks.push(normTask(tIns));
-            newTasks++;
-          }
+          try {
+            const tRes = await smartMutate('tasks', 'insert', null, {
+              title: nextAct,
+              matter_id: savedM.id,
+              due_date,
+              priority: deadline_status.toLowerCase().includes('venc') ? 'Alta' : 'Media',
+              status: 'Pendiente',
+              assignee
+            });
+            const tIns = Array.isArray(tRes.data) ? tRes.data[0] : tRes.data;
+            if (tIns) { S.tasks.push(normTask(tIns)); newTasks++; }
+          } catch {}
         }
       }
     } catch (err) {
@@ -2171,25 +2201,24 @@ function openEventModal(id = '', defaultDate = '') {
 }
 
 async function saveEvent() {
-  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const id = document.getElementById('eEditId').value;
   const title = document.getElementById('eTitle').value.trim();
   if (!title) return toast('El título es obligatorio', true);
-  const payload = buildPayload('events', {
-    title,
-    event_date: document.getElementById('eDate').value,
-    event_time: document.getElementById('eTime').value,
-    matter_id: document.getElementById('eMatterId').value || null,
-    location: document.getElementById('eLocation').value.trim(),
-    notes: document.getElementById('eNotes').value.trim()
-  });
-  const res = id
-    ? await sb.from('events').update(payload).eq('id', id).select()
-    : await sb.from('events').insert(payload).select();
-  if (res.error) return toast('Error guardando evento: ' + res.error.message, true);
-  closeModal('modalEvent');
-  toast('Evento guardado');
-  await loadAllData();
+  try {
+    await smartMutate('events', id ? 'update' : 'insert', id || null, {
+      title,
+      event_date: document.getElementById('eDate').value,
+      event_time: document.getElementById('eTime').value,
+      matter_id: document.getElementById('eMatterId').value || null,
+      location: document.getElementById('eLocation').value.trim(),
+      notes: document.getElementById('eNotes').value.trim()
+    });
+    closeModal('modalEvent');
+    toast('Evento guardado');
+    await loadAllData();
+  } catch (err) {
+    toast('Error guardando evento: ' + err.message, true);
+  }
 }
 
 async function deleteEventFromModal() {
@@ -2263,7 +2292,6 @@ function openContactModal(id = '') {
 }
 
 async function saveContact() {
-  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const id = document.getElementById('cEditId').value;
   const full_name = document.getElementById('cName').value.trim();
   if (!full_name) return toast('El nombre es obligatorio', true);
@@ -2275,30 +2303,22 @@ async function saveContact() {
   const address = document.getElementById('cAddress').value.trim();
   const notes = document.getElementById('cNotes').value.trim();
 
-  const payload = buildPayload('contacts', {
-    full_name, type, phone, email, document_id, address, notes
-  });
-
-  if (!Object.keys(payload).length) {
-    return toast('No se encontraron columnas compatibles en la tabla contacts', true);
+  try {
+    const res = await smartMutate('contacts', id ? 'update' : 'insert', id || null, {
+      full_name, type, phone, email, document_id, address, notes
+    });
+    if (id && (!res.data || !res.data.length)) {
+      return toast('No se pudo actualizar el contacto en Supabase (verifica permisos RLS)', true);
+    }
+    const savedRow = Array.isArray(res.data) ? res.data[0] : res.data;
+    const savedId = savedRow?.id || id;
+    saveContactMeta(savedId, { full_name, type, phone, email, document_id, address, notes });
+    closeModal('modalContact');
+    toast(id ? 'Contacto actualizado' : 'Contacto creado');
+    await loadAllData();
+  } catch (err) {
+    toast('Error guardando contacto: ' + err.message, true);
   }
-
-  const res = id
-    ? await sb.from('contacts').update(payload).eq('id', id).select()
-    : await sb.from('contacts').insert(payload).select();
-
-  if (res.error) return toast('Error guardando contacto: ' + res.error.message, true);
-  if (id && (!res.data || !res.data.length)) {
-    return toast('No se pudo actualizar el contacto en Supabase (verifica permisos RLS)', true);
-  }
-
-  const savedRow = Array.isArray(res.data) ? res.data[0] : res.data;
-  const savedId = savedRow?.id || id;
-  saveContactMeta(savedId, { full_name, type, phone, email, document_id, address, notes });
-
-  closeModal('modalContact');
-  toast(id ? 'Contacto actualizado' : 'Contacto creado');
-  await loadAllData();
 }
 
 async function deleteContact(id) {
@@ -2365,34 +2385,34 @@ function openTaskModal(id = '', defaultMatterId = '') {
 }
 
 async function saveTask() {
-  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const id = document.getElementById('tEditId').value;
   const title = document.getElementById('tTitle').value.trim();
   if (!title) return toast('La descripción es obligatoria', true);
-  const payload = buildPayload('tasks', {
-    title,
-    matter_id: document.getElementById('tMatterId').value || null,
-    due_date: document.getElementById('tDueDate').value || null,
-    priority: document.getElementById('tPriority').value,
-    assignee: document.getElementById('tAssignee').value.trim(),
-    status: 'Pendiente',
-    completed: false
-  });
-  const res = id
-    ? await sb.from('tasks').update(payload).eq('id', id).select()
-    : await sb.from('tasks').insert(payload).select();
-  if (res.error) return toast('Error guardando tarea: ' + res.error.message, true);
-  closeModal('modalTask');
-  toast('Tarea guardada');
-  await loadAllData();
+  try {
+    await smartMutate('tasks', id ? 'update' : 'insert', id || null, {
+      title,
+      matter_id: document.getElementById('tMatterId').value || null,
+      due_date: document.getElementById('tDueDate').value || null,
+      priority: document.getElementById('tPriority').value,
+      assignee: document.getElementById('tAssignee').value.trim(),
+      status: 'Pendiente',
+      completed: false
+    });
+    closeModal('modalTask');
+    toast('Tarea guardada');
+    await loadAllData();
+  } catch (err) {
+    toast('Error guardando tarea: ' + err.message, true);
+  }
 }
 
 async function toggleTask(id) {
   const t = S.tasks.find(x => String(x.id) === String(id));
   if (!t) return;
   const next = !t.completed;
-  const payload = buildPayload('tasks', { completed: next, status: next ? 'Completada' : 'Pendiente' });
-  await sb.from('tasks').update(payload).eq('id', id);
+  try {
+    await smartMutate('tasks', 'update', id, { completed: next, status: next ? 'Completada' : 'Pendiente' });
+  } catch {}
   t.completed = next;
   t.status = next ? 'Completada' : 'Pendiente';
   updateBadges();
@@ -2440,21 +2460,20 @@ async function addLeadPrompt() {
   if (!name) return;
   const phone = prompt('Teléfono:') || '';
   const area = prompt('Materia (Civil, Penal, Laboral, Inmobiliario...):') || 'General';
-  const payload = buildPayload('leads', { full_name: name, phone, practice_area: area, status: 'Nuevo' });
-  const { error } = await sb.from('leads').insert(payload);
-  if (error) return toast('Error: ' + error.message, true);
-  toast('Prospecto creado');
-  await loadAllData();
+  try {
+    await smartMutate('leads', 'insert', null, { full_name: name, phone, practice_area: area, status: 'Nuevo' });
+    toast('Prospecto creado');
+    await loadAllData();
+  } catch (err) { toast('Error: ' + err.message, true); }
 }
 
 async function convertLead(id) {
   const l = S.leads.find(x => String(x.id) === String(id));
   if (!l) return;
-  const cPayload = buildPayload('contacts', { full_name: l.full_name || l.name, phone: l.phone || '', type: 'Cliente' });
-  const { data: cData } = await sb.from('contacts').insert(cPayload).select().single();
+  const cRes = await smartMutate('contacts', 'insert', null, { full_name: l.full_name || l.name, phone: l.phone || '', type: 'Cliente' });
+  const cData = Array.isArray(cRes.data) ? cRes.data[0] : cRes.data;
   const num = generateNextMatterNumber();
-  const mPayload = buildPayload('matters', { matter_number: num, title: `Caso ${l.full_name || l.name}`, client_id: cData?.id || null, practice_area: l.practice_area || 'General', stage: 'admision' });
-  await sb.from('matters').insert(mPayload);
+  await smartMutate('matters', 'insert', null, { matter_number: num, title: `Caso ${l.full_name || l.name}`, client_id: cData?.id || null, practice_area: l.practice_area || 'General', stage: 'admision' });
   await sb.from('leads').delete().eq('id', id);
   toast(`Convertido a expediente ${num}`);
   await loadAllData();
@@ -2534,8 +2553,7 @@ async function quickAddTime() {
   if (!desc) return;
   const hours = parseFloat(prompt('Horas:', '1') || '1') || 1;
   const rate = parseFloat(prompt('Tarifa por hora (RD$):', '5000') || '5000') || 0;
-  const payload = buildPayload('time_entries', { description: desc, hours, rate, amount: hours * rate, entry_date: new Date().toISOString().slice(0,10) });
-  await sb.from('time_entries').insert(payload);
+  await smartMutate('time_entries', 'insert', null, { description: desc, hours, rate, amount: hours * rate, entry_date: new Date().toISOString().slice(0,10) });
   toast('Tiempo registrado');
   await loadAllData();
 }
@@ -2543,8 +2561,7 @@ async function quickAddExpense() {
   const desc = prompt('Concepto del gasto:');
   if (!desc) return;
   const amount = parseFloat(prompt('Monto (RD$):', '0') || '0') || 0;
-  const payload = buildPayload('expenses', { description: desc, amount, expense_date: new Date().toISOString().slice(0,10) });
-  await sb.from('expenses').insert(payload);
+  await smartMutate('expenses', 'insert', null, { description: desc, amount, expense_date: new Date().toISOString().slice(0,10) });
   toast('Gasto registrado');
   await loadAllData();
 }
@@ -2552,8 +2569,7 @@ async function quickAddInvoice() {
   const num = 'FAC-' + Date.now().toString().slice(-5);
   const amount = parseFloat(prompt('Monto total de la factura (RD$):', '0') || '0') || 0;
   if (!amount) return;
-  const payload = buildPayload('invoices', { invoice_number: num, amount, paid_amount: 0, status: 'Pendiente' });
-  await sb.from('invoices').insert(payload);
+  await smartMutate('invoices', 'insert', null, { invoice_number: num, amount, paid_amount: 0, status: 'Pendiente' });
   toast('Factura creada');
   await loadAllData();
 }
@@ -2588,8 +2604,7 @@ async function quickAddDoc() {
   const title = prompt('Nombre del documento:');
   if (!title) return;
   const url = prompt('URL de Google Drive (opcional):') || '';
-  const payload = buildPayload('documents', { title, category: 'Legal', url });
-  await sb.from('documents').insert(payload);
+  await smartMutate('documents', 'insert', null, { title, category: 'Legal', url });
   toast('Documento guardado');
   await loadAllData();
 }
