@@ -35,27 +35,19 @@
 
     /* AUTH SCREEN */
     #authScreen {
-      display: none;
-      min-height: 100vh;
+      display: none; min-height: 100vh;
       background: linear-gradient(135deg, var(--clio-navy) 0%, #1e3a5f 100%);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      align-items: center; justify-content: center; padding: 20px;
     }
     #authScreen.on { display: flex; }
     .auth-card {
-      background: #fff;
-      width: 100%;
-      max-width: 400px;
-      border-radius: 12px;
-      padding: 32px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      background: #fff; width: 100%; max-width: 400px; border-radius: 12px;
+      padding: 32px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
     .auth-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
     .auth-badge {
-      width: 44px; height: 44px; border-radius: 10px;
-      background: var(--clio-blue); color: #fff; font-weight: 800; font-size: 18px;
-      display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 10px; background: var(--clio-blue); color: #fff;
+      font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center;
     }
     .auth-logo h1 { font-size: 18px; color: var(--clio-navy); }
     .auth-logo span { font-size: 12px; color: var(--clio-muted); display: block; }
@@ -66,28 +58,14 @@
 
     /* SIDEBAR */
     .sidebar {
-      width: 240px;
-      background: var(--clio-navy);
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      position: fixed;
-      top: 0; bottom: 0; left: 0;
-      z-index: 40;
-      transition: transform 0.25s ease;
+      width: 240px; background: var(--clio-navy); color: #cbd5e1;
+      display: flex; flex-direction: column; flex-shrink: 0;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform 0.25s ease;
     }
-    .sb-brand {
-      padding: 18px 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
+    .sb-brand { padding: 18px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
     .sb-brand-icon {
-      width: 34px; height: 34px; background: var(--clio-blue); color: #fff;
-      border-radius: 8px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 34px; height: 34px; background: var(--clio-blue); color: #fff; border-radius: 8px;
+      font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .sb-brand-text { font-weight: 700; color: #fff; font-size: 14px; line-height: 1.2; }
     .sb-brand-sub { font-size: 11px; color: #94a3b8; }
@@ -95,8 +73,7 @@
     .sb-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px; border-radius: 6px; cursor: pointer;
-      font-size: 13.5px; font-weight: 500; color: #cbd5e1; margin-bottom: 2px;
-      transition: background 0.15s;
+      font-size: 13.5px; font-weight: 500; color: #cbd5e1; margin-bottom: 2px; transition: background 0.15s;
     }
     .sb-item:hover { background: var(--clio-navy-hover); color: #fff; }
     .sb-item.active { background: var(--clio-blue); color: #fff; }
@@ -105,8 +82,7 @@
     .sb-footer { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
     .conn-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
-      border-radius: 12px; font-size: 11px; font-weight: 600;
-      background: rgba(22,163,74,0.2); color: #86efac;
+      border-radius: 12px; font-size: 11px; font-weight: 600; background: rgba(22,163,74,0.2); color: #86efac;
     }
     .conn-pill.off { background: rgba(220,38,38,0.2); color: #fca5a5; }
     .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -577,6 +553,20 @@
   <button id="quickFab" class="hidden" onclick="openQuickLogModal()" title="Registro Rápido / Dictado">🎙️</button>
   <div id="toast"></div>
 
+  <!-- MODAL: IMPORT RESULT -->
+  <div class="modal-backdrop" id="modalImportResult">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📥 Resultado de Importación del Maestro</h3>
+        <button class="modal-close" onclick="closeModal('modalImportResult')">&times;</button>
+      </div>
+      <div class="modal-body" id="importResultBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="closeModal('modalImportResult')">Entendido</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: MATTER -->
   <div class="modal-backdrop" id="modalMatter">
     <div class="modal modal-lg">
@@ -608,7 +598,6 @@
           </div>
         </div>
 
-        <!-- CLIENT SELECTOR + INLINE NEW CLIENT CREATOR -->
         <div class="fg">
           <label>Cliente *</label>
           <div class="inline-row">
@@ -687,7 +676,7 @@
             </select>
           </div>
         </div>
-        <p style="font-size:12px;color:var(--clio-muted);">El usuario se crea mediante cliente secundario sin cerrar tu sesión actual. Si tu proyecto Supabase tiene confirmación de correo activa, el usuario recibirá un enlace de activación.</p>
+        <p style="font-size:12px;color:var(--clio-muted);">El usuario se crea mediante cliente secundario sin cerrar tu sesión actual.</p>
       </div>
       <div class="modal-foot">
         <button class="btn btn-outline" onclick="closeModal('modalUser')">Cancelar</button>
@@ -979,9 +968,13 @@
     const fmtRD = n => 'RD$ ' + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const todayISO = () => new Date().toISOString().slice(0, 10);
 
+    function getActiveFirmId() {
+      return S.profile?.firm_id || S.firm?.id || S.matters[0]?.firm_id || S.contacts[0]?.firm_id || null;
+    }
+
     function toast(msg) {
       const el = $('toast'); el.textContent = msg; el.classList.add('on');
-      clearTimeout(window._toastT); window._toastT = setTimeout(() => el.classList.remove('on'), 3200);
+      clearTimeout(window._toastT); window._toastT = setTimeout(() => el.classList.remove('on'), 3600);
     }
     function openModal(id) { $(id).classList.add('on'); }
     function closeModal(id) { $(id).classList.remove('on'); }
@@ -1071,7 +1064,7 @@
       if (!data?.session) $('authScreen').classList.add('on');
     })();
 
-    // LOAD DATA (13 tables)
+    // LOAD DATA
     async function loadAllData() {
       if (isLoadingData || !S.user) return;
       isLoadingData = true;
@@ -1094,7 +1087,7 @@
           q('leads').order('created_at', { ascending: false }),
           q('documents').order('created_at', { ascending: false }),
           q('invoices').order('created_at', { ascending: false }),
-          q('communications').order('created_at', { ascending: false }).limit(100),
+          q('communications').order('created_at', { ascending: false }).limit(150),
           q('profiles'),
           q('time_entries').order('created_at', { ascending: false }).limit(80),
           q('expenses').order('created_at', { ascending: false }).limit(80),
@@ -1168,7 +1161,7 @@
       list.unshift(entry);
       localStorage.setItem('cl_audit_log', JSON.stringify(list.slice(0, 100)));
       try {
-        await sb.from('communications').insert({ firm_id: S.profile?.firm_id || null, channel: 'AUDITORIA', subject: action, body: `${entry.user}: ${detail}` });
+        await sb.from('communications').insert({ firm_id: getActiveFirmId(), channel: 'AUDITORIA', subject: action, body: `${entry.user}: ${detail}` });
       } catch {}
     }
 
@@ -1298,7 +1291,7 @@
       }
     }
 
-    // MATTERS & KANBAN QUICK ACTIONS (V0.1 RESTORED) + INLINE CLIENT
+    // MATTERS & KANBAN + INLINE CLIENT
     function generateNextMatterCode(extraOffset = 0) {
       const prefix = (getFirmPrefs().casePrefix || 'CLF').toUpperCase();
       const year = new Date().getFullYear();
@@ -1397,16 +1390,28 @@
         $('incName').focus();
       } else box.classList.add('hidden');
     }
+
+    async function insertContactSafe(payload) {
+      let res = await sb.from('contacts').insert(payload).select().single();
+      if (res.error && /column|schema/i.test(res.error.message)) {
+        const minPayload = { firm_id: payload.firm_id, full_name: payload.full_name };
+        if (payload.phone) minPayload.phone = payload.phone;
+        if (payload.email) minPayload.email = payload.email;
+        res = await sb.from('contacts').insert(minPayload).select().single();
+      }
+      return res;
+    }
+
     async function saveInlineNewClient() {
       const full_name = $('incName').value.trim();
       if (!full_name) { toast('El nombre del cliente es obligatorio'); return; }
       const btn = $('btnSaveInlineClient'); btn.disabled = true; btn.textContent = 'Guardando...';
       try {
-        const { data, error } = await sb.from('contacts').insert({
-          firm_id: S.profile?.firm_id || null, full_name,
+        const { data, error } = await insertContactSafe({
+          firm_id: getActiveFirmId(), full_name,
           doc_id: $('incDoc').value.trim() || null, phone: $('incPhone').value.trim() || null,
           email: $('incEmail').value.trim() || null, address: $('incAddr').value.trim() || null, type: 'Cliente'
-        }).select().single();
+        });
         if (error) throw error;
         S.contacts.push(data); S.contacts.sort((a,b) => (a.full_name||'').localeCompare(b.full_name||''));
         populateClientSelect(data.id); $('mClient').value = data.id;
@@ -1448,7 +1453,7 @@
         ultima_actuacion: $('mLastAct').value.trim(), proxima_accion: $('mNextAct').value.trim()
       };
       const payload = {
-        firm_id: S.profile?.firm_id || null,
+        firm_id: getActiveFirmId(),
         matter_number: $('mCode').value.trim() || generateNextMatterCode(),
         practice_area: $('mArea').value, client_id: $('mClient').value || null,
         title, status: $('mStage').value, notes: encodeMeta($('mNotes').value, meta)
@@ -1459,7 +1464,7 @@
       closeModal('modalMatter'); toast('Expediente guardado'); await loadAllData();
     }
 
-    // MATTER 360 DETAIL (INCLUDING BITÁCORA TAB RESTORED)
+    // MATTER 360 DETAIL
     function openMatterDetail(id) { currentMatterId = id; currentMatterTab = 'resumen'; navTo('matter-detail'); }
     function setMatterTab(t) { currentMatterTab = t; renderMatterDetail(); }
 
@@ -1540,39 +1545,208 @@
       `;
     }
 
-    // EXCEL IMPORT / EXPORT
+    // EXCEL MASTER SMART IMPORT & EXPORT (V0.9 ROBUST)
+    const normHdr = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    function parseExcelDate(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (val instanceof Date && !isNaN(val)) return val.toISOString().slice(0, 10);
+      if (typeof val === 'number' && val > 20000) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+      }
+      const s = String(val).trim();
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return iso[0];
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
+      return '';
+    }
+
+    function parseExcelNum(val) {
+      if (typeof val === 'number') return val;
+      const cleaned = String(val || '').replace(/[^0-9.\-]/g, '');
+      return Number(cleaned) || 0;
+    }
+
+    function inferStageFromRow(estatus, fase, notas) {
+      const txt = normHdr(`${estatus} ${fase} ${notas}`);
+      if (/cerrado|archivado|concluido|finalizado|terminado/.test(txt)) return 'Cerrado / Archivado';
+      if (/tribunal|audiencia|espera|sentencia|alguacil|perito|secretar|fijacion/.test(txt)) return 'En Tribunal / Espera';
+      if (/tramite|proceso|deposito|mensura|gestion|curso/.test(txt)) return 'En Trámite';
+      return 'Admisión';
+    }
+
     function handleMasterExcel(input) {
-      const file = input.files[0]; if (!file) return;
+      const file = input.files[0];
+      if (!file) return;
+      toast('Procesando Maestro Excel...');
       const reader = new FileReader();
       reader.onload = async (e) => {
-        const wb = XLSX.read(e.target.result, { type: 'array' });
-        const ws = wb.Sheets['Tablero Maestro'] || wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws);
-        let added = 0;
-        for (const r of rows) {
-          const clientName = String(r['Cliente'] || '').trim();
-          let client = S.contacts.find(c => c.full_name?.toLowerCase() === clientName.toLowerCase());
-          if (!client && clientName) {
-            const { data } = await sb.from('contacts').insert({ firm_id: S.profile?.firm_id||null, full_name: clientName, type: 'Cliente' }).select().single();
-            if (data) { client = data; S.contacts.push(data); }
+        const errors = [];
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
+          const sheetName = wb.SheetNames.find(n => normHdr(n).includes('tablero')) || wb.SheetNames[0];
+          const ws = wb.Sheets[sheetName];
+          const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+          let hIdx = -1;
+          for (let i = 0; i < Math.min(matrix.length, 30); i++) {
+            const rowNorm = matrix[i].map(normHdr);
+            const hits = rowNorm.filter(c =>
+              c.includes('cliente') || c.includes('id caso') || c.includes('asunto') ||
+              c.includes('materia') || c.includes('tribunal') || c.includes('presupuesto')
+            ).length;
+            if (hits >= 2) { hIdx = i; break; }
           }
-          const code = String(r['ID Caso'] || '').trim() || generateNextMatterCode(added);
-          const meta = {
-            tribunal: r['Institución / Tribunal']||'', fase_procesal: r['Fase Procesal']||'',
-            ultima_actuacion: r['Última Actuación']||'', proxima_accion: r['Próxima Acción']||'',
-            fecha_limite: r['Fecha Límite'] ? String(r['Fecha Límite']).slice(0,10) : '',
-            persona_cargo: r['Persona a Cargo']||'', ubicacion_fisica: r['Ubicación Física']||'',
-            presupuesto: Number(r['Presupuesto Acordado (RD$)']||0), pagado: Number(r['Total Pagado (RD$)']||0),
-            link_drive: r['Link Carpeta Drive']||''
+
+          if (hIdx === -1) {
+            $('importResultBody').innerHTML = `<p style="color:var(--clio-red);">No se detectaron columnas válidas en la hoja <strong>${esc(sheetName)}</strong>. Asegúrate de que el archivo tenga columnas como <em>ID Caso, Cliente, Materia, Asunto / Proceso</em>.</p>`;
+            openModal('modalImportResult');
+            return;
+          }
+
+          const headers = matrix[hIdx].map(normHdr);
+          const pick = (rowObj, ...keys) => {
+            for (const k of keys) {
+              const exact = Object.keys(rowObj).find(h => h === k);
+              if (exact && rowObj[exact] !== '' && rowObj[exact] !== undefined) return rowObj[exact];
+              const part = Object.keys(rowObj).find(h => h.includes(k));
+              if (part && rowObj[part] !== '' && rowObj[part] !== undefined) return rowObj[part];
+            }
+            return '';
           };
-          await sb.from('matters').insert({
-            firm_id: S.profile?.firm_id||null, matter_number: code, client_id: client?.id||null,
-            practice_area: r['Materia']||'Inmobiliario', title: r['Asunto / Proceso']||'Caso Importado',
-            status: 'Admisión', notes: encodeMeta(r['Notas y Observaciones']||'', meta)
-          });
-          added++;
+
+          const firmId = getActiveFirmId();
+          let created = 0, updated = 0, clientsCreated = 0, tasksCreated = 0, logsCreated = 0;
+
+          for (let rIdx = hIdx + 1; rIdx < matrix.length; rIdx++) {
+            const arr = matrix[rIdx];
+            if (!arr || arr.every(v => String(v).trim() === '')) continue;
+            const row = {};
+            headers.forEach((h, idx) => { if (h) row[h] = arr[idx]; });
+
+            const rawCode = String(pick(row, 'id caso', 'codigo', 'expediente')).trim();
+            const clientName = String(pick(row, 'cliente', 'nombre cliente')).trim();
+            const title = String(pick(row, 'asunto / proceso', 'asunto', 'proceso')).trim();
+
+            if ((!clientName && !title) || normHdr(rawCode).startsWith('total') || normHdr(clientName).startsWith('total')) continue;
+
+            // 1. Cliente
+            let client = S.contacts.find(c => normHdr(c.full_name) === normHdr(clientName));
+            if (!client && clientName) {
+              const { data: newC, error: cErr } = await insertContactSafe({
+                firm_id: firmId, full_name: clientName, type: 'Cliente'
+              });
+              if (cErr) errors.push(`Fila ${rIdx + 1} (Cliente "${clientName}"): ${cErr.message}`);
+              else if (newC) { client = newC; S.contacts.push(newC); clientsCreated++; }
+            }
+
+            // 2. Campos del expediente
+            const area = String(pick(row, 'materia')).trim() || 'Inmobiliario';
+            const tribunal = String(pick(row, 'institucion / tribunal', 'tribunal', 'institucion')).trim();
+            const fase = String(pick(row, 'fase procesal', 'fase')).trim();
+            const ultimaAct = String(pick(row, 'ultima actuacion')).trim();
+            const proximaAcc = String(pick(row, 'proxima accion')).trim();
+            const fechaLim = parseExcelDate(pick(row, 'fecha limite'));
+            const estatusPlazo = String(pick(row, 'estatus de plazo', 'estatus')).trim();
+            const persona = String(pick(row, 'persona a cargo', 'responsable')).trim();
+            const ubicacion = String(pick(row, 'ubicacion fisica', 'ubicacion')).trim();
+            const notas = String(pick(row, 'notas y observaciones', 'notas')).trim();
+            const presupuesto = parseExcelNum(pick(row, 'presupuesto acordado', 'presupuesto'));
+            const pagado = parseExcelNum(pick(row, 'total pagado', 'pagado'));
+            const drive = String(pick(row, 'link carpeta drive', 'drive', 'link')).trim();
+
+            let existingMatter = rawCode
+              ? S.matters.find(m => normHdr(m.matter_number) === normHdr(rawCode))
+              : null;
+            if (!existingMatter && client && title) {
+              existingMatter = S.matters.find(m => m.client_id === client.id && normHdr(m.title) === normHdr(title));
+            }
+
+            const oldMeta = existingMatter ? parseMeta(existingMatter.notes).meta : {};
+            const meta = {
+              ...oldMeta,
+              tribunal: tribunal || oldMeta.tribunal || '',
+              fase_procesal: fase || oldMeta.fase_procesal || '',
+              ultima_actuacion: ultimaAct || oldMeta.ultima_actuacion || '',
+              proxima_accion: proximaAcc || oldMeta.proxima_accion || '',
+              fecha_limite: fechaLim || oldMeta.fecha_limite || '',
+              persona_cargo: persona || oldMeta.persona_cargo || '',
+              ubicacion_fisica: ubicacion || oldMeta.ubicacion_fisica || '',
+              presupuesto: presupuesto || oldMeta.presupuesto || 0,
+              pagado: pagado || oldMeta.pagado || 0,
+              link_drive: drive || oldMeta.link_drive || ''
+            };
+
+            const code = rawCode || existingMatter?.matter_number || generateNextMatterCode(created);
+            const stage = inferStageFromRow(estatusPlazo, fase, notas);
+            const matterPayload = {
+              firm_id: firmId,
+              matter_number: code,
+              client_id: client?.id || existingMatter?.client_id || null,
+              practice_area: area,
+              title: title || existingMatter?.title || `Caso ${clientName || code}`,
+              status: stage,
+              notes: encodeMeta(notas, meta)
+            };
+
+            let matterId = existingMatter?.id;
+            if (existingMatter) {
+              const { error: uErr } = await sb.from('matters').update(matterPayload).eq('id', existingMatter.id);
+              if (uErr) errors.push(`Fila ${rIdx + 1} (Actualizar ${code}): ${uErr.message}`);
+              else { Object.assign(existingMatter, matterPayload); updated++; }
+            } else {
+              const { data: insM, error: iErr } = await sb.from('matters').insert(matterPayload).select().single();
+              if (iErr) errors.push(`Fila ${rIdx + 1} (Crear ${code}): ${iErr.message}`);
+              else if (insM) { matterId = insM.id; S.matters.push(insM); created++; }
+            }
+
+            // 3. Próxima Acción -> Tarea
+            if (matterId && proximaAcc) {
+              const existsTask = S.tasks.some(t => t.matter_id === matterId && normHdr(t.title) === normHdr(proximaAcc));
+              if (!existsTask) {
+                const { data: newT, error: tErr } = await sb.from('tasks').insert({
+                  firm_id: firmId, matter_id: matterId, title: proximaAcc,
+                  due_date: fechaLim || null, priority: 'Alta', status: 'Pendiente'
+                }).select().single();
+                if (tErr) errors.push(`Fila ${rIdx + 1} (Tarea): ${tErr.message}`);
+                else if (newT) { S.tasks.push(newT); tasksCreated++; }
+              }
+            }
+
+            // 4. Última Actuación -> Bitácora
+            if (matterId && ultimaAct) {
+              const existsLog = S.communications.some(l => l.matter_id === matterId && normHdr(l.body) === normHdr(ultimaAct));
+              if (!existsLog) {
+                const { data: newL } = await sb.from('communications').insert({
+                  firm_id: firmId, matter_id: matterId, channel: 'BITACORA',
+                  subject: 'Importado desde Maestro', body: ultimaAct
+                }).select().single();
+                if (newL) { S.communications.push(newL); logsCreated++; }
+              }
+            }
+          }
+
+          logAudit('IMPORTAR_MAESTRO', `Creados: ${created}, Actualizados: ${updated}, Clientes: ${clientsCreated}, Tareas: ${tasksCreated}`);
+          $('importResultBody').innerHTML = `
+            <p style="margin-bottom:10px;">Hoja leída: <strong>${esc(sheetName)}</strong> (encabezados en fila ${hIdx + 1})</p>
+            <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;">
+              <div class="kpi-card" style="padding:10px;"><div class="kpi-label">Expedientes Nuevos</div><div class="kpi-val" style="font-size:20px;color:var(--clio-green);">${created}</div></div>
+              <div class="kpi-card" style="padding:10px;"><div class="kpi-label">Actualizados</div><div class="kpi-val" style="font-size:20px;color:var(--clio-blue);">${updated}</div></div>
+              <div class="kpi-card" style="padding:10px;"><div class="kpi-label">Clientes Nuevos</div><div class="kpi-val" style="font-size:20px;">${clientsCreated}</div></div>
+              <div class="kpi-card" style="padding:10px;"><div class="kpi-label">Tareas / Bitácoras</div><div class="kpi-val" style="font-size:20px;">${tasksCreated} / ${logsCreated}</div></div>
+            </div>
+            ${errors.length ? `<div style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:6px;font-size:12px;max-height:140px;overflow:auto;"><strong>Errores (${errors.length}):</strong><br>${errors.map(esc).join('<br>')}</div>` : '<span class="badge b-green">✅ Importación completada sin errores</span>'}
+          `;
+          openModal('modalImportResult');
+          await loadAllData();
+        } catch (err) {
+          $('importResultBody').innerHTML = `<p style="color:var(--clio-red);">Error crítico leyendo Excel: ${esc(err.message)}</p>`;
+          openModal('modalImportResult');
+        } finally {
+          input.value = '';
         }
-        toast(`Importados ${added} expedientes`); await loadAllData();
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1622,8 +1796,8 @@
     }
     async function saveContact() {
       const id = $('cId').value, full_name = $('cName').value.trim(); if (!full_name) return;
-      const payload = { firm_id: S.profile?.firm_id||null, full_name, doc_id: $('cDoc').value.trim()||null, phone: $('cPhone').value.trim()||null, email: $('cEmail').value.trim()||null, type: $('cType').value, address: $('cAddr').value.trim()||null };
-      const res = id ? await sb.from('contacts').update(payload).eq('id', id) : await sb.from('contacts').insert(payload);
+      const payload = { firm_id: getActiveFirmId(), full_name, doc_id: $('cDoc').value.trim()||null, phone: $('cPhone').value.trim()||null, email: $('cEmail').value.trim()||null, type: $('cType').value, address: $('cAddr').value.trim()||null };
+      const res = id ? await sb.from('contacts').update(payload).eq('id', id) : await insertContactSafe(payload);
       if (res.error) { toast(res.error.message); return; }
       closeModal('modalContact'); toast('Contacto guardado'); await loadAllData();
     }
@@ -1641,13 +1815,13 @@
     function openLeadModal() { $('lName').value=''; $('lPhone').value=''; $('lArea').value=''; $('lNotes').value=''; openModal('modalLead'); }
     async function saveLead() {
       const full_name = $('lName').value.trim(); if (!full_name) return;
-      await sb.from('leads').insert({ firm_id: S.profile?.firm_id||null, full_name, phone: $('lPhone').value, practice_area: $('lArea').value, notes: $('lNotes').value });
+      await sb.from('leads').insert({ firm_id: getActiveFirmId(), full_name, phone: $('lPhone').value, practice_area: $('lArea').value, notes: $('lNotes').value });
       closeModal('modalLead'); toast('Prospecto guardado'); await loadAllData();
     }
     async function convertLead(id) {
       const l = S.leads.find(x => x.id === id); if (!l) return;
-      const { data: c } = await sb.from('contacts').insert({ firm_id: S.profile?.firm_id||null, full_name: l.full_name, phone: l.phone, type: 'Cliente' }).select().single();
-      await sb.from('matters').insert({ firm_id: S.profile?.firm_id||null, matter_number: generateNextMatterCode(), client_id: c?.id||null, practice_area: l.practice_area||'Civil', title: 'Caso ' + l.full_name, status: 'Admisión', notes: l.notes||'' });
+      const { data: c } = await insertContactSafe({ firm_id: getActiveFirmId(), full_name: l.full_name, phone: l.phone, type: 'Cliente' });
+      await sb.from('matters').insert({ firm_id: getActiveFirmId(), matter_number: generateNextMatterCode(), client_id: c?.id||null, practice_area: l.practice_area||'Civil', title: 'Caso ' + l.full_name, status: 'Admisión', notes: l.notes||'' });
       await sb.from('leads').delete().eq('id', id); toast('Convertido'); await loadAllData();
     }
 
@@ -1672,7 +1846,7 @@
     }
     async function saveTask() {
       const title = $('tTitle').value.trim(); if (!title) return;
-      const { data } = await sb.from('tasks').insert({ firm_id: S.profile?.firm_id||null, title, matter_id: $('tMatter').value||null, due_date: $('tDue').value||null, priority: $('tPrio').value, status: 'Pendiente' }).select().single();
+      const { data } = await sb.from('tasks').insert({ firm_id: getActiveFirmId(), title, matter_id: $('tMatter').value||null, due_date: $('tDue').value||null, priority: $('tPrio').value, status: 'Pendiente' }).select().single();
       if (data) setTaskWait(data.id, $('tWait').value);
       closeModal('modalTask'); toast('Tarea creada'); await loadAllData();
     }
@@ -1690,7 +1864,7 @@
       if (!mid||!tpl) return;
       for (const s of tpl.steps) {
         const d=new Date(base); d.setDate(d.getDate()+s.days);
-        const { data } = await sb.from('tasks').insert({ firm_id: S.profile?.firm_id||null, matter_id: mid, title: s.title, due_date: d.toISOString().slice(0,10), priority: 'Alta', status: 'Pendiente' }).select().single();
+        const { data } = await sb.from('tasks').insert({ firm_id: getActiveFirmId(), matter_id: mid, title: s.title, due_date: d.toISOString().slice(0,10), priority: 'Alta', status: 'Pendiente' }).select().single();
         if (data) setTaskWait(data.id, s.wait);
       }
       closeModal('modalSop'); toast('Plantilla SOP aplicada'); await loadAllData();
@@ -1710,8 +1884,8 @@
     }
     async function createDeadlineAlert() {
       const due=$('dlResult').textContent, p=DEADLINE_PRESETS.find(x=>x.id===$('dlPreset').value), mid=$('dlMatter').value||null;
-      await sb.from('tasks').insert({ firm_id:S.profile?.firm_id||null, matter_id:mid, title:'VENCIMIENTO: '+p.name, due_date:due, priority:'Alta', status:'Pendiente' });
-      await sb.from('events').insert({ firm_id:S.profile?.firm_id||null, matter_id:mid, title:'Plazo: '+p.name, start_time:due+'T09:00:00' });
+      await sb.from('tasks').insert({ firm_id:getActiveFirmId(), matter_id:mid, title:'VENCIMIENTO: '+p.name, due_date:due, priority:'Alta', status:'Pendiente' });
+      await sb.from('events').insert({ firm_id:getActiveFirmId(), matter_id:mid, title:'Plazo: '+p.name, start_time:due+'T09:00:00' });
       closeModal('modalDeadline'); toast('Alerta creada'); await loadAllData();
     }
 
@@ -1722,11 +1896,11 @@
     }
     async function saveEvent() {
       const title=$('eTitle').value.trim(); if (!title) return;
-      await sb.from('events').insert({ firm_id:S.profile?.firm_id||null, title, matter_id:$('eMatter').value||null, start_time:$('eStart').value, location:$('eLoc').value.trim() });
+      await sb.from('events').insert({ firm_id:getActiveFirmId(), title, matter_id:$('eMatter').value||null, start_time:$('eStart').value, location:$('eLoc').value.trim() });
       closeModal('modalEvent'); toast('Evento guardado'); await loadAllData();
     }
 
-    // BILLING (CON TIEMPO, GASTOS, FACTURAS Y FONDOS RESTAURADOS)
+    // BILLING
     function setBillingTab(t) {
       currentBillingTab = t;
       document.querySelectorAll('#billingTabs .clio-tab').forEach((el, i) => {
@@ -1793,7 +1967,7 @@
     }
     async function saveTimeEntry() {
       const desc=$('tmDesc').value.trim(); if(!desc) return;
-      await sb.from('time_entries').insert({ firm_id:S.profile?.firm_id||null, matter_id:$('tmMatter').value||null, description:desc, hours:Number($('tmHours').value||1), rate:Number($('tmRate').value||5000) });
+      await sb.from('time_entries').insert({ firm_id:getActiveFirmId(), matter_id:$('tmMatter').value||null, description:desc, hours:Number($('tmHours').value||1), rate:Number($('tmRate').value||5000) });
       closeModal('modalTime'); toast('Tiempo registrado'); await loadAllData();
     }
     function openExpenseModal() {
@@ -1802,7 +1976,7 @@
     }
     async function saveExpense() {
       const desc=$('exDesc').value.trim(), amt=Number($('exAmt').value||0); if(!desc||amt<=0) return;
-      await sb.from('expenses').insert({ firm_id:S.profile?.firm_id||null, matter_id:$('exMatter').value||null, description:desc, amount:amt });
+      await sb.from('expenses').insert({ firm_id:getActiveFirmId(), matter_id:$('exMatter').value||null, description:desc, amount:amt });
       closeModal('modalExpense'); toast('Gasto registrado'); await loadAllData();
     }
     function sendWhatsAppReminder(mid) {
@@ -1826,7 +2000,7 @@
     }
     async function saveDocument() {
       const title=$('dName').value.trim(); if(!title) return;
-      await sb.from('documents').insert({ firm_id:S.profile?.firm_id||null, title, matter_id:$('dMatter').value||null, file_url:$('dUrl').value.trim() });
+      await sb.from('documents').insert({ firm_id:getActiveFirmId(), title, matter_id:$('dMatter').value||null, file_url:$('dUrl').value.trim() });
       closeModal('modalDoc'); toast('Documento vinculado'); await loadAllData();
     }
     function openTemplateModal(mid=null) {
@@ -1864,12 +2038,12 @@
         const {meta,clean}=parseMeta(m.notes); meta.ultima_actuacion=txt;
         await sb.from('matters').update({ notes: encodeMeta(clean, meta) }).eq('id', mid);
       }
-      await sb.from('communications').insert({ firm_id:S.profile?.firm_id||null, matter_id:mid, channel:'BITACORA', subject:'Actuación rápida', body:txt });
+      await sb.from('communications').insert({ firm_id:getActiveFirmId(), matter_id:mid, channel:'BITACORA', subject:'Actuación rápida', body:txt });
       logAudit('BITACORA_RAPIDA', `${m?.matter_number}: ${txt}`);
       closeModal('modalQuickLog'); toast('Actuación guardada'); await loadAllData();
     }
 
-    // SETTINGS: USERS, PERMISSIONS, ACCESS & DIAGNOSTICS (V0.9)
+    // SETTINGS: USERS, PERMISSIONS, ACCESS & DIAGNOSTICS
     function renderSettings() {
       const prefs = getFirmPrefs();
       const perms = getRolePermissions();
@@ -1963,13 +2137,11 @@
       try {
         const tempSb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
         const { data, error } = await tempSb.auth.signUp({
-          email, password, options: { data: { full_name, role, firm_id: S.profile?.firm_id || null } }
+          email, password, options: { data: { full_name, role, firm_id: getActiveFirmId() } }
         });
         if (error) throw error;
         if (data?.user?.id) {
-          await sb.from('profiles').upsert({
-            id: data.user.id, email, full_name, role, firm_id: S.profile?.firm_id || null
-          });
+          await sb.from('profiles').upsert({ id: data.user.id, email, full_name, role, firm_id: getActiveFirmId() });
         }
         logAudit('CREAR_USUARIO', `${email} (${role})`);
         closeModal('modalUser'); toast('Usuario creado exitosamente');
