@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<title>Castillo Legal OS - Cloud (V0.9.2)</title>
+<title>Castillo Legal OS - Cloud (V0.9.3)</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -96,6 +96,7 @@
     padding: 9px 15px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-primary:hover { background: var(--clio-blue-dark); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-secondary {
     background: #fff; color: var(--clio-text); border: 1px solid var(--clio-border);
     border-radius: 6px; padding: 8px 13px; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
@@ -442,7 +443,7 @@
       <div class="sb-logo">CL</div>
       <div>
         <div class="sb-title" id="sbFirmName">Castillo Law Firm</div>
-        <div class="sb-sub" id="sbRoleVer">Rol: admin · V0.9.2</div>
+        <div class="sb-sub" id="sbRoleVer">Rol: admin · V0.9.3</div>
       </div>
     </div>
     <nav class="sb-nav">
@@ -751,7 +752,7 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'V0.9.2';
+const APP_VERSION = 'V0.9.3';
 const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
 const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
 
@@ -900,6 +901,13 @@ const ALIASES = {
     type: ['type', 'tipo'],
     amount: ['amount', 'monto'],
     fund_date: ['fund_date', 'date', 'fecha']
+  },
+  profiles: {
+    id: ['id'],
+    email: ['email', 'correo'],
+    full_name: ['full_name', 'name', 'nombre'],
+    role: ['role', 'rol'],
+    firm_id: ['firm_id']
   }
 };
 
@@ -984,7 +992,7 @@ function toast(msg, isErr = false) {
   el.style.background = isErr ? '#b91c1c' : '#101d31';
   el.classList.add('on');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove('on'), 3200);
+  toast._t = setTimeout(() => el.classList.remove('on'), 3600);
 }
 function openModal(id) { document.getElementById(id).classList.add('on'); }
 function closeModal(id) { document.getElementById(id).classList.remove('on'); }
@@ -1013,6 +1021,28 @@ function saveContactMeta(key, meta) {
   const map = getContactMetaMap();
   map[String(key)] = { ...(map[String(key)] || {}), ...meta };
   localStorage.setItem('cl_contact_meta_v1', JSON.stringify(map));
+}
+function getTeamUsersLocal() {
+  try { return JSON.parse(localStorage.getItem('cl_team_users_v1') || '[]'); }
+  catch { return []; }
+}
+function saveTeamUserLocal(u) {
+  const list = getTeamUsersLocal();
+  const idx = list.findIndex(x => (x.email || '').toLowerCase() === (u.email || '').toLowerCase());
+  if (idx >= 0) list[idx] = { ...list[idx], ...u };
+  else list.push(u);
+  localStorage.setItem('cl_team_users_v1', JSON.stringify(list));
+}
+function getDisabledUsers() {
+  try { return JSON.parse(localStorage.getItem('cl_disabled_users') || '{}'); }
+  catch { return {}; }
+}
+function toggleDisableUser(email) {
+  if (!email) return;
+  const map = getDisabledUsers();
+  map[email.toLowerCase()] = !map[email.toLowerCase()];
+  localStorage.setItem('cl_disabled_users', JSON.stringify(map));
+  renderView();
 }
 function getBitacoraMap() {
   try { return JSON.parse(localStorage.getItem('cl_bitacora_v1') || '{}'); }
@@ -1076,7 +1106,7 @@ function inferColsFromLoaded(table) {
   const stateMap = {
     contacts: S.contacts, matters: S.matters, tasks: S.tasks, events: S.events,
     leads: S.leads, documents: S.documents, invoices: S.invoices,
-    time_entries: S.timeEntries, expenses: S.expenses, funds: S.funds
+    time_entries: S.timeEntries, expenses: S.expenses, funds: S.funds, profiles: S.profiles
   };
   const arr = stateMap[table] || [];
   if (arr.length) {
@@ -1246,6 +1276,12 @@ async function handleLogin(e) {
   const remember = document.getElementById('authRemember').checked;
   localStorage.setItem('cl_remember_session', remember ? '1' : '0');
 
+  if (getDisabledUsers()[email.toLowerCase()]) {
+    errEl.textContent = 'Este usuario está suspendido por el administrador.';
+    errEl.style.display = 'block';
+    return;
+  }
+
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) {
     errEl.textContent = error.message;
@@ -1329,8 +1365,8 @@ async function loadAllData() {
     document.getElementById('sbRoleVer').textContent = `Rol: ${role} · ${APP_VERSION}`;
     const email = S.user?.email || 'usuario@castillolaw.do';
     document.getElementById('sbUserEmail').textContent = email;
-    document.getElementById('tbUserName').textContent = myProf?.full_name || email.split('@')[0];
-    document.getElementById('tbAvatar').textContent = (myProf?.full_name || email)[0].toUpperCase();
+    document.getElementById('tbUserName').textContent = myProf?.full_name || myProf?.name || email.split('@')[0];
+    document.getElementById('tbAvatar').textContent = (myProf?.full_name || myProf?.name || email)[0].toUpperCase();
 
     S.contacts = contacts.map(normContact).sort((a,b) => a.full_name.localeCompare(b.full_name));
     S.matters = matters.map(normMatter).sort((a,b) => String(b.matter_number).localeCompare(String(a.matter_number)));
@@ -2754,6 +2790,24 @@ async function deleteDoc(id) {
 }
 
 /* ---------- 9. SETTINGS ---------- */
+function getMergedTeamUsers() {
+  const map = new Map();
+  S.profiles.forEach(p => {
+    const key = (p.email || p.id || '').toLowerCase();
+    map.set(key, {
+      id: p.id,
+      email: p.email || '',
+      full_name: p.full_name || p.name || p.email || 'Usuario',
+      role: p.role || 'abogado'
+    });
+  });
+  getTeamUsersLocal().forEach(u => {
+    const key = (u.email || u.id || '').toLowerCase();
+    if (key && !map.has(key)) map.set(key, u);
+  });
+  return Array.from(map.values());
+}
+
 function renderSettings(el) {
   const tab = S.subTab || 'general';
   const cfg = JSON.parse(localStorage.getItem('cl_firm_settings') || '{}');
@@ -2802,25 +2856,37 @@ function renderSettings(el) {
       </div>
     `;
   } else if (tab === 'users') {
+    const users = getMergedTeamUsers();
+    const disabledMap = getDisabledUsers();
     body.innerHTML = `
       <div class="card">
         <div class="card-head"><h3>Crear Nuevo Usuario del Equipo</h3></div>
         <div class="grid-2">
           <div class="field"><label>Nombre completo</label><input type="text" id="nuName" placeholder="Ej: Lic. Evelin Castillo" /></div>
-          <div class="field"><label>Correo</label><input type="email" id="nuEmail" /></div>
-          <div class="field"><label>Contraseña temporal</label><input type="password" id="nuPass" /></div>
-          <div class="field"><label>Rol</label><select id="nuRole"><option value="abogado">Abogado</option><option value="asistente">Asistente</option><option value="admin">Administrador</option></select></div>
+          <div class="field"><label>Correo *</label><input type="email" id="nuEmail" placeholder="usuario@castillolaw.do" /></div>
+          <div class="field"><label>Contraseña temporal * (mín. 6 caracteres)</label><input type="password" id="nuPass" placeholder="••••••" /></div>
+          <div class="field"><label>Rol</label><select id="nuRole"><option value="abogado">Abogado</option><option value="asistente">Asistente</option><option value="contador">Contador</option><option value="admin">Administrador</option></select></div>
         </div>
-        <button class="btn-primary" onclick="createTeamUser()">Crear Usuario</button>
+        <button class="btn-primary" id="btnCreateUser" onclick="createTeamUser()">Crear Usuario</button>
       </div>
       <div class="card">
-        <div class="card-head"><h3>Usuarios Registrados (${S.profiles.length})</h3></div>
-        ${S.profiles.map(p => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;">
-            <div><strong>${esc(p.full_name || p.email || 'Usuario')}</strong> <span class="pill pill-blue">${esc(p.role||'abogado')}</span></div>
-            <button class="k-btn" onclick="sendPasswordReset('${esc(p.email||'')}')">Enviar Reset</button>
-          </div>
-        `).join('') || '<p style="color:var(--clio-muted);">No hay perfiles cargados.</p>'}
+        <div class="card-head"><h3>Usuarios Registrados (${users.length})</h3></div>
+        ${users.map(p => {
+          const isDis = !!disabledMap[(p.email||'').toLowerCase()];
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #f1f5f9;">
+              <div>
+                <strong>${esc(p.full_name || p.email)}</strong>
+                ${p.full_name && p.email && p.full_name !== p.email ? `<span style="color:var(--clio-muted);font-size:12px;"> (${esc(p.email)})</span>` : ''}
+                <span class="pill ${isDis?'pill-danger':'pill-blue'}" style="margin-left:6px;">${isDis ? 'Suspendido' : esc(p.role||'abogado')}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="k-btn" onclick="sendPasswordReset('${esc(p.email||'')}')">Enviar Reset</button>
+                ${(p.email||'').toLowerCase() !== (S.user?.email||'').toLowerCase() ? `<button class="k-btn ${isDis?'':'del'}" onclick="toggleDisableUser('${esc(p.email||'')}')">${isDis?'Reactivar':'Suspender'}</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('') || '<p style="color:var(--clio-muted);">No hay perfiles cargados.</p>'}
       </div>
     `;
   } else {
@@ -2855,15 +2921,64 @@ async function createTeamUser() {
   const password = document.getElementById('nuPass').value;
   const role = document.getElementById('nuRole').value;
   if (!email || !password) return toast('Correo y contraseña requeridos', true);
+  if (password.length < 6) return toast('La contraseña debe tener al menos 6 caracteres', true);
 
-  const tempSb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
-  const { data, error } = await tempSb.auth.signUp({ email, password, options: { data: { full_name, role } } });
-  if (error) return toast('Error: ' + error.message, true);
-  if (data.user) {
-    await sb.from('profiles').upsert({ id: data.user.id, email, full_name, role, firm_id: S.firmId });
+  const btn = document.getElementById('btnCreateUser');
+  if (btn) { btn.disabled = true; btn.textContent = 'Creando...'; }
+
+  try {
+    const tempSb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await tempSb.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: full_name || email.split('@')[0], name: full_name || email.split('@')[0], role } }
+    });
+    if (error) return toast('Error creando usuario: ' + error.message, true);
+    if (!data?.user) return toast('No se recibió respuesta del usuario creado', true);
+
+    const profPayload = buildPayload('profiles', {
+      id: data.user.id,
+      email,
+      full_name: full_name || email.split('@')[0],
+      role,
+      firm_id: S.firmId
+    });
+    if (!profPayload.id) profPayload.id = data.user.id;
+
+    let profErr = null;
+    if (data.session) {
+      const r1 = await tempSb.from('profiles').upsert(profPayload);
+      profErr = r1.error;
+    }
+    if (!data.session || profErr) {
+      const r2 = await sb.from('profiles').upsert(profPayload);
+      profErr = r2.error;
+    }
+
+    saveTeamUserLocal({
+      id: data.user.id,
+      email,
+      full_name: full_name || email.split('@')[0],
+      role
+    });
+
+    document.getElementById('nuName').value = '';
+    document.getElementById('nuEmail').value = '';
+    document.getElementById('nuPass').value = '';
+
+    if (profErr) {
+      toast(`Usuario creado en Auth (${email}). Nota perfil: ${profErr.message}`);
+    } else if (!data.session) {
+      toast(`Usuario ${email} creado (pendiente confirmar correo en Supabase o iniciar sesión)`);
+    } else {
+      toast(`Usuario ${email} creado y listo para usar`);
+    }
+    await loadAllData();
+  } catch (err) {
+    toast('Error inesperado: ' + err.message, true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Crear Usuario'; }
   }
-  toast('Usuario creado correctamente');
-  await loadAllData();
 }
 
 async function sendPasswordReset(email) {
