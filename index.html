@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>Castillo Legal OS - Cloud (V0.9.1)</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>Castillo Legal OS - Cloud (V0.9.2)</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -36,6 +39,21 @@
   @media (max-width: 768px) {
     input, select, textarea { font-size: 16px !important; }
   }
+
+  /* UPDATE BANNER */
+  #updateBanner {
+    display: none;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    font-size: 13px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid #38bdf8;
+    z-index: 60;
+  }
+  #updateBanner.on { display: flex; }
 
   /* AUTH SCREEN */
   #authScreen {
@@ -355,7 +373,7 @@
   .modal-body { padding: 18px; overflow-y: auto; }
   .modal-foot {
     padding: 12px 18px; border-top: 1px solid var(--clio-border);
-    display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc;
+    display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; flex-wrap: wrap;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -424,7 +442,7 @@
       <div class="sb-logo">CL</div>
       <div>
         <div class="sb-title" id="sbFirmName">Castillo Law Firm</div>
-        <div class="sb-sub" id="sbRoleVer">Rol: admin · V0.9.1</div>
+        <div class="sb-sub" id="sbRoleVer">Rol: admin · V0.9.2</div>
       </div>
     </div>
     <nav class="sb-nav">
@@ -470,6 +488,14 @@
   </aside>
 
   <div class="main-wrap">
+    <div id="updateBanner">
+      <span id="updateBannerText">🚀 Hay una nueva versión disponible en GitHub.</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary btn-sm" onclick="forceAppUpdate()">Actualizar ahora</button>
+        <button class="btn-secondary btn-sm" style="background:transparent;color:#cbd5e1;border-color:#475569;" onclick="document.getElementById('updateBanner').classList.remove('on')">Después</button>
+      </div>
+    </div>
+
     <header id="topbar">
       <div class="tb-left">
         <button class="menu-btn" onclick="toggleSidebar()" title="Menú">☰</button>
@@ -480,7 +506,7 @@
         </div>
       </div>
       <div class="tb-right">
-        <button class="tb-icon-btn" onclick="syncAllData()" title="Sincronizar datos con Supabase">🔄</button>
+        <button class="tb-icon-btn" onclick="syncAllData()" title="Sincronizar datos y verificar actualizaciones">🔄</button>
         <button class="user-chip" onclick="goTo('settings', {tab:'users'})" title="Perfil y usuarios">
           <span class="user-av" id="tbAvatar">U</span>
           <span id="tbUserName">Usuario</span>
@@ -603,6 +629,7 @@
     </div>
     <div class="modal-body" id="m360Body"></div>
     <div class="modal-foot">
+      <button class="btn-secondary" id="m360ClientBtn" style="margin-right:auto;">👤 Abrir Cliente</button>
       <button class="btn-secondary" id="m360EditBtn">Editar Expediente</button>
       <button class="btn-primary" onclick="closeModal('modalMatter360')">Cerrar</button>
     </div>
@@ -724,7 +751,7 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'V0.9.1';
+const APP_VERSION = 'V0.9.2';
 const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
 const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
 
@@ -771,7 +798,9 @@ const S = {
   profiles: [],
   charts: {},
   isLoadingData: false,
-  isLoggingOut: false
+  isLoggingOut: false,
+  remoteVersion: null,
+  lastUpdateCheck: null
 };
 
 const ALIASES = {
@@ -873,6 +902,66 @@ const ALIASES = {
     fund_date: ['fund_date', 'date', 'fecha']
   }
 };
+
+/* ---------- AUTO-UPDATE GITHUB PAGES ---------- */
+function isAutoUpdateEnabled() {
+  return localStorage.getItem('cl_auto_update') !== '0';
+}
+function setAutoUpdateEnabled(val) {
+  localStorage.setItem('cl_auto_update', val ? '1' : '0');
+}
+
+async function checkForUpdates(manual = false) {
+  try {
+    if (window.location.protocol === 'file:') {
+      if (manual) toast('Modo archivo local: sube a GitHub para comprobar versiones.');
+      return;
+    }
+    const url = window.location.pathname + '?nocache=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) {
+      if (manual) toast('No se pudo consultar GitHub Pages', true);
+      return;
+    }
+    const html = await res.text();
+    const m = html.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+    S.lastUpdateCheck = new Date().toLocaleTimeString('es-DO');
+    if (m && m[1]) {
+      S.remoteVersion = m[1];
+      if (m[1] !== APP_VERSION) {
+        const b = document.getElementById('updateBanner');
+        const txt = document.getElementById('updateBannerText');
+        if (txt) txt.textContent = `🚀 Nueva versión ${m[1]} disponible en GitHub (actual: ${APP_VERSION}).`;
+        if (b) b.classList.add('on');
+        toast(`Nueva versión ${m[1]} disponible`);
+        if (isAutoUpdateEnabled() || manual) {
+          setTimeout(() => forceAppUpdate(m[1]), 1400);
+        }
+      } else if (manual) {
+        toast(`Ya estás en la última versión (${APP_VERSION})`);
+        if (S.view === 'settings') renderView();
+      }
+    }
+  } catch (err) {
+    if (manual) toast('Error verificando actualización: ' + err.message, true);
+  }
+}
+
+async function forceAppUpdate(ver = '') {
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch {}
+  const base = window.location.origin + window.location.pathname;
+  const tag = ver || S.remoteVersion || Date.now();
+  window.location.replace(`${base}?v=${encodeURIComponent(tag)}&t=${Date.now()}`);
+}
 
 /* ---------- HELPERS ---------- */
 function esc(s) {
@@ -1202,6 +1291,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   } else {
     showAuthScreen();
   }
+  setTimeout(() => checkForUpdates(false), 2500);
+  setInterval(() => checkForUpdates(false), 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForUpdates(false);
+  });
 });
 
 async function loadAllData() {
@@ -1265,6 +1359,7 @@ async function loadAllData() {
 async function syncAllData() {
   toast('Sincronizando con Supabase...');
   await loadAllData();
+  await checkForUpdates(false);
   toast('Datos actualizados');
 }
 
@@ -1303,6 +1398,19 @@ function clearGlobalSearch() {
   renderView();
 }
 
+function resolveClientForMatter(m) {
+  if (!m) return null;
+  if (m.client_id) {
+    const byId = S.contacts.find(c => String(c.id) === String(m.client_id));
+    if (byId) return byId;
+  }
+  if (m.client_name_cached) {
+    const byName = S.contacts.find(c => c.full_name.toLowerCase() === m.client_name_cached.toLowerCase());
+    if (byName) return byName;
+  }
+  return null;
+}
+
 function getContactName(clientId, fallback = '') {
   if (!clientId) return fallback || 'Sin cliente';
   const c = S.contacts.find(x => String(x.id) === String(clientId));
@@ -1312,6 +1420,19 @@ function getMatterCode(matterId) {
   if (!matterId) return '';
   const m = S.matters.find(x => String(x.id) === String(matterId));
   return m ? m.matter_number : '';
+}
+
+function openClientFromMatter(matterId) {
+  const m = S.matters.find(x => String(x.id) === String(matterId));
+  const c = resolveClientForMatter(m);
+  closeModal('modalMatter360');
+  if (c) {
+    openContactModal(c.id);
+  } else {
+    openContactModal('');
+    if (m?.client_name_cached) document.getElementById('cName').value = m.client_name_cached;
+    toast('Cliente no vinculado aún; puedes crearlo o editarlo aquí.');
+  }
 }
 
 /* ---------- RENDER ROUTER ---------- */
@@ -1773,8 +1894,12 @@ async function deleteMatter(id) {
 function openMatter360(id, tab = 'resumen') {
   const m = S.matters.find(x => String(x.id) === String(id));
   if (!m) return;
-  document.getElementById('m360Title').textContent = `${m.matter_number} · ${getContactName(m.client_id, m.client_name_cached)}`;
+  const clientObj = resolveClientForMatter(m);
+  const clientLabel = clientObj ? clientObj.full_name : getContactName(m.client_id, m.client_name_cached);
+
+  document.getElementById('m360Title').textContent = `${m.matter_number} · ${clientLabel}`;
   document.getElementById('m360Sub').textContent = `${m.practice_area} · ${STAGES.find(s=>s.id===m.stage)?.label || 'Admisión'}`;
+  document.getElementById('m360ClientBtn').onclick = () => openClientFromMatter(m.id);
   document.getElementById('m360EditBtn').onclick = () => { closeModal('modalMatter360'); openMatterModal(m.id); };
 
   const mTasks = S.tasks.filter(t => String(t.matter_id) === String(m.id));
@@ -1795,7 +1920,21 @@ function openMatter360(id, tab = 'resumen') {
 
   const tc = document.getElementById('m360TabContent');
   if (tab === 'resumen') {
+    const digits = String(clientObj?.phone || '').replace(/\D/g, '');
+    const wa = digits ? `https://wa.me/${digits.length===10?'1'+digits:digits}` : '';
     tc.innerHTML = `
+      <div style="background:#f0f7ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+          <span style="font-size:11px;font-weight:700;color:var(--clio-muted);text-transform:uppercase;">Cliente vinculado</span><br>
+          <button class="link-btn" style="font-size:14px;" onclick="openClientFromMatter('${m.id}')">👤 ${esc(clientLabel)} ↗</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${clientObj?.phone ? `<a class="k-btn" style="text-decoration:none;" href="tel:${esc(clientObj.phone)}">📞 ${esc(clientObj.phone)}</a>` : ''}
+          ${wa ? `<a class="k-btn" style="text-decoration:none;" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+          ${clientObj?.email ? `<a class="k-btn" style="text-decoration:none;" href="mailto:${esc(clientObj.email)}">✉️ Correo</a>` : ''}
+          <button class="btn-primary btn-xs" onclick="openClientFromMatter('${m.id}')">Ver Ficha Cliente</button>
+        </div>
+      </div>
       <div class="grid-2">
         <div><strong>Asunto:</strong><br>${esc(m.title)}</div>
         <div><strong>Tribunal / Institución:</strong><br>${esc(m.court || 'No especificado')}</div>
@@ -2621,7 +2760,7 @@ function renderSettings(el) {
 
   el.innerHTML = `
     <div class="page-head">
-      <div><h2>Configuración</h2><p>Parámetros del despacho, usuarios, permisos y diagnóstico</p></div>
+      <div><h2>Configuración</h2><p>Parámetros del despacho, actualizaciones, usuarios y diagnóstico</p></div>
     </div>
     <div class="clio-tabs">
       <button class="clio-tab ${tab==='general'?'active':''}" onclick="S.subTab='general';renderView()">General del Despacho</button>
@@ -2634,12 +2773,32 @@ function renderSettings(el) {
   const body = document.getElementById('settingsBody');
   if (tab === 'general') {
     body.innerHTML = `
-      <div class="card" style="max-width:600px;">
+      <div class="card" style="max-width:620px;">
+        <div class="card-head"><h3>Datos del Despacho</h3></div>
         <div class="field"><label>Nombre del Despacho</label><input type="text" id="cfgName" value="${esc(cfg.name || 'Castillo Law Firm')}" /></div>
         <div class="field"><label>RNC / Identificación</label><input type="text" id="cfgRnc" value="${esc(cfg.rnc || '')}" /></div>
         <div class="field"><label>Teléfono Principal</label><input type="text" id="cfgPhone" value="${esc(cfg.phone || '')}" /></div>
         <div class="field"><label>Dirección</label><input type="text" id="cfgAddr" value="${esc(cfg.addr || 'Santo Domingo, RD')}" /></div>
         <button class="btn-primary" onclick="saveFirmSettings()">Guardar Configuración</button>
+      </div>
+
+      <div class="card" style="max-width:620px;">
+        <div class="card-head">
+          <h3>🚀 Actualizaciones del Sistema (GitHub Pages)</h3>
+          <span class="pill pill-blue">${APP_VERSION}</span>
+        </div>
+        <p style="font-size:12.5px;color:var(--clio-muted);margin-bottom:12px;">
+          Última comprobación: <strong>${esc(S.lastUpdateCheck || 'Recién iniciada')}</strong>
+          ${S.remoteVersion ? ` · Versión en GitHub: <strong>${esc(S.remoteVersion)}</strong>` : ''}
+        </p>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+          <input type="checkbox" id="cfgAutoUpd" ${isAutoUpdateEnabled()?'checked':''} onchange="setAutoUpdateEnabled(this.checked);toast(this.checked?'Actualización automática activada':'Actualización automática desactivada')" />
+          <label for="cfgAutoUpd" style="font-weight:500;">Actualizar automáticamente cuando se suba una nueva versión a GitHub</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="checkForUpdates(true)">🔄 Buscar y Actualizar Ahora</button>
+          <button class="btn-secondary" onclick="forceAppUpdate()">Forzar Recarga Limpia</button>
+        </div>
       </div>
     `;
   } else if (tab === 'users') {
