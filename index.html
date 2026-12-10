@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Castillo Legal OS - Cloud V0.1</title>
-<meta name="theme-color" content="#101d31">
+<title>Castillo Legal OS - Cloud V0.2</title>
+<meta name="theme-color" content="#0070e0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <style>
-:root{--navy-950:#0b1729;--navy-900:#101d31;--navy-800:#1d3350;--blue:#0070e0;--blue-h:#005bc2;--blue-l:#e7f1fc;--blue-t:#f2f7fe;--bg:#f5f7fa;--surf:#fff;--surf2:#fafbfd;--bd:#dfe4ec;--bd2:#c9d1dc;--tx:#1a2533;--tx2:#5a6678;--tx3:#8993a4;--red:#d93025;--red-bg:#fce8e6;--red-bd:#f3c4c0;--amb:#b06000;--amb-bg:#fef6e3;--amb-bd:#f0d69a;--grn:#188038;--grn-bg:#e6f4ea;--grn-bd:#b7e0c1;--purp:#6e3ff3;--purp-bg:#f1ecfe;--r:5px;--rm:8px;--rl:12px;--sh1:0 1px 2px rgba(15,27,45,.04);--sh2:0 4px 12px rgba(15,27,45,.10);--sh3:0 12px 32px rgba(15,27,45,.16)}
+:root{--navy-950:#0a1526;--navy-900:#101d31;--navy-800:#1b314e;--blue:#0070e0;--blue-h:#005bc2;--blue-l:#e8f2fc;--blue-t:#f4f8fe;--bg:#f4f6f9;--surf:#fff;--surf2:#fafbfd;--bd:#dfe4ec;--bd2:#c9d1dc;--tx:#1a2533;--tx2:#5a6678;--tx3:#8993a4;--red:#d93025;--red-bg:#fce8e6;--red-bd:#f3c4c0;--amb:#d97706;--amb-bg:#fef6e3;--amb-bd:#f0d69a;--grn:#188038;--grn-bg:#e6f4ea;--grn-bd:#b7e0c1;--purp:#6e3ff3;--purp-bg:#f1ecfe;--r:5px;--rm:8px;--rl:12px;--sh1:0 1px 2px rgba(15,27,45,.05);--sh2:0 4px 12px rgba(15,27,45,.10);--sh3:0 12px 32px rgba(15,27,45,.16)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;max-width:100%;overflow-x:hidden}
 body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
-.auth{position:fixed;inset:0;background:linear-gradient(135deg,#0b1729,#101d31 60%,#0a2239);display:none;place-items:center;padding:20px;z-index:900}
+.auth{position:fixed;inset:0;background:linear-gradient(135deg,#0b1729,#101d31 55%,#004999);display:none;place-items:center;padding:20px;z-index:900}
 .auth.on{display:grid}
 .auth-c{background:#fff;border-radius:var(--rl);padding:32px;width:100%;max-width:400px;box-shadow:var(--sh3);text-align:center}
 .auth-c h1{font-size:20px;font-weight:700;color:var(--navy-900);letter-spacing:-.3px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:10px}
-.auth-c h1::before{content:"CL";width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#0070e0,#00a3e0);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
+.auth-c h1::before{content:"CL";width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#0070e0,#0099ff);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}
 .auth-c p{font-size:12.5px;color:var(--tx2);margin-bottom:18px}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:var(--rm);margin-bottom:16px}
 .auth-tab{border:none;background:transparent;padding:8px 10px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--tx2);cursor:pointer;transition:.15s}
@@ -31,8 +31,8 @@ button,input,select,textarea{font-family:inherit}
 .auth-f{margin-top:16px;font-size:11.5px;color:var(--tx3);text-align:center}
 .app{display:none;min-height:100vh}
 .app.on{display:flex}
-.sb{width:236px;background:var(--navy-900);color:#fff;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;z-index:40}
-.brand{height:56px;padding:0 16px;background:var(--navy-950);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb{width:232px;background:var(--navy-900);color:#fff;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;z-index:40}
+.brand{height:54px;padding:0 16px;background:var(--navy-950);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.06)}
 .brand-l{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#0070e0,#00a3e0);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
 .brand-m strong{display:block;font-size:13.5px;font-weight:700;line-height:1.15}
 .brand-m span{display:block;font-size:10px;color:#7d94ad;margin-top:1px}
@@ -41,25 +41,30 @@ button,input,select,textarea{font-family:inherit}
 .nav-i{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;margin-bottom:1px;background:transparent;border:none;border-radius:6px;color:#bfcfe1;font-size:12.5px;font-weight:500;cursor:pointer;transition:.12s;position:relative;text-align:left;flex-shrink:0}
 .nav-l{display:flex;align-items:center;gap:9px;min-width:0}
 .nav-i svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
-.nav-i:hover{background:rgba(255,255,255,.05);color:#fff}
-.nav-i.on{background:rgba(0,112,224,.18);color:#fff;font-weight:600}
-.nav-i.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--blue);border-radius:0 2px 2px 0}
-.nav-b{background:rgba(255,255,255,.12);color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;min-width:20px;text-align:center}
-.nav-i.on .nav-b{background:rgba(255,255,255,.22)}
+.nav-i:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-i.on{background:rgba(0,112,224,.22);color:#fff;font-weight:600}
+.nav-i.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:#3898ff;border-radius:0 2px 2px 0}
+.nav-b{background:rgba(255,255,255,.14);color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;min-width:20px;text-align:center}
+.nav-i.on .nav-b{background:rgba(255,255,255,.25)}
 .sb-b{padding:12px 14px;border-top:1px solid rgba(255,255,255,.06);background:var(--navy-950);font-size:11px;color:#7d94ad}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.top{height:56px;background:var(--surf);border-bottom:1px solid var(--bd);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:30}
-.sbox{position:relative;flex:1;max-width:420px}
-.sbox input{width:100%;padding:6px 12px 6px 32px;border-radius:6px;border:1px solid var(--bd);background:var(--surf2);font-size:12.5px}
-.sbox input:focus{outline:none;background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,112,224,.12)}
-.sbox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--tx3);fill:none;stroke-width:2}
+/* BARRA SUPERIOR ESTILO CLIO MANAGE */
+.top{height:54px;background:linear-gradient(90deg,#0068d6,#0078ec);color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 6px rgba(0,55,120,.15)}
+.sbox{position:relative;flex:1;max-width:440px}
+.sbox input{width:100%;padding:6px 12px 6px 32px;border-radius:6px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.18);color:#fff;font-size:12.5px}
+.sbox input::placeholder{color:rgba(255,255,255,.78)}
+.sbox input:focus{outline:none;background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.5);box-shadow:none}
+.sbox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:rgba(255,255,255,.8);fill:none;stroke-width:2}
 .top-r{display:flex;align-items:center;gap:8px}
-.upill{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border:1px solid var(--bd);border-radius:999px;background:#fff;cursor:pointer;text-align:left}
-.uav{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
-.upill .name{font-size:12px;font-weight:600;line-height:1.1}
-.upill small{font-size:10px;color:var(--tx3);display:block}
+.top-r .btn-sync{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.top-r .btn-sync:hover{background:rgba(255,255,255,.25)}
+.upill{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 4px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;text-align:left}
+.upill:hover{background:rgba(255,255,255,.22)}
+.uav{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:12px}
+.upill .name{font-size:12px;font-weight:600;line-height:1.1;color:#fff}
+.upill small{font-size:10px;color:rgba(255,255,255,.82);display:block}
 .umenu-wrap{position:relative}
-.umenu{position:absolute;right:0;top:calc(100% + 6px);width:230px;background:#fff;border:1px solid var(--bd);border-radius:var(--rm);box-shadow:var(--sh3);padding:6px;display:none;z-index:200}
+.umenu{position:absolute;right:0;top:calc(100% + 6px);width:230px;background:#fff;border:1px solid var(--bd);border-radius:var(--rm);box-shadow:var(--sh3);padding:6px;display:none;z-index:200;color:var(--tx)}
 .umenu.on{display:block}
 .umenu-h{padding:8px 10px;border-bottom:1px solid var(--bd);margin-bottom:4px}
 .umenu-h strong{display:block;font-size:12.5px;color:var(--navy-900)}
@@ -78,7 +83,7 @@ button,input,select,textarea{font-family:inherit}
 .btn-sm{padding:3px 8px;font-size:11.5px;height:24px}
 .view{display:none;padding:20px 24px;max-width:1500px;width:100%;margin:0 auto}
 .view.on{display:block}
-.ph{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px}
 .ph h2{font-size:19px;font-weight:700;color:var(--navy-900);letter-spacing:-.3px}
 .ph p{font-size:12.5px;color:var(--tx2);margin-top:2px}
 .ph-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -92,7 +97,7 @@ button,input,select,textarea{font-family:inherit}
 .kpi-v{font-size:22px;font-weight:800;color:var(--navy-900);margin:5px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .kpi-s{font-size:11.5px;color:var(--tx2)}
 .card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm);box-shadow:var(--sh1);overflow:hidden;margin-bottom:16px}
-.card-h{padding:12px 16px;border-bottom:1px solid var(--bd);background:var(--surf2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:46px}
+.card-h{padding:11px 16px;border-bottom:1px solid var(--bd);background:var(--surf2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
 .card-h h3{font-size:13px;font-weight:700;color:var(--navy-900)}
 .card-b{padding:14px 16px}
 .tw{overflow-x:auto}
@@ -101,6 +106,7 @@ th{padding:9px 14px;background:var(--surf2);font-size:10.5px;font-weight:700;tex
 td{padding:10px 14px;border-bottom:1px solid var(--bd);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:var(--blue-t)}
+tr.click-row{cursor:pointer}
 .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;line-height:1.5}
 .pill-b{background:var(--blue-l);color:var(--blue)}
@@ -119,6 +125,30 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .tabs{display:inline-flex;gap:4px;background:#eef2f7;padding:3px;border-radius:6px;margin-bottom:14px}
 .tab{border:none;background:transparent;padding:6px 12px;border-radius:4px;font-size:12px;font-weight:600;color:var(--tx2);cursor:pointer}
 .tab.on{background:#fff;color:var(--navy-900);box-shadow:var(--sh1)}
+/* SUB-PESTAÑAS ESTILO CLIO MATTER DASHBOARD */
+.clio-tabs{display:flex;gap:2px;border-bottom:2px solid var(--bd);margin-bottom:18px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#fff;padding:0 12px;border-radius:var(--rm) var(--rm) 0 0;border:1px solid var(--bd);border-bottom-width:2px}
+.clio-tabs::-webkit-scrollbar{display:none}
+.clio-tab{border:none;background:transparent;padding:11px 14px;font-size:12.5px;font-weight:600;color:var(--tx2);cursor:pointer;position:relative;white-space:nowrap;flex-shrink:0}
+.clio-tab:hover{color:var(--blue)}
+.clio-tab.on{color:var(--blue)}
+.clio-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2.5px;background:var(--blue)}
+.md-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.clio-fin-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.clio-fin-box{background:var(--surf2);border:1px solid var(--bd);border-radius:var(--r);padding:12px;border-top:3px solid var(--blue)}
+.clio-fin-box.amb{border-top-color:var(--amb)}
+.clio-fin-box.grn{border-top-color:var(--grn)}
+.clio-fin-box small{display:block;font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.3px}
+.clio-fin-box strong{display:block;font-size:18px;font-weight:800;color:var(--navy-900);margin-top:4px;font-variant-numeric:tabular-nums}
+.clio-kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;padding:6px 0;border-bottom:1px solid #f0f3f7;font-size:12.5px}
+.clio-kv:last-child{border-bottom:none}
+.clio-kv span{color:var(--tx2);font-weight:600}
+.clio-tl{position:relative;padding-left:18px}
+.clio-tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--bd)}
+.clio-tl-item{position:relative;padding-bottom:14px}
+.clio-tl-item:last-child{padding-bottom:0}
+.clio-tl-dot{position:absolute;left:-18px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px var(--blue)}
+.clio-tl-dot.sys{background:var(--tx3);box-shadow:0 0 0 1px var(--tx3)}
+.clio-tl-dot.ok{background:var(--grn);box-shadow:0 0 0 1px var(--grn)}
 .mbg{position:fixed;inset:0;background:rgba(8,17,32,.55);display:none;place-items:center;padding:16px;z-index:120;backdrop-filter:blur(2px)}
 .mbg.on{display:grid}
 .mbox{background:#fff;border-radius:var(--rl);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh3)}
@@ -129,11 +159,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .mb{padding:16px 18px}
 .mf{padding:11px 18px;border-top:1px solid var(--bd);background:var(--surf2);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;border-radius:0 0 var(--rl) var(--rl)}
 .kb{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
-.kc{background:#eef2f7;border-radius:var(--rm);padding:8px;min-height:420px;display:flex;flex-direction:column;gap:8px;border:2px dashed transparent}
+.kc{background:#e9eef5;border-radius:var(--rm);padding:8px;min-height:420px;display:flex;flex-direction:column;gap:8px;border:2px dashed transparent}
 .kc.over{background:var(--blue-l);border-color:var(--blue)}
 .kc-h{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:11px;font-weight:700;color:var(--navy-900);text-transform:uppercase}
-.kcard{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:10px 11px;box-shadow:var(--sh1);cursor:grab;position:relative}
-.kcard:hover{border-color:var(--blue);box-shadow:var(--sh1)}
+.kcard{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:10px 11px;box-shadow:var(--sh1);cursor:pointer;position:relative;transition:.12s}
+.kcard:hover{border-color:var(--blue);box-shadow:var(--sh2)}
 .kcard strong{display:block;color:var(--blue);font-size:12px;margin-bottom:2px}
 .kcard .kc-cl{font-weight:600;font-size:12.5px;margin-bottom:4px}
 .kcard .kc-d{font-size:11.5px;color:var(--tx2)}
@@ -177,7 +207,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kpi{padding:10px 12px}
   .kpi-v{font-size:17px}
-  .g2,.g3,.dash-grid{grid-template-columns:1fr!important}
+  .g2,.g3,.dash-grid,.md-grid,.clio-fin-row{grid-template-columns:1fr!important}
+  .clio-kv{grid-template-columns:1fr;gap:2px}
   .kb{grid-template-columns:repeat(5,80vw);-webkit-overflow-scrolling:touch}
   input[type=text],input[type=date],input[type=time],input[type=number],input[type=email],input[type=tel],input[type=password],input[type=search],select,textarea,.sbox input{font-size:16px!important}
 }
@@ -216,7 +247,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       </label>
       <button type="submit" class="btn btn-p" id="authSubmitBtn" style="width:100%;height:40px;font-size:13.5px;margin-top:4px">Iniciar sesión</button>
     </form>
-    <div class="auth-f" id="authVersionFoot">Castillo Legal OS · V0.1 — Acceso seguro mediante Supabase Auth.</div>
+    <div class="auth-f" id="authVersionFoot">Castillo Legal OS · V0.2 — Acceso seguro mediante Supabase Auth.</div>
   </div>
 </div>
 
@@ -225,7 +256,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <aside class="sb">
     <div class="brand">
       <div class="brand-l">CL</div>
-      <div class="brand-m"><strong id="firmNameSide">Castillo Legal</strong><span id="userRoleDisplay">Cloud Edition · V0.1</span></div>
+      <div class="brand-m"><strong id="firmNameSide">Castillo Legal</strong><span id="userRoleDisplay">Cloud Edition · V0.2</span></div>
     </div>
     <div class="nav">
       <div class="nav-g">Operación</div>
@@ -248,7 +279,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div class="sb-b">
       <div><strong id="firmNameSide2">Castillo Law Firm</strong></div>
       <div id="sideDate" style="color:#7dd3fc;margin-top:2px"></div>
-      <div id="sideVersion" style="color:#9fb4ca;margin-top:2px;font-weight:600">Versión V0.1</div>
+      <div id="sideVersion" style="color:#9fb4ca;margin-top:2px;font-weight:600">Versión V0.2</div>
       <button type="button" class="btn" style="width:100%;margin-top:8px;background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.12);font-size:11px" onclick="event.stopPropagation();doLogout()">Cerrar sesión</button>
     </div>
   </aside>
@@ -260,7 +291,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <input type="text" id="globalSearch" placeholder="Buscar expedientes, contactos, tareas..." oninput="globalSearch(this.value)">
       </div>
       <div class="top-r">
-        <button type="button" class="btn btn-sm" id="syncNowBtn" onclick="manualSync()" title="Sincronizar con Supabase">🔄</button>
+        <button type="button" class="btn btn-sm btn-sync" id="syncNowBtn" onclick="manualSync()" title="Sincronizar con Supabase">🔄</button>
         <div class="umenu-wrap" id="userMenuWrap">
           <button type="button" class="upill" onclick="toggleUserMenu(event)">
             <div class="uav" id="uAvatar">?</div>
@@ -341,7 +372,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <!-- 4. EXPEDIENTES -->
     <section class="view" id="v-matters">
       <div class="ph">
-        <div><h2>Expedientes</h2><p>Kanban por etapas y vista detallada</p></div>
+        <div><h2>Expedientes</h2><p>Haz clic en cualquier expediente para abrir su ficha completa estilo Clio</p></div>
         <div class="ph-a">
           <div class="tabs" style="margin:0">
             <button type="button" class="tab on" id="mViewKanbanBtn" onclick="setMatterView('kanban')">Kanban</button>
@@ -356,6 +387,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <tbody id="mattersTableBody"></tbody>
       </table></div></div>
     </section>
+
+    <!-- 4B. FICHA 360° DEL EXPEDIENTE (ESTILO CLIO MANAGE) -->
+    <section class="view" id="v-matter-detail"></section>
 
     <!-- 5. TAREAS -->
     <section class="view" id="v-tasks">
@@ -473,8 +507,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <!-- 12. CONFIGURACIÓN -->
     <section class="view" id="v-settings">
       <div class="ph">
-        <div><h2>Configuración</h2><p id="settingsSub">Versión V0.1 · Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div>
-        <div class="ph-a"><span class="pill pill-b" id="settingsVerPill">V0.1</span><button type="button" class="btn btn-s" onclick="forceAppUpdate()">🔄 Actualizar sistema</button></div>
+        <div><h2>Configuración</h2><p id="settingsSub">Versión V0.2 · Despacho, conexión Supabase, usuarios, permisos e importador maestro</p></div>
+        <div class="ph-a"><span class="pill pill-b" id="settingsVerPill">V0.2</span><button type="button" class="btn btn-s" onclick="forceAppUpdate()">🔄 Actualizar sistema</button></div>
       </div>
       <div class="tabs" style="flex-wrap:wrap">
         <button type="button" class="tab on" id="stTabFirm" onclick="setSettingsTab('firm')">Despacho</button>
@@ -638,7 +672,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 /* ==========================================================
    VERSIÓN Y CONFIGURACIÓN DE SUPABASE
    ========================================================== */
-const APP_VERSION = 'V0.1';
+const APP_VERSION = 'V0.2';
 const DEFAULT_SUPABASE_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
 function getStoredSupa() {
@@ -693,6 +727,8 @@ let currentProfile = null;
 let authMode = 'login';
 let matterViewMode = 'kanban';
 let timeTabMode = 'time';
+let currentMatterId = null;
+let currentMatterSubtab = 'overview';
 let isLoadingData = false;
 let isLoggingOut = false;
 let lastLoadAt = 0;
@@ -775,6 +811,7 @@ function resetToAuthScreen(prefillEmail = '') {
   currentSession = null;
   currentFirmId = null;
   currentProfile = null;
+  currentMatterId = null;
   isLoadingData = false;
   resetDB();
   stopRealtimeSync();
@@ -1071,7 +1108,8 @@ function go(view, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   target.classList.add('on');
   document.querySelectorAll('.nav-i').forEach(b => b.classList.remove('on'));
-  if (btn) btn.classList.add('on');
+  const navBtn = btn || document.querySelector(`[data-view="${view === 'matter-detail' ? 'matters' : view}"]`);
+  if (navBtn) navBtn.classList.add('on');
   renderAll();
 }
 
@@ -1081,6 +1119,9 @@ function renderAll() {
   renderCalendar(q);
   renderLeads(q);
   renderMatters(q);
+  if (currentMatterId && document.getElementById('v-matter-detail')?.classList.contains('on')) {
+    renderMatterDetail();
+  }
   renderTasks(q);
   renderTimeAndExpenses();
   renderContacts(q);
@@ -1109,7 +1150,7 @@ function globalSearch(val) {
     <div class="card-h"><h3>Resultados para "${esc(val.trim())}" (${total})</h3><button type="button" class="btn btn-sm" onclick="document.getElementById('globalSearch').value='';globalSearch('')">Limpiar</button></div>
     <div class="card-b">
       ${total ? [
-        ...mHits.map(m => `<div class="drow click" onclick="openMatterModal('${m.id}')"><div><strong>${esc(m.code)}</strong> · ${esc(contactName(m.clientId))}</div><span class="pill pill-b">Expediente</span></div>`),
+        ...mHits.map(m => `<div class="drow click" onclick="openMatterDetail('${m.id}')"><div><strong>${esc(m.code)}</strong> · ${esc(contactName(m.clientId))}</div><span class="pill pill-b">Expediente</span></div>`),
         ...cHits.map(c => `<div class="drow click" onclick="openContactModal('${c.id}')"><div><strong>${esc(c.name)}</strong> · ${esc(c.idNum||'')}</div><span class="pill pill-g">Contacto</span></div>`),
         ...tHits.map(t => `<div class="drow click" onclick="openTaskModal('${t.id}')"><div><strong>${esc(t.title)}</strong></div><span class="pill pill-a">Tarea</span></div>`)
       ].join('') : '<div class="empty" style="padding:10px">Sin coincidencias.</div>'}
@@ -1179,7 +1220,7 @@ function renderCalendar(filter = '') {
       <td><strong>${fmtDate(e.date)}</strong><br><small style="color:var(--tx2)">${esc(e.time || 'Todo el día')}</small></td>
       <td><strong>${esc(e.title)}</strong></td>
       <td><span class="pill ${e.type==='Plazo procesal'?'pill-r':e.type==='Audiencia'?'pill-a':'pill-b'}">${esc(e.type || 'Evento')}</span></td>
-      <td>${esc(matterName(e.matter_id))}</td>
+      <td>${e.matter_id ? `<a href="javascript:void(0)" style="color:var(--blue);font-weight:600;text-decoration:none" onclick="openMatterDetail('${e.matter_id}')">${esc(matterName(e.matter_id))}</a>` : '—'}</td>
       <td>${esc(e.location || '—')}</td>
       <td>
         <button type="button" class="btn btn-sm" onclick="openEventModal('${e.id}')">Editar</button>
@@ -1189,8 +1230,9 @@ function renderCalendar(filter = '') {
   `).join('') || '<tr><td colspan="6"><div class="empty">No hay eventos o plazos registrados.</div></td></tr>';
 }
 
-function openEventModal(id = '') {
+function openEventModal(id = '', defaultMatterId = '') {
   const ev = id ? DB.events.find(x => x.id === id) : null;
+  const selMatter = ev?.matter_id || defaultMatterId || '';
   openModal(`
     <div class="mbox">
       <div class="mh"><h3>${id ? 'Editar' : 'Nuevo'} Evento / Plazo</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
@@ -1202,7 +1244,7 @@ function openEventModal(id = '') {
           <div class="fg"><label>Tipo</label><select id="evType">${['Audiencia','Plazo procesal','Reunión','Vencimiento'].map(t=>`<option ${ev?.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
         </div>
         <div class="g2">
-          <div class="fg"><label>Expediente</label><select id="evMatter"><option value="">Sin expediente</option>${DB.matters.map(m=>`<option value="${m.id}" ${ev?.matter_id===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
+          <div class="fg"><label>Expediente</label><select id="evMatter"><option value="">Sin expediente</option>${DB.matters.map(m=>`<option value="${m.id}" ${selMatter===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
           <div class="fg"><label>Tribunal / Lugar</label><input id="evLoc" value="${esc(ev?.location || '')}"></div>
         </div>
       </div>
@@ -1318,7 +1360,7 @@ async function convertLead(id) {
 }
 
 /* ==========================================================
-   4. EXPEDIENTES (KANBAN 5 ETAPAS + TABLA)
+   4. EXPEDIENTES (KANBAN 5 ETAPAS + TABLA + FICHA 360° CLIO)
    ========================================================== */
 function setMatterView(mode) {
   matterViewMode = mode;
@@ -1341,15 +1383,16 @@ function renderMatters(filter = '') {
         <div class="kc" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="this.classList.remove('over');handleMatterDrop(event,'${stage}')">
           <div class="kc-h"><span>${esc(stage)}</span><span class="pill pill-x">${items.length}</span></div>
           ${items.map(m => `
-            <div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${m.id}')">
+            <div class="kcard" draggable="true" onclick="openMatterDetail('${m.id}')" ondragstart="event.dataTransfer.setData('text/plain','${m.id}')">
               <strong>${esc(m.code)}</strong>
               <div class="kc-cl">${esc(contactName(m.clientId))}</div>
               <div class="kc-d">${esc(m.description || 'Sin descripción')}</div>
               <div class="kc-f"><span>${esc(m.practice)}</span><span>${fmtDate(m.openDate)}</span></div>
-              <div class="kacts">
+              <div class="kacts" onclick="event.stopPropagation()">
                 ${idx > 0 ? `<button type="button" class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx-1]}')">←</button>` : ''}
                 ${idx < STAGES.length - 1 ? `<button type="button" class="kbtn" onclick="moveMatterStage('${m.id}','${STAGES[idx+1]}')">→</button>` : ''}
-                <button type="button" class="kbtn" onclick="openMatterLog('${m.id}')">Bitácora</button><button type="button" class="kbtn" onclick="openMatterModal('${m.id}')">Editar</button>
+                <button type="button" class="kbtn" onclick="openMatterDetail('${m.id}','movements')">Bitácora</button>
+                <button type="button" class="kbtn" onclick="openMatterModal('${m.id}')">Editar</button>
                 ${can('deleteMatter') ? `<button type="button" class="kbtn" style="color:var(--red)" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
               </div>
             </div>
@@ -1361,20 +1404,328 @@ function renderMatters(filter = '') {
 
   if (tb) {
     tb.innerHTML = list.map(m => `
-      <tr>
-        <td><strong>${esc(m.code)}</strong></td>
+      <tr class="click-row" onclick="openMatterDetail('${m.id}')">
+        <td><strong style="color:var(--blue)">${esc(m.code)}</strong></td>
         <td>${esc(m.caseNumber || '—')}</td>
         <td>${esc(contactName(m.clientId))}</td>
         <td>${esc(m.practice)}</td>
         <td><span class="pill pill-b">${esc(m.stage || 'Admisión')}</span></td>
         <td><span class="pill ${m.priority==='Alta'?'pill-r':m.priority==='Media'?'pill-a':'pill-x'}">${esc(m.priority || 'Media')}</span></td>
-        <td>
-          <button type="button" class="btn btn-sm" onclick="openMatterLog('${m.id}')">Bitácora</button><button type="button" class="btn btn-sm" onclick="openMatterModal('${m.id}')">Editar</button>
+        <td onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-sm" onclick="openMatterDetail('${m.id}')">Abrir</button>
+          <button type="button" class="btn btn-sm" onclick="openMatterModal('${m.id}')">Editar</button>
           ${can('deleteMatter') ? `<button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('matters','${m.id}','expediente')">✕</button>` : ''}
         </td>
       </tr>
     `).join('') || '<tr><td colspan="7"><div class="empty">No hay expedientes.</div></td></tr>';
   }
+}
+
+function openMatterDetail(matterId, subtab = 'overview') {
+  currentMatterId = matterId;
+  currentMatterSubtab = subtab;
+  go('matter-detail');
+  renderMatterDetail();
+}
+
+function setMatterSubtab(subtab) {
+  currentMatterSubtab = subtab;
+  renderMatterDetail();
+}
+
+function renderMatterDetail() {
+  const box = document.getElementById('v-matter-detail');
+  if (!box) return;
+  const m = DB.matters.find(x => x.id === currentMatterId);
+  if (!m) {
+    box.innerHTML = '<div class="card"><div class="card-b"><div class="empty">Expediente no encontrado. <button type="button" class="btn btn-sm" onclick="navTo(\'matters\')">Volver</button></div></div></div>';
+    return;
+  }
+
+  const client = DB.contacts.find(c => c.id === m.clientId);
+  const mTasks = DB.tasks.filter(t => t.matter_id === m.id);
+  const mPendingTasks = mTasks.filter(t => !t.done && t.status !== 'completed');
+  const mEvents = [...DB.events.filter(e => e.matter_id === m.id)].sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  const mDocs = DB.documents.filter(d => d.matter_id === m.id);
+  const mTime = DB.timeEntries.filter(t => t.matter_id === m.id);
+  const mExp = DB.expenses.filter(e => e.matter_id === m.id);
+  const mInvoices = DB.invoices.filter(i => i.matter_id === m.id);
+  const mFunds = DB.funds.filter(f => f.matter_id === m.id);
+  const mLogs = getAuditLogs(m.id);
+
+  const wipTotal = mTime.reduce((a, b) => a + Number(b.hours||0) * Number(b.rate||0), 0) + mExp.reduce((a, b) => a + Number(b.amount||0), 0);
+  const billedTotal = mInvoices.reduce((a, b) => a + Number(b.amount||0), 0);
+  const paidTotal = mInvoices.filter(i => i.status === 'Pagada').reduce((a, b) => a + Number(b.amount||0), 0);
+  const outstandingTotal = billedTotal - paidTotal;
+  const trustTotal = mFunds.filter(f => f.type !== 'Egreso').reduce((a, b) => a + Number(b.amount||0), 0) - mFunds.filter(f => f.type === 'Egreso').reduce((a, b) => a + Number(b.amount||0), 0);
+  const budgetPct = billedTotal > 0 ? Math.min(100, Math.round((paidTotal / billedTotal) * 100)) : 0;
+
+  const subtabs = [
+    ['overview', 'Resumen'],
+    ['movements', `Movimientos (${mLogs.length})`],
+    ['tasks', `Tareas (${mPendingTasks.length}/${mTasks.length})`],
+    ['calendar', `Calendario (${mEvents.length})`],
+    ['documents', `Documentos (${mDocs.length})`]
+  ];
+  if (can('seeFinancials')) {
+    subtabs.push(['activities', `Tiempo y Gastos (${mTime.length + mExp.length})`]);
+    subtabs.push(['billing', `Facturación y Fondos (${mInvoices.length + mFunds.length})`]);
+  }
+
+  let tabContent = '';
+
+  if (currentMatterSubtab === 'overview') {
+    tabContent = `
+      <div class="md-grid">
+        <div>
+          ${can('seeFinancials') ? `
+          <div class="card">
+            <div class="card-h">
+              <h3>Resumen Financiero</h3>
+              <div class="inl">
+                <button type="button" class="btn btn-sm" onclick="openTimeModal('${m.id}')">+ Tiempo</button>
+                <button type="button" class="btn btn-sm btn-p" onclick="openInvoiceModal('','${m.id}')">+ Factura</button>
+              </div>
+            </div>
+            <div class="card-b">
+              <div class="clio-fin-row">
+                <div class="clio-fin-box"><small>En Proceso (Tiempo/Gastos)</small><strong>${fmtMoney(wipTotal)}</strong></div>
+                <div class="clio-fin-box amb"><small>Balance Pendiente</small><strong>${fmtMoney(outstandingTotal)}</strong></div>
+                <div class="clio-fin-box grn"><small>Fondos / Anticipos</small><strong>${fmtMoney(trustTotal)}</strong></div>
+              </div>
+              <div class="bar-row" style="margin:0">
+                <div class="bar-lbl"><span>Presupuesto / Cobrado (${budgetPct}%)</span><strong>${fmtMoney(paidTotal)} / ${fmtMoney(billedTotal)}</strong></div>
+                <div class="bar-trk"><div class="bar-fil" style="width:${budgetPct}%;background:var(--grn)"></div></div>
+              </div>
+            </div>
+          </div>` : ''}
+
+          <div class="g2">
+            <div class="card">
+              <div class="card-h"><h3>Detalles del Caso</h3><button type="button" class="btn btn-sm" onclick="openMatterModal('${m.id}')">Editar</button></div>
+              <div class="card-b">
+                <div class="clio-kv"><span>Código</span><strong>${esc(m.code)}</strong></div>
+                <div class="clio-kv"><span>N° Caso / Trib.</span><div>${esc(m.caseNumber || '—')}</div></div>
+                <div class="clio-kv"><span>Materia</span><div>${esc(m.practice || 'Civil')}</div></div>
+                <div class="clio-kv"><span>Etapa</span><div><span class="pill pill-b">${esc(m.stage || 'Admisión')}</span></div></div>
+                <div class="clio-kv"><span>Prioridad</span><div><span class="pill ${m.priority==='Alta'?'pill-r':m.priority==='Media'?'pill-a':'pill-x'}">${esc(m.priority||'Media')}</span></div></div>
+                <div class="clio-kv"><span>Apertura</span><div>${fmtDate(m.openDate)}</div></div>
+                <div class="clio-kv"><span>Descripción</span><div>${esc(m.description || 'Sin descripción')}</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h3>Próximas Acciones y Plazos</h3><button type="button" class="btn btn-sm" onclick="openTaskModal('','${m.id}')">+ Tarea</button></div>
+              <div class="card-b">
+                ${mPendingTasks.slice(0, 4).map(t => `
+                  <div class="trow" style="padding:7px 0">
+                    <input type="checkbox" class="tchk" onchange="toggleTask('${t.id}', this.checked)">
+                    <div style="flex:1"><div class="ttitle"><strong>${esc(t.title)}</strong></div><small style="color:var(--tx2)">Vence: ${fmtDate(t.due_date)}</small></div>
+                    <span class="pill ${t.priority==='Alta'?'pill-r':'pill-a'}">${esc(t.priority||'Media')}</span>
+                  </div>
+                `).join('') || '<div class="empty" style="padding:12px">Sin tareas pendientes.</div>'}
+                ${mEvents.length ? `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)">
+                  <small style="font-weight:700;color:var(--tx2);text-transform:uppercase">Próxima fecha:</small>
+                  <div style="margin-top:4px"><strong>${esc(mEvents[0].title)}</strong> · ${fmtDate(mEvents[0].date)}</div>
+                </div>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-h">
+              <h3>Contactos</h3>
+              ${client ? `<button type="button" class="btn btn-sm" onclick="openContactModal('${client.id}')">Editar</button>` : `<button type="button" class="btn btn-sm" onclick="openMatterModal('${m.id}')">Vincular</button>`}
+            </div>
+            <div class="card-b">
+              ${client ? `
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                  <div class="uav" style="width:40px;height:40px;background:var(--blue);color:#fff;font-size:15px">${esc((client.name||'C').charAt(0).toUpperCase())}</div>
+                  <div>
+                    <strong style="font-size:14px;color:var(--navy-900)">${esc(client.name)}</strong>
+                    <div><span class="pill pill-b">${esc(client.role || 'Cliente')}</span></div>
+                  </div>
+                </div>
+                <div class="clio-kv"><span>Teléfono</span><div>${client.phone ? `<a href="tel:${esc(client.phone)}" style="color:var(--blue);text-decoration:none">${esc(client.phone)}</a>` : '—'}</div></div>
+                <div class="clio-kv"><span>Correo</span><div>${client.email ? `<a href="mailto:${esc(client.email)}" style="color:var(--blue);text-decoration:none">${esc(client.email)}</a>` : '—'}</div></div>
+                <div class="clio-kv"><span>Cédula/RNC</span><div>${esc(client.idNum || '—')}</div></div>
+              ` : '<div class="empty" style="padding:12px">Sin cliente principal vinculado.</div>'}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h3>Línea de Tiempo (Timeline)</h3>
+              <button type="button" class="btn btn-sm btn-p" onclick="setMatterSubtab('movements')">+ Movimiento</button>
+            </div>
+            <div class="card-b">
+              ${mLogs.length ? `<div class="clio-tl">${mLogs.slice(0, 6).map(l => `
+                <div class="clio-tl-item">
+                  <div class="clio-tl-dot ${l.channel==='Sistema'?'sys':'ok'}"></div>
+                  <div style="font-size:12.5px"><strong>${esc(l.text)}</strong></div>
+                  <div style="font-size:11px;color:var(--tx2)">${esc(l.channel)} · ${esc(l.user)} · ${esc(l.at)}</div>
+                </div>
+              `).join('')}</div>` : '<div class="empty" style="padding:12px">Sin movimientos registrados aún.</div>'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (currentMatterSubtab === 'movements') {
+    tabContent = `
+      <div class="card">
+        <div class="card-h"><h3>Movimientos, Actuaciones y Bitácora</h3></div>
+        <div class="card-b">
+          <div class="g3" style="margin-bottom:10px">
+            <div class="fg"><label>Tipo / Canal</label><select id="mdLogChan"><option>Actuación procesal</option><option>Llamada</option><option>WhatsApp</option><option>Correo</option><option>Reunión</option><option>Nota interna</option></select></div>
+            <div class="fg" style="grid-column:span 2"><label>Detalle del movimiento o comunicación</label><input id="mdLogText" placeholder="Ej. Se depositó instancia en secretaría / Se notificó al cliente..."></div>
+          </div>
+          <button type="button" class="btn btn-p" style="margin-bottom:16px" onclick="saveMatterDetailComm('${m.id}')">+ Registrar movimiento</button>
+          ${mLogs.length ? `<div class="clio-tl">${mLogs.map(l => `
+            <div class="clio-tl-item">
+              <div class="clio-tl-dot ${l.channel==='Sistema'?'sys':'ok'}"></div>
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                <div><strong>${esc(l.text)}</strong><br><small style="color:var(--tx2)">${esc(l.user)} · ${esc(l.at)}</small></div>
+                <span class="pill ${l.channel==='Sistema'?'pill-x':'pill-b'}">${esc(l.channel)}</span>
+              </div>
+            </div>
+          `).join('')}</div>` : '<div class="empty">No hay movimientos registrados para este expediente.</div>'}
+        </div>
+      </div>
+    `;
+  } else if (currentMatterSubtab === 'tasks') {
+    tabContent = `
+      <div class="card">
+        <div class="card-h"><h3>Tareas y Próximas Acciones</h3><button type="button" class="btn btn-sm btn-p" onclick="openTaskModal('','${m.id}')">+ Nueva Tarea</button></div>
+        <div class="card-b">
+          ${mTasks.map(t => {
+            const isDone = !!(t.done || t.status === 'completed');
+            return `<div class="trow ${isDone?'done':''}">
+              <input type="checkbox" class="tchk" ${isDone?'checked':''} onchange="toggleTask('${t.id}', this.checked)">
+              <div style="flex:1"><div class="ttitle"><strong>${esc(t.title)}</strong></div><small style="color:var(--tx2)">Vence: ${fmtDate(t.due_date)}</small></div>
+              <span class="pill ${t.priority==='Alta'?'pill-r':t.priority==='Media'?'pill-a':'pill-x'}">${esc(t.priority||'Media')}</span>
+              <button type="button" class="btn btn-sm" onclick="openTaskModal('${t.id}')">Editar</button>
+              ${can('deleteTask') ? `<button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('tasks','${t.id}','tarea')">✕</button>` : ''}
+            </div>`;
+          }).join('') || '<div class="empty">Sin tareas en este expediente.</div>'}
+        </div>
+      </div>
+    `;
+  } else if (currentMatterSubtab === 'calendar') {
+    tabContent = `
+      <div class="card">
+        <div class="card-h"><h3>Audiencias y Plazos del Caso</h3><button type="button" class="btn btn-sm btn-p" onclick="openEventModal('','${m.id}')">+ Nuevo Evento</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha / Hora</th><th>Título</th><th>Tipo</th><th>Tribunal / Lugar</th><th>Acciones</th></tr></thead>
+          <tbody>${mEvents.map(e => `<tr>
+            <td><strong>${fmtDate(e.date)}</strong><br><small style="color:var(--tx2)">${esc(e.time||'Todo el día')}</small></td>
+            <td><strong>${esc(e.title)}</strong></td>
+            <td><span class="pill ${e.type==='Plazo procesal'?'pill-r':'pill-b'}">${esc(e.type||'Evento')}</span></td>
+            <td>${esc(e.location||'—')}</td>
+            <td><button type="button" class="btn btn-sm" onclick="openEventModal('${e.id}')">Editar</button> <button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('events','${e.id}','evento')">✕</button></td>
+          </tr>`).join('') || '<tr><td colspan="5"><div class="empty">Sin eventos o audiencias en este expediente.</div></td></tr>'}</tbody>
+        </table></div>
+      </div>
+    `;
+  } else if (currentMatterSubtab === 'documents') {
+    tabContent = `
+      <div class="card">
+        <div class="card-h">
+          <h3>Documentos y Escritos</h3>
+          <div class="inl">
+            <button type="button" class="btn btn-sm" onclick="openTemplateModal('${m.id}')">📄 Generar Escrito</button>
+            <button type="button" class="btn btn-sm btn-p" onclick="openUploadModal('${m.id}')">📎 Subir archivo</button>
+          </div>
+        </div>
+        <div class="card-b">
+          ${mDocs.map(d => `<div class="drow">
+            <div><strong>${esc(d.name)}</strong><br><small style="color:var(--tx2)">Subido: ${fmtDate(d.created_at)}</small></div>
+            <div class="inl">
+              ${d.driveWebLink ? `<a href="${esc(d.driveWebLink)}" target="_blank" rel="noopener" class="btn btn-sm">Abrir</a>` : ''}
+              <button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('documents','${d.id}','documento')">✕</button>
+            </div>
+          </div>`).join('') || '<div class="empty">No hay documentos vinculados a este expediente.</div>'}
+        </div>
+      </div>
+    `;
+  } else if (currentMatterSubtab === 'activities') {
+    tabContent = `
+      <div class="card">
+        <div class="card-h"><h3>Tiempo Registrado</h3><button type="button" class="btn btn-sm btn-p" onclick="openTimeModal('${m.id}')">+ Registrar Tiempo</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Descripción</th><th class="num">Horas</th><th class="num">Tarifa</th><th class="num">Total</th><th></th></tr></thead>
+          <tbody>${mTime.map(t => `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.description||'')}</td><td class="num">${Number(t.hours||0).toFixed(2)}</td><td class="num">${fmtMoney(t.rate)}</td><td class="num">${fmtMoney(Number(t.hours||0)*Number(t.rate||0))}</td><td><button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('time_entries','${t.id}','registro')">✕</button></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">Sin horas registradas.</div></td></tr>'}</tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Gastos Reembolsables</h3><button type="button" class="btn btn-sm" onclick="openExpenseModal('${m.id}')">+ Registrar Gasto</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Concepto</th><th>Facturable</th><th class="num">Monto</th><th></th></tr></thead>
+          <tbody>${mExp.map(ex => `<tr><td>${fmtDate(ex.date)}</td><td>${esc(ex.description||'')}</td><td><span class="pill ${ex.billable!==false?'pill-g':'pill-x'}">${ex.billable!==false?'Sí':'No'}</span></td><td class="num">${fmtMoney(ex.amount)}</td><td><button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('expenses','${ex.id}','gasto')">✕</button></td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Sin gastos registrados.</div></td></tr>'}</tbody>
+        </table></div>
+      </div>
+    `;
+  } else if (currentMatterSubtab === 'billing') {
+    tabContent = `
+      <div class="card">
+        <div class="card-h"><h3>Facturas del Expediente</h3><button type="button" class="btn btn-sm btn-p" onclick="openInvoiceModal('','${m.id}')">+ Nueva Factura</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>N° Factura</th><th>Fecha</th><th>Estado</th><th class="num">Monto</th><th>Acciones</th></tr></thead>
+          <tbody>${mInvoices.map(inv => `<tr>
+            <td><strong>${esc(inv.number||'FAC')}</strong></td><td>${fmtDate(inv.date)}</td>
+            <td><span class="pill ${inv.status==='Pagada'?'pill-g':'pill-a'}">${esc(inv.status||'Enviada')}</span></td>
+            <td class="num">${fmtMoney(inv.amount)}</td>
+            <td>${inv.status!=='Pagada'?`<button type="button" class="btn btn-sm btn-s" onclick="markInvoicePaid('${inv.id}')">Cobrar</button> `:''}<button type="button" class="btn btn-sm" onclick="openInvoiceModal('${inv.id}')">Editar</button></td>
+          </tr>`).join('') || '<tr><td colspan="5"><div class="empty">Sin facturas para este expediente.</div></td></tr>'}</tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Fondos y Anticipos</h3><button type="button" class="btn btn-sm" onclick="openFundModal('${m.id}')">+ Registrar Movimiento</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="num">Monto</th><th></th></tr></thead>
+          <tbody>${mFunds.map(f => `<tr><td>${fmtDate(f.date)}</td><td>${esc(f.description||'')}</td><td><span class="pill ${f.type==='Egreso'?'pill-r':'pill-g'}">${esc(f.type||'Ingreso')}</span></td><td class="num">${fmtMoney(f.amount)}</td><td><button type="button" class="btn btn-sm btn-d" onclick="confirmDelete('funds','${f.id}','movimiento')">✕</button></td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Sin movimientos de fondos.</div></td></tr>'}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  box.innerHTML = `
+    <div style="margin-bottom:10px">
+      <button type="button" class="btn btn-sm" onclick="navTo('matters')">← Volver a Expedientes</button>
+    </div>
+    <div class="ph" style="margin-bottom:12px">
+      <div>
+        <div class="inl" style="flex-wrap:wrap">
+          <h2>${esc(m.code)} — ${esc(contactName(m.clientId))}</h2>
+          <span class="pill pill-b">${esc(m.practice || 'Civil')}</span>
+          <span class="pill ${m.priority==='Alta'?'pill-r':m.priority==='Media'?'pill-a':'pill-x'}">${esc(m.priority||'Media')}</span>
+        </div>
+        <p>${esc(m.description || 'Sin descripción del asunto')}</p>
+      </div>
+      <div class="ph-a">
+        <select style="width:auto" onchange="moveMatterStage('${m.id}', this.value)">
+          ${STAGES.map(s => `<option value="${s}" ${(m.stage||'Admisión')===s?'selected':''}>Etapa: ${s}</option>`).join('')}
+        </select>
+        <button type="button" class="btn" onclick="openTemplateModal('${m.id}')">📄 Escrito</button>
+        <button type="button" class="btn btn-p" onclick="openMatterModal('${m.id}')">✏️ Editar</button>
+      </div>
+    </div>
+    <div class="clio-tabs">
+      ${subtabs.map(([k, lbl]) => `<button type="button" class="clio-tab ${currentMatterSubtab===k?'on':''}" onclick="setMatterSubtab('${k}')">${esc(lbl)}</button>`).join('')}
+    </div>
+    ${tabContent}
+  `;
+}
+
+async function saveMatterDetailComm(matterId) {
+  const text = document.getElementById('mdLogText')?.value.trim();
+  const channel = document.getElementById('mdLogChan')?.value || 'Actuación procesal';
+  if (!text) return toast('Escribe un detalle del movimiento', 'err');
+  await addAuditLog(matterId, text, channel);
+  toast('Movimiento registrado', 'ok');
+  renderMatterDetail();
 }
 
 function handleMatterDrop(ev, stage) {
@@ -1471,7 +1822,7 @@ function renderTasks(filter = '') {
         <input type="checkbox" class="tchk" ${isDone ? 'checked' : ''} onchange="toggleTask('${t.id}', this.checked)">
         <div style="flex:1">
           <div class="ttitle"><strong>${esc(t.title)}</strong></div>
-          <div style="font-size:11.5px;color:var(--tx2)">Vence: ${fmtDate(t.due_date)} · Expediente: ${esc(matterName(t.matter_id))}</div>
+          <div style="font-size:11.5px;color:var(--tx2)">Vence: ${fmtDate(t.due_date)} · Expediente: ${t.matter_id ? `<a href="javascript:void(0)" style="color:var(--blue);font-weight:600;text-decoration:none" onclick="openMatterDetail('${t.matter_id}')">${esc(matterName(t.matter_id))}</a>` : 'General'}</div>
         </div>
         <span class="pill ${t.priority==='Alta'?'pill-r':t.priority==='Media'?'pill-a':'pill-x'}">${esc(t.priority || 'Media')}</span>
         <button type="button" class="btn btn-sm" onclick="openTaskModal('${t.id}')">Editar</button>
@@ -1481,8 +1832,9 @@ function renderTasks(filter = '') {
   }).join('') || '<div class="empty">No hay tareas registradas.</div>';
 }
 
-function openTaskModal(id = '') {
+function openTaskModal(id = '', defaultMatterId = '') {
   const t = id ? DB.tasks.find(x => x.id === id) : null;
+  const selMatter = t?.matter_id || defaultMatterId || '';
   openModal(`
     <div class="mbox">
       <div class="mh"><h3>${id ? 'Editar' : 'Nueva'} Tarea</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
@@ -1491,7 +1843,7 @@ function openTaskModal(id = '') {
         <div class="g3">
           <div class="fg"><label>Fecha límite</label><input type="date" id="tDue" value="${esc(t?.due_date || today())}"></div>
           <div class="fg"><label>Prioridad</label><select id="tPri">${['Alta','Media','Baja'].map(p=>`<option ${(t?.priority||'Media')===p?'selected':''}>${p}</option>`).join('')}</select></div>
-          <div class="fg"><label>Expediente</label><select id="tMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${t?.matter_id===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
+          <div class="fg"><label>Expediente</label><select id="tMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${selMatter===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
         </div>
       </div>
       <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveTask('${id}')">Guardar</button></div>
@@ -1578,14 +1930,14 @@ function renderTimeAndExpenses() {
   }
 }
 
-function openTimeModal() {
+function openTimeModal(defaultMatterId = '') {
   openModal(`
     <div class="mbox">
       <div class="mh"><h3>Registrar Tiempo</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g2">
           <div class="fg"><label>Fecha</label><input type="date" id="tmDate" value="${today()}"></div>
-          <div class="fg"><label>Expediente</label><select id="tmMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
+          <div class="fg"><label>Expediente</label><select id="tmMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${defaultMatterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
         </div>
         <div class="g2">
           <div class="fg"><label>Horas *</label><input type="number" step="0.25" id="tmHours" value="1.0"></div>
@@ -1616,14 +1968,14 @@ async function saveTimeEntry() {
   } catch (e) { toast('Error: ' + e.message, 'err'); }
 }
 
-function openExpenseModal() {
+function openExpenseModal(defaultMatterId = '') {
   openModal(`
     <div class="mbox">
       <div class="mh"><h3>Registrar Gasto</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
         <div class="g2">
           <div class="fg"><label>Fecha</label><input type="date" id="exDate" value="${today()}"></div>
-          <div class="fg"><label>Expediente</label><select id="exMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
+          <div class="fg"><label>Expediente</label><select id="exMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${defaultMatterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
         </div>
         <div class="g2">
           <div class="fg"><label>Monto (RD$) *</label><input type="number" step="0.01" id="exAmt"></div>
@@ -1740,12 +2092,12 @@ function renderDocs() {
   `).join('') || '<div class="empty">No hay documentos.</div>';
 }
 
-function openUploadModal() {
+function openUploadModal(defaultMatterId = '') {
   openModal(`
     <div class="mbox">
       <div class="mh"><h3>Subir documento</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
       <div class="mb">
-        <div class="fg"><label>Expediente</label><select id="upMatter">${DB.matters.map(m => `<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
+        <div class="fg"><label>Expediente</label><select id="upMatter">${DB.matters.map(m => `<option value="${m.id}" ${defaultMatterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
         <div class="dz" onclick="document.getElementById('upFile').click()">
           <strong>Haz clic para seleccionar un archivo</strong><br><small>Cualquier tipo · Máx 20 MB</small>
           <input type="file" id="upFile" style="display:none" onchange="handleFileUpload(event)">
@@ -1816,8 +2168,11 @@ function renderBilling() {
   }
 }
 
-function openInvoiceModal(id = '') {
+function openInvoiceModal(id = '', defaultMatterId = '') {
   const inv = id ? DB.invoices.find(x => x.id === id) : null;
+  const selMatter = inv?.matter_id || defaultMatterId || '';
+  const mObj = selMatter ? DB.matters.find(x => x.id === selMatter) : null;
+  const selClient = inv?.client_id || mObj?.clientId || '';
   const nextNum = 'FAC-' + String(DB.invoices.length + 1).padStart(4, '0');
   openModal(`
     <div class="mbox">
@@ -1829,8 +2184,8 @@ function openInvoiceModal(id = '') {
           <div class="fg"><label>Estado</label><select id="invStatus">${['Borrador','Enviada','Pagada','Vencida'].map(s=>`<option ${(inv?.status||'Enviada')===s?'selected':''}>${s}</option>`).join('')}</select></div>
         </div>
         <div class="g2">
-          <div class="fg"><label>Cliente</label><select id="invClient"><option value="">Seleccionar...</option>${DB.contacts.map(c=>`<option value="${c.id}" ${inv?.client_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
-          <div class="fg"><label>Expediente</label><select id="invMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${inv?.matter_id===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
+          <div class="fg"><label>Cliente</label><select id="invClient"><option value="">Seleccionar...</option>${DB.contacts.map(c=>`<option value="${c.id}" ${selClient===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+          <div class="fg"><label>Expediente</label><select id="invMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${selMatter===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
         </div>
         <div class="fg"><label>Monto Total (RD$) *</label><input type="number" step="0.01" id="invAmt" value="${esc(inv?.amount || '')}"></div>
       </div>
@@ -1895,7 +2250,7 @@ function renderFunds() {
   }
 }
 
-function openFundModal() {
+function openFundModal(defaultMatterId = '') {
   openModal(`
     <div class="mbox">
       <div class="mh"><h3>Registrar Movimiento de Fondos</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
@@ -1905,7 +2260,7 @@ function openFundModal() {
           <div class="fg"><label>Fecha</label><input type="date" id="fDate" value="${today()}"></div>
           <div class="fg"><label>Monto (RD$) *</label><input type="number" step="0.01" id="fAmt"></div>
         </div>
-        <div class="fg"><label>Expediente</label><select id="fMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)}</option>`).join('')}</select></div>
+        <div class="fg"><label>Expediente</label><select id="fMatter"><option value="">General</option>${DB.matters.map(m=>`<option value="${m.id}" ${defaultMatterId===m.id?'selected':''}>${esc(m.code)}</option>`).join('')}</select></div>
         <div class="fg"><label>Concepto *</label><input id="fDesc" placeholder="Ej. Provisión de fondos para gastos legales"></div>
       </div>
       <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button type="button" class="btn btn-p" onclick="saveFund()">Guardar</button></div>
@@ -2965,7 +3320,7 @@ function deleteAdminTemplate() {
 let docParties = [];
 const DOC_ROLES = ['COMPRADOR','VENDEDOR','PROPIETARIO','INQUILINO','DEUDOR','ACREEDOR','PODERDANTE','APODERADO','DEMANDANTE','DEMANDADO','FIADOR','TESTIGO','CLIENTE'];
 
-function openTemplateModal() {
+function openTemplateModal(defaultMatterId = '') {
   const tpls = getDocTemplates();
   docParties = [];
   openModal(`
@@ -2980,7 +3335,7 @@ function openTemplateModal() {
       <div class="mb">
         <div class="g2">
           <div class="fg"><label>1. Selecciona la plantilla</label><select id="tplSelect" onchange="buildDynamicTemplateForm()">${Object.entries(tpls).map(([k,v])=>`<option value="${esc(k)}">${esc(v.title)}</option>`).join('')}</select></div>
-          <div class="fg"><label>2. Vincular Expediente (opcional)</label><select id="tplMatter" onchange="buildDynamicTemplateForm()"><option value="">Sin expediente...</option>${DB.matters.map(m=>`<option value="${m.id}">${esc(m.code)} — ${esc(contactName(m.clientId))}</option>`).join('')}</select></div>
+          <div class="fg"><label>2. Vincular Expediente (opcional)</label><select id="tplMatter" onchange="buildDynamicTemplateForm()"><option value="">Sin expediente...</option>${DB.matters.map(m=>`<option value="${m.id}" ${defaultMatterId===m.id?'selected':''}>${esc(m.code)} — ${esc(contactName(m.clientId))}</option>`).join('')}</select></div>
         </div>
 
         <div class="card" style="margin-bottom:12px">
@@ -3183,33 +3538,7 @@ async function addAuditLog(matterId, text, channel = 'Sistema') {
 }
 
 function openMatterLog(matterId) {
-  const m = DB.matters.find(x => x.id === matterId);
-  const logs = getAuditLogs(matterId);
-  openModal(`
-    <div class="mbox lg">
-      <div class="mh"><h3>Bitácora y Comunicaciones — ${esc(m?.code || '')}</h3><button type="button" class="btn btn-sm" onclick="closeModal()">✕</button></div>
-      <div class="mb">
-        <div class="g3" style="margin-bottom:10px">
-          <div class="fg"><label>Canal</label><select id="logChan"><option>Llamada</option><option>WhatsApp</option><option>Correo</option><option>Reunión</option><option>Nota interna</option></select></div>
-          <div class="fg" style="grid-column:span 2"><label>Detalle de comunicación o gestión</label><input id="logText" placeholder="Ej. Se informó al cliente sobre la fecha de audiencia..."></div>
-        </div>
-        <button type="button" class="btn btn-p" style="margin-bottom:14px" onclick="saveMatterComm('${matterId}')">Registrar en bitácora</button>
-        <div style="max-height:280px;overflow-y:auto;border-top:1px solid var(--bd);padding-top:8px">
-          ${logs.map(l => `<div class="drow"><div><strong>${esc(l.text)}</strong><br><small style="color:var(--tx2)">${esc(l.user)} · ${esc(l.at)}</small></div><span class="pill ${l.channel==='Sistema'?'pill-x':'pill-b'}">${esc(l.channel)}</span></div>`).join('') || '<div class="empty">Aún no hay registros en la bitácora de este expediente.</div>'}
-        </div>
-      </div>
-      <div class="mf"><button type="button" class="btn" onclick="closeModal()">Cerrar</button></div>
-    </div>
-  `);
-}
-
-function saveMatterComm(matterId) {
-  const text = document.getElementById('logText')?.value.trim();
-  const channel = document.getElementById('logChan')?.value || 'Nota interna';
-  if (!text) return toast('Escribe un detalle', 'err');
-  addAuditLog(matterId, text, channel);
-  toast('Registrado en bitácora', 'ok');
-  openMatterLog(matterId);
+  openMatterDetail(matterId, 'movements');
 }
 
 /* ==========================================================
@@ -3272,7 +3601,7 @@ Object.assign(window, {
   setAuthMode, handleAuthSubmit, doLogout, go, navTo, openModal, closeModal,
   confirmDelete, execDelete, globalSearch, toggleUserMenu, closeUserMenu, switchUserAccount, manualSync, forceAppUpdate, checkAppUpdate, checkSupabaseConnection, saveSettings, changeUserRole,
   openContactModal, saveContact,
-  openMatterModal, saveMatter, setMatterView, moveMatterStage, handleMatterDrop,
+  openMatterModal, saveMatter, setMatterView, moveMatterStage, handleMatterDrop, openMatterDetail, setMatterSubtab, saveMatterDetailComm,
   openEventModal, saveEvent, renderCalendar,
   openLeadModal, saveLead, convertLead,
   openTaskModal, saveTask, toggleTask, renderTasks,
@@ -3286,7 +3615,7 @@ Object.assign(window, {
   renderWorkflowEditor, addWorkflowStep, removeWorkflowStep, saveWorkflowEditor, resetWorkflows,
   renderAdminTemplatesList, loadAdminTemplateEditor, newTemplateModel, uploadTemplateModel, saveAdminTemplate, deleteAdminTemplate,
   addDocParty, removeDocParty, updateDocParty, openTemplateModal, buildDynamicTemplateForm, renderDynamicTemplatePreview, copyTemplateText, downloadTemplateDoc,
-  openMatterLog, saveMatterComm
+  openMatterLog
 });
 </script>
 </body>
