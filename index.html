@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>Castillo Legal OS - Cloud (V1.1)</title>
+<title>Castillo Legal OS - Cloud (V0.9.1)</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -424,7 +424,7 @@
       <div class="sb-logo">CL</div>
       <div>
         <div class="sb-title" id="sbFirmName">Castillo Law Firm</div>
-        <div class="sb-sub" id="sbRoleVer">Rol: admin · V1.1</div>
+        <div class="sb-sub" id="sbRoleVer">Rol: admin · V0.9.1</div>
       </div>
     </div>
     <nav class="sb-nav">
@@ -724,7 +724,7 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = 'V1.1';
+const APP_VERSION = 'V0.9.1';
 const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
 const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
 
@@ -915,6 +915,16 @@ function saveMatterMeta(key, meta) {
   map[String(key)] = { ...(map[String(key)] || {}), ...meta };
   localStorage.setItem('cl_matter_meta_v1', JSON.stringify(map));
 }
+function getContactMetaMap() {
+  try { return JSON.parse(localStorage.getItem('cl_contact_meta_v1') || '{}'); }
+  catch { return {}; }
+}
+function saveContactMeta(key, meta) {
+  if (!key) return;
+  const map = getContactMetaMap();
+  map[String(key)] = { ...(map[String(key)] || {}), ...meta };
+  localStorage.setItem('cl_contact_meta_v1', JSON.stringify(map));
+}
 function getBitacoraMap() {
   try { return JSON.parse(localStorage.getItem('cl_bitacora_v1') || '{}'); }
   catch { return {}; }
@@ -1000,15 +1010,16 @@ function pickField(row, candidates, fallback = '') {
 }
 
 function normContact(r) {
+  const meta = getContactMetaMap()[String(r.id)] || {};
   return {
     id: r.id,
-    full_name: pickField(r, ['full_name','name','nombre','client_name','razon_social'], 'Sin nombre'),
-    type: pickField(r, ['type','contact_type','tipo','category'], 'Cliente'),
-    phone: pickField(r, ['phone','telefono','tel','mobile','celular'], ''),
-    email: pickField(r, ['email','correo','mail'], ''),
-    document_id: pickField(r, ['document_id','cedula','rnc','dni','id_number'], ''),
-    address: pickField(r, ['address','direccion'], ''),
-    notes: pickField(r, ['notes','notas'], ''),
+    full_name: pickField(r, ['full_name','name','nombre','client_name','razon_social'], meta.full_name || 'Sin nombre'),
+    type: pickField(r, ['type','contact_type','tipo','category'], meta.type || 'Cliente'),
+    phone: pickField(r, ['phone','telefono','tel','mobile','celular'], meta.phone || ''),
+    email: pickField(r, ['email','correo','mail'], meta.email || ''),
+    document_id: pickField(r, ['document_id','cedula','rnc','dni','id_number'], meta.document_id || ''),
+    address: pickField(r, ['address','direccion'], meta.address || ''),
+    notes: pickField(r, ['notes','notas','observations'], meta.notes || ''),
     raw: r
   };
 }
@@ -1388,7 +1399,6 @@ function renderDashboard(el) {
     </div>
   `;
 
-  // Render Charts with click navigation
   const areaMap = {};
   S.matters.forEach(m => {
     const a = m.practice_area || 'General';
@@ -1604,15 +1614,17 @@ function toggleInlineClient(force) {
 async function saveInlineNewClient() {
   const name = document.getElementById('icName').value.trim();
   if (!name) return toast('El nombre del cliente es obligatorio', true);
+  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
+  const phone = document.getElementById('icPhone').value.trim();
+  const email = document.getElementById('icEmail').value.trim();
+  const document_id = document.getElementById('icDoc').value.trim();
+
   const payload = buildPayload('contacts', {
-    full_name: name,
-    type: 'Cliente',
-    phone: document.getElementById('icPhone').value.trim(),
-    email: document.getElementById('icEmail').value.trim(),
-    document_id: document.getElementById('icDoc').value.trim()
+    full_name: name, type: 'Cliente', phone, email, document_id
   });
   const { data, error } = await sb.from('contacts').insert(payload).select().single();
   if (error) return toast('Error creando cliente: ' + error.message, true);
+  saveContactMeta(data.id, { full_name: name, type: 'Cliente', phone, email, document_id });
   const c = normContact(data);
   S.contacts.push(c);
   S.contacts.sort((a,b) => a.full_name.localeCompare(b.full_name));
@@ -1648,6 +1660,7 @@ function openMatterModal(id = '') {
 }
 
 async function saveMatter() {
+  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const editId = document.getElementById('mEditId').value;
   const matter_number = document.getElementById('mNumber').value.trim() || generateNextMatterNumber();
   const title = document.getElementById('mTitle').value.trim();
@@ -1673,17 +1686,19 @@ async function saveMatter() {
 
   let res;
   if (editId) {
-    res = await sb.from('matters').update(payload).eq('id', editId).select().single();
+    res = await sb.from('matters').update(payload).eq('id', editId).select();
   } else {
-    res = await sb.from('matters').insert(payload).select().single();
+    res = await sb.from('matters').insert(payload).select();
   }
   if (res.error) return toast('Error guardando expediente: ' + res.error.message, true);
+  const savedRow = Array.isArray(res.data) ? res.data[0] : res.data;
+  const savedId = savedRow?.id || editId;
 
   const meta = {
     title, client_id, client_name: getContactName(client_id), practice_area, stage,
     due_date, court, assignee, budget, paid_amount, location, drive_url, notes
   };
-  saveMatterMeta(res.data.id, meta);
+  saveMatterMeta(savedId, meta);
   saveMatterMeta(matter_number, meta);
   closeModal('modalMatter');
   toast(editId ? 'Expediente actualizado' : 'Expediente creado');
@@ -1895,7 +1910,6 @@ async function handleMasterExcel(e) {
     if (!code && !clientName && !title) continue;
 
     try {
-      // 1. Find or create contact
       let clientId = null;
       if (clientName) {
         let existingC = S.contacts.find(c => c.full_name.toLowerCase() === clientName.toLowerCase());
@@ -1910,7 +1924,6 @@ async function handleMasterExcel(e) {
         clientId = existingC.id;
       }
 
-      // 2. Upsert matter
       const matter_number = code || generateNextMatterNumber();
       const practice_area = String(r[idxArea] || 'General').trim() || 'General';
       const phase = String(r[idxPhase] || '').trim();
@@ -1975,7 +1988,6 @@ async function handleMasterExcel(e) {
       saveMatterMeta(savedM.id, meta);
       saveMatterMeta(matter_number, meta);
 
-      // 3. Bitácora & Próxima Acción
       const lastAct = String(r[idxLast] || '').trim();
       if (lastAct) {
         addBitacoraLocal(savedM.id, lastAct, assignee || 'Maestro Excel');
@@ -2159,6 +2171,7 @@ function openEventModal(id = '', defaultDate = '') {
 }
 
 async function saveEvent() {
+  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const id = document.getElementById('eEditId').value;
   const title = document.getElementById('eTitle').value.trim();
   if (!title) return toast('El título es obligatorio', true);
@@ -2170,7 +2183,9 @@ async function saveEvent() {
     location: document.getElementById('eLocation').value.trim(),
     notes: document.getElementById('eNotes').value.trim()
   });
-  const res = id ? await sb.from('events').update(payload).eq('id', id) : await sb.from('events').insert(payload);
+  const res = id
+    ? await sb.from('events').update(payload).eq('id', id).select()
+    : await sb.from('events').insert(payload).select();
   if (res.error) return toast('Error guardando evento: ' + res.error.message, true);
   closeModal('modalEvent');
   toast('Evento guardado');
@@ -2248,22 +2263,41 @@ function openContactModal(id = '') {
 }
 
 async function saveContact() {
+  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const id = document.getElementById('cEditId').value;
   const full_name = document.getElementById('cName').value.trim();
   if (!full_name) return toast('El nombre es obligatorio', true);
+
+  const type = document.getElementById('cType').value;
+  const phone = document.getElementById('cPhone').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const document_id = document.getElementById('cDoc').value.trim();
+  const address = document.getElementById('cAddress').value.trim();
+  const notes = document.getElementById('cNotes').value.trim();
+
   const payload = buildPayload('contacts', {
-    full_name,
-    type: document.getElementById('cType').value,
-    phone: document.getElementById('cPhone').value.trim(),
-    email: document.getElementById('cEmail').value.trim(),
-    document_id: document.getElementById('cDoc').value.trim(),
-    address: document.getElementById('cAddress').value.trim(),
-    notes: document.getElementById('cNotes').value.trim()
+    full_name, type, phone, email, document_id, address, notes
   });
-  const res = id ? await sb.from('contacts').update(payload).eq('id', id) : await sb.from('contacts').insert(payload);
+
+  if (!Object.keys(payload).length) {
+    return toast('No se encontraron columnas compatibles en la tabla contacts', true);
+  }
+
+  const res = id
+    ? await sb.from('contacts').update(payload).eq('id', id).select()
+    : await sb.from('contacts').insert(payload).select();
+
   if (res.error) return toast('Error guardando contacto: ' + res.error.message, true);
+  if (id && (!res.data || !res.data.length)) {
+    return toast('No se pudo actualizar el contacto en Supabase (verifica permisos RLS)', true);
+  }
+
+  const savedRow = Array.isArray(res.data) ? res.data[0] : res.data;
+  const savedId = savedRow?.id || id;
+  saveContactMeta(savedId, { full_name, type, phone, email, document_id, address, notes });
+
   closeModal('modalContact');
-  toast('Contacto guardado');
+  toast(id ? 'Contacto actualizado' : 'Contacto creado');
   await loadAllData();
 }
 
@@ -2331,6 +2365,7 @@ function openTaskModal(id = '', defaultMatterId = '') {
 }
 
 async function saveTask() {
+  if (!Object.keys(S.schema).length) await fetchSupabaseSchema();
   const id = document.getElementById('tEditId').value;
   const title = document.getElementById('tTitle').value.trim();
   if (!title) return toast('La descripción es obligatoria', true);
@@ -2343,7 +2378,9 @@ async function saveTask() {
     status: 'Pendiente',
     completed: false
   });
-  const res = id ? await sb.from('tasks').update(payload).eq('id', id) : await sb.from('tasks').insert(payload);
+  const res = id
+    ? await sb.from('tasks').update(payload).eq('id', id).select()
+    : await sb.from('tasks').insert(payload).select();
   if (res.error) return toast('Error guardando tarea: ' + res.error.message, true);
   closeModal('modalTask');
   toast('Tarea guardada');
