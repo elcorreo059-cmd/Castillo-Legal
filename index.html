@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#0070e0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -31,7 +34,7 @@
       document.getElementById("appManifest").href = URL.createObjectURL(blob);
     })();
   </script>
-  <title>Castillo Legal OS - Cloud (V0.9)</title>
+  <title>Castillo Legal OS - Cloud (V0.9.4)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -60,6 +63,20 @@
       overflow-x: hidden;
     }
     .hidden { display: none !important; }
+
+    /* UPDATE BANNER */
+    #updateBanner {
+      display: none;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 18px;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 90;
+    }
+    #updateBanner.on { display: flex; }
 
     /* AUTH SCREEN */
     #authScreen {
@@ -111,6 +128,7 @@
       align-items: center;
       gap: 10px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
     }
     .sb-brand-icon {
       width: 34px; height: 34px; background: var(--clio-blue); color: #fff;
@@ -133,7 +151,7 @@
     .sb-footer { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
     .conn-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
-      border-radius: 12px; font-size: 11px; font-weight: 600;
+      border-radius: 12px; font-size: 11px; font-weight: 600; cursor: pointer;
       background: rgba(22,163,74,0.2); color: #86efac;
     }
     .conn-pill.off { background: rgba(220,38,38,0.2); color: #fca5a5; }
@@ -155,15 +173,42 @@
     .search-box input::placeholder { color: rgba(255,255,255,0.75); }
     .search-box input:focus { background: #fff; color: var(--clio-text); }
     .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.85; pointer-events: none; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; position: relative; }
     .user-chip {
-      display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.15);
-      padding: 4px 10px 4px 5px; border-radius: 20px; font-size: 12.5px;
+      display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.18);
+      padding: 4px 12px 4px 5px; border-radius: 20px; font-size: 12.5px;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.25); color: #fff; font-weight: 600;
+      transition: background 0.15s;
     }
+    .user-chip:hover { background: rgba(255,255,255,0.28); }
     .user-avatar {
       width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--clio-blue);
       font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12px;
     }
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 48px;
+      right: 0;
+      width: 260px;
+      background: #fff;
+      color: var(--clio-text);
+      border: 1px solid var(--clio-border);
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+      z-index: 80;
+      overflow: hidden;
+    }
+    .user-dropdown.on { display: block; }
+    .ud-head { padding: 12px 14px; background: #f8fafc; border-bottom: 1px solid var(--clio-border); }
+    .ud-head strong { display: block; font-size: 13.5px; color: var(--clio-navy); }
+    .ud-head small { color: var(--clio-muted); font-size: 11.5px; }
+    .ud-item {
+      display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+      font-size: 13px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
+    }
+    .ud-item:hover { background: #f0f7ff; color: var(--clio-blue); }
+    .ud-item.danger { color: var(--clio-red); }
 
     .content { padding: 22px; flex: 1; }
     .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -189,11 +234,30 @@
     /* CARDS & GRIDS */
     .card { background: var(--clio-card); border: 1px solid var(--clio-border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .kpi-card { background: #fff; border: 1px solid var(--clio-border); border-radius: var(--radius); padding: 16px; }
-    .kpi-label { font-size: 12px; color: var(--clio-muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-card {
+      background: #fff; border: 1px solid var(--clio-border); border-radius: var(--radius); padding: 16px;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .kpi-card.clickable { cursor: pointer; }
+    .kpi-card.clickable:hover {
+      border-color: var(--clio-blue);
+      box-shadow: 0 6px 16px rgba(0,112,224,0.1);
+      transform: translateY(-2px);
+    }
+    .kpi-label { font-size: 12px; color: var(--clio-muted); font-weight: 600; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
     .kpi-val { font-size: 24px; font-weight: 800; color: var(--clio-navy); margin-top: 4px; }
+    .kpi-hint { font-size: 11.5px; color: var(--clio-blue); margin-top: 6px; font-weight: 600; }
     .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
     .chart-box { position: relative; height: 260px; width: 100%; }
+
+    /* FILTER PILLS */
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .filter-pill {
+      padding: 5px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 600;
+      background: #fff; border: 1px solid var(--clio-border); color: var(--clio-text); cursor: pointer;
+    }
+    .filter-pill:hover { border-color: var(--clio-blue); color: var(--clio-blue); }
+    .filter-pill.active { background: var(--clio-blue); color: #fff; border-color: var(--clio-blue); }
 
     /* CLIO TABS */
     .clio-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--clio-border); margin-bottom: 16px; overflow-x: auto; }
@@ -243,7 +307,7 @@
     .cal-cell.other { background: #f8fafc; opacity: 0.55; }
     .cal-cell.today { background: #eff6ff; }
     .cal-day-num { font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--clio-navy); }
-    .cal-pill { display: block; font-size: 11px; padding: 2px 5px; border-radius: 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-pill { display: block; font-size: 11px; padding: 2px 5px; border-radius: 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
     .cal-pill.ev { background: #dbeafe; color: #1e40af; }
     .cal-pill.tk { background: #fef3c7; color: #92400e; }
     .cal-week-grid { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); gap: 8px; overflow-x: auto; }
@@ -314,6 +378,15 @@
 </head>
 <body>
 
+  <!-- UPDATE NOTIFICATION BANNER -->
+  <div id="updateBanner">
+    <span>🚀 Hay una nueva versión disponible en GitHub (<strong id="newVerText">Nueva actualización</strong>).</span>
+    <div class="actions-row">
+      <button class="btn btn-primary btn-xs" onclick="forceAppUpdate()">Actualizar Ahora</button>
+      <button class="btn btn-outline btn-xs" style="color:#fff;border-color:rgba(255,255,255,0.3);background:transparent;" onclick="$('updateBanner').classList.remove('on')">Luego</button>
+    </div>
+  </div>
+
   <!-- AUTH SCREEN -->
   <div id="authScreen">
     <div class="auth-card">
@@ -321,16 +394,16 @@
         <div class="auth-badge">CL</div>
         <div>
           <h1>Castillo Legal OS</h1>
-          <span>Cloud Jurídico · V0.9</span>
+          <span>Cloud Jurídico · V0.9.4</span>
         </div>
       </div>
       <div class="fg">
         <label>Correo electrónico</label>
-        <input type="email" id="authEmail" placeholder="correo@castillolaw.do" autocomplete="email" />
+        <input type="email" id="authEmail" placeholder="correo@castillolaw.do" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()" />
       </div>
       <div class="fg">
         <label>Contraseña</label>
-        <input type="password" id="authPass" placeholder="••••••••" autocomplete="current-password" />
+        <input type="password" id="authPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
       </div>
       <div class="fg" style="display:flex;align-items:center;gap:8px;">
         <input type="checkbox" id="authRemember" style="width:auto;" />
@@ -344,11 +417,11 @@
   <!-- APP SHELL -->
   <div id="appShell">
     <aside class="sidebar" id="sidebar">
-      <div class="sb-brand">
+      <div class="sb-brand" onclick="navTo('dashboard')" title="Ir al Panel Operativo">
         <div class="sb-brand-icon">CL</div>
         <div>
           <div class="sb-brand-text" id="sbFirmName">Castillo Law Firm</div>
-          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9</div>
+          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.4</div>
         </div>
       </div>
       <nav class="sb-nav">
@@ -386,8 +459,8 @@
         </div>
       </nav>
       <div class="sb-footer">
-        <div id="sbConnPill" class="conn-pill"><span class="conn-dot"></span> Conectado</div>
-        <div style="margin-top:8px;color:#94a3b8;font-size:11px;" id="sbUserEmail"></div>
+        <div id="sbConnPill" class="conn-pill" onclick="loadAllData(true)" title="Clic para sincronizar ahora"><span class="conn-dot"></span> Conectado</div>
+        <div style="margin-top:8px;color:#94a3b8;font-size:11px;cursor:pointer;" id="sbUserEmail" onclick="openSwitchUserModal()" title="Cambiar de usuario"></div>
       </div>
     </aside>
 
@@ -399,10 +472,21 @@
           <input type="text" id="globalSearch" placeholder="Buscar expedientes, clientes, tareas..." oninput="onGlobalSearch(this.value)" />
         </div>
         <div class="topbar-right">
-          <button class="btn btn-outline btn-sm" onclick="loadAllData()" title="Sincronizar">🔄</button>
-          <div class="user-chip">
-            <div class="user-avatar" id="topAvatar">U</div>
+          <button class="btn btn-outline btn-sm" onclick="loadAllData(true)" title="Sincronizar datos">🔄</button>
+          <button class="user-chip" id="userMenuBtn" onclick="toggleUserDropdown(event)" title="Cuenta y Cambio de Usuario">
+            <span class="user-avatar" id="topAvatar">U</span>
             <span id="topUserName">Usuario</span>
+            <span style="font-size:10px;opacity:0.85;">▾</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="ud-head">
+              <strong id="udFullName">Usuario</strong>
+              <small id="udEmailRole">correo@ejemplo.com · admin</small>
+            </div>
+            <div class="ud-item" onclick="closeUserDropdown();openSwitchUserModal()">🔄 Cambiar de Usuario</div>
+            <div class="ud-item" onclick="closeUserDropdown();navTo('settings')">⚙️ Configuración y Usuarios</div>
+            <div class="ud-item" onclick="closeUserDropdown();checkForUpdates(true)">⬆️ Buscar Actualización</div>
+            <div class="ud-item danger" onclick="closeUserDropdown();doLogout()">🚪 Cerrar Sesión</div>
           </div>
           <button class="btn btn-outline btn-sm" onclick="doLogout()">Salir</button>
         </div>
@@ -414,7 +498,7 @@
           <div class="page-head">
             <div>
               <h2>Panel Operativo</h2>
-              <div class="page-sub">Resumen ejecutivo de casos, plazos e ingresos</div>
+              <div class="page-sub">Haz clic en cualquier indicador, gráfico o alerta para ir directo a su sección</div>
             </div>
             <div class="actions-row">
               <button class="btn btn-outline" onclick="openDeadlineModal()">⏱️ Calculadora de Plazos</button>
@@ -433,7 +517,10 @@
             </div>
           </div>
           <div class="card">
-            <h3 style="font-size:14px;margin-bottom:10px;color:var(--clio-navy);">⚠️ Plazos y Tareas Próximas</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 style="font-size:14px;color:var(--clio-navy);">⚠️ Plazos y Tareas Próximas</h3>
+              <button class="btn btn-xs btn-outline" onclick="navTo('tasks')">Ver todas</button>
+            </div>
             <div id="dashAlerts"></div>
           </div>
         </section>
@@ -505,6 +592,7 @@
               <button class="btn btn-primary" onclick="openMatterModal()">+ Nuevo</button>
             </div>
           </div>
+          <div id="matterFilterBar" class="filter-bar"></div>
           <div id="mattersWrap"></div>
         </section>
 
@@ -592,7 +680,7 @@
           <div class="page-head">
             <div>
               <h2>Configuración del Sistema</h2>
-              <div class="page-sub">Usuarios, permisos, accesos, perfil de firma, respaldos y diagnóstico</div>
+              <div class="page-sub">Usuarios, permisos, accesos, perfil de firma, actualizaciones y diagnóstico</div>
             </div>
           </div>
           <div id="settingsWrap"></div>
@@ -604,6 +692,26 @@
   <!-- QUICK MOBILE LOG FAB -->
   <button id="quickFab" class="hidden" onclick="openQuickLogModal()" title="Registro Rápido / Dictado">🎙️</button>
   <div id="toast"></div>
+
+  <!-- MODAL: SWITCH USER -->
+  <div class="modal-backdrop" id="modalSwitchUser">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔄 Cambiar de Usuario</h3>
+        <button class="modal-close" onclick="closeModal('modalSwitchUser')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="switchSavedList" style="margin-bottom:14px;"></div>
+        <div class="fg"><label>Correo electrónico *</label><input type="email" id="swEmail" placeholder="usuario@castillolaw.do" /></div>
+        <div class="fg"><label>Contraseña *</label><input type="password" id="swPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')executeSwitchUser()" /></div>
+        <div id="swErr" style="color:var(--clio-red);font-size:12.5px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modalSwitchUser')">Cancelar</button>
+        <button class="btn btn-primary" id="btnSwitchUser" onclick="executeSwitchUser()">Entrar con este Usuario</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: MATTER -->
   <div class="modal-backdrop" id="modalMatter">
@@ -632,6 +740,7 @@
               <option value="Corporativo">Corporativo</option>
               <option value="Familia">Familia</option>
               <option value="Administrativo">Administrativo</option>
+              <option value="General">General</option>
             </select>
           </div>
         </div>
@@ -700,8 +809,8 @@
         <button class="modal-close" onclick="closeModal('modalUser')">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="fg"><label>Nombre completo *</label><input type="text" id="uName" placeholder="Ej. Lic. María Gómez" /></div>
-        <div class="fg"><label>Correo electrónico *</label><input type="email" id="uEmail" placeholder="maria@castillolaw.do" /></div>
+        <div class="fg"><label>Nombre completo *</label><input type="text" id="uName" placeholder="Ej. Lic. Evelin Castillo" /></div>
+        <div class="fg"><label>Correo electrónico *</label><input type="email" id="uEmail" placeholder="evelin@castillolaw.do" /></div>
         <div class="form-grid">
           <div class="fg"><label>Contraseña temporal (mín. 6 caracteres) *</label><input type="password" id="uPass" placeholder="••••••" /></div>
           <div class="fg">
@@ -715,7 +824,7 @@
             </select>
           </div>
         </div>
-        <p style="font-size:12px;color:var(--clio-muted);">El usuario se crea mediante cliente secundario sin cerrar tu sesión actual. Si tu proyecto Supabase tiene confirmación de correo activa, el usuario recibirá un enlace de activación.</p>
+        <p style="font-size:12px;color:var(--clio-muted);">El usuario se crea mediante cliente secundario sin cerrar tu sesión actual. Si Supabase tiene "Confirm email" activo, desactívalo en Authentication → Providers → Email para evitar límites de correo.</p>
       </div>
       <div class="modal-foot">
         <button class="btn btn-outline" onclick="closeModal('modalUser')">Cancelar</button>
@@ -738,10 +847,11 @@
           <div class="fg"><label>Tipo</label><select id="cType"><option value="Cliente">Cliente</option><option value="Contraparte">Contraparte</option><option value="Colega / Perito">Colega / Perito</option></select></div>
         </div>
         <div class="fg"><label>Dirección</label><input type="text" id="cAddr" /></div>
+        <div class="fg"><label>Notas</label><textarea id="cNotes" rows="2"></textarea></div>
       </div>
       <div class="modal-foot">
         <button class="btn btn-outline" onclick="closeModal('modalContact')">Cancelar</button>
-        <button class="btn btn-primary" onclick="saveContact()">Guardar Contacto</button>
+        <button class="btn btn-primary" id="btnSaveContact" onclick="saveContact()">Guardar Contacto</button>
       </div>
     </div>
   </div>
@@ -751,6 +861,7 @@
     <div class="modal">
       <div class="modal-head"><h3>Nuevo Prospecto</h3><button class="modal-close" onclick="closeModal('modalLead')">&times;</button></div>
       <div class="modal-body">
+        <input type="hidden" id="lId" />
         <div class="fg"><label>Nombre *</label><input type="text" id="lName" /></div>
         <div class="form-grid">
           <div class="fg"><label>Teléfono</label><input type="text" id="lPhone" /></div>
@@ -765,8 +876,9 @@
   <!-- MODAL: TASK -->
   <div class="modal-backdrop" id="modalTask">
     <div class="modal">
-      <div class="modal-head"><h3>Nueva Tarea / Plazo</h3><button class="modal-close" onclick="closeModal('modalTask')">&times;</button></div>
+      <div class="modal-head"><h3 id="mtTitle">Nueva Tarea / Plazo</h3><button class="modal-close" onclick="closeModal('modalTask')">&times;</button></div>
       <div class="modal-body">
+        <input type="hidden" id="tId" />
         <div class="fg"><label>Descripción *</label><input type="text" id="tTitle" /></div>
         <div class="form-grid">
           <div class="fg"><label>Expediente</label><select id="tMatter"></select></div>
@@ -782,8 +894,9 @@
   <!-- MODAL: EVENT -->
   <div class="modal-backdrop" id="modalEvent">
     <div class="modal">
-      <div class="modal-head"><h3>Nueva Audiencia / Cita</h3><button class="modal-close" onclick="closeModal('modalEvent')">&times;</button></div>
+      <div class="modal-head"><h3 id="meTitle">Nueva Audiencia / Cita</h3><button class="modal-close" onclick="closeModal('modalEvent')">&times;</button></div>
       <div class="modal-body">
+        <input type="hidden" id="eId" />
         <div class="fg"><label>Título *</label><input type="text" id="eTitle" /></div>
         <div class="form-grid">
           <div class="fg"><label>Expediente</label><select id="eMatter"></select></div>
@@ -791,7 +904,11 @@
           <div class="fg"><label>Lugar / Tribunal</label><input type="text" id="eLoc" /></div>
         </div>
       </div>
-      <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalEvent')">Cancelar</button><button class="btn btn-primary" onclick="saveEvent()">Guardar</button></div>
+      <div class="modal-foot">
+        <button class="btn btn-danger hidden" id="btnDelEvent" onclick="deleteEvent()" style="margin-right:auto;">Eliminar</button>
+        <button class="btn btn-outline" onclick="closeModal('modalEvent')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveEvent()">Guardar</button>
+      </div>
     </div>
   </div>
 
@@ -866,7 +983,7 @@
     </div>
   </div>
 
-  <!-- MODAL: DOCUMENT & TEMPLATE & QUICKLOG -->
+  <!-- MODAL: DOCUMENT & TEMPLATE & QUICKLOG & IMPORT SUMMARY -->
   <div class="modal-backdrop" id="modalDoc">
     <div class="modal">
       <div class="modal-head"><h3>Vincular Documento</h3><button class="modal-close" onclick="closeModal('modalDoc')">&times;</button></div>
@@ -906,8 +1023,16 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="modalImportSummary">
+    <div class="modal">
+      <div class="modal-head"><h3>📥 Resultado de Importación del Maestro</h3><button class="modal-close" onclick="closeModal('modalImportSummary')">&times;</button></div>
+      <div class="modal-body" id="importSummaryBody"></div>
+      <div class="modal-foot"><button class="btn btn-primary" onclick="closeModal('modalImportSummary')">Entendido</button></div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = 'V0.9';
+    const APP_VERSION = 'V0.9.4';
     const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
     const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
     const sb = window.supabase.createClient(SB_URL, SB_KEY);
@@ -918,10 +1043,13 @@
       leads: [], documents: [], invoices: [], time_entries: [],
       expenses: [], funds: [], communications: [], profiles: []
     };
+    let TABLE_COLS = {};
     let isLoadingData = false;
     let isLoggingOut = false;
     let currentView = 'dashboard';
     let matterViewMode = 'kanban';
+    let matterFilter = 'todos';
+    let matterAreaFilter = '';
     let currentMatterId = null;
     let currentMatterTab = 'resumen';
     let currentBillingTab = 'cuotas';
@@ -1009,11 +1137,111 @@
 
     function toast(msg) {
       const el = $('toast'); el.textContent = msg; el.classList.add('on');
-      clearTimeout(window._toastT); window._toastT = setTimeout(() => el.classList.remove('on'), 3200);
+      clearTimeout(window._toastT); window._toastT = setTimeout(() => el.classList.remove('on'), 3400);
     }
     function openModal(id) { $(id).classList.add('on'); }
     function closeModal(id) { $(id).classList.remove('on'); }
     function toggleSidebar() { $('sidebar').classList.toggle('open'); }
+
+    // USER DROPDOWN & ACCOUNT SWITCHER
+    function toggleUserDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      $('userDropdown').classList.toggle('on');
+    }
+    function closeUserDropdown() { $('userDropdown')?.classList.remove('on'); }
+    document.addEventListener('click', (e) => {
+      const dd = $('userDropdown'), btn = $('userMenuBtn');
+      if (dd && dd.classList.contains('on') && !dd.contains(e.target) && !btn.contains(e.target)) dd.classList.remove('on');
+    });
+
+    function openSwitchUserModal() {
+      $('swErr').textContent = '';
+      $('swEmail').value = '';
+      $('swPass').value = '';
+      const users = getMergedTeamUsers();
+      $('switchSavedList').innerHTML = users.length ? `
+        <div style="font-size:12px;font-weight:600;color:var(--clio-muted);margin-bottom:6px;">Usuarios del despacho (clic para seleccionar):</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${users.map(u => `<button type="button" class="btn btn-xs ${u.email===S.user?.email?'btn-primary':'btn-outline'}" onclick="prefillSwitchEmail('${esc(u.email||'')}')">${esc(u.full_name || u.email)} (${esc(u.role||'usuario')})</button>`).join('')}
+        </div>` : '';
+      openModal('modalSwitchUser');
+    }
+    function prefillSwitchEmail(email) {
+      $('swEmail').value = email;
+      $('swPass').focus();
+    }
+    async function executeSwitchUser() {
+      const email = $('swEmail').value.trim(), password = $('swPass').value;
+      $('swErr').textContent = '';
+      if (!email || !password) { $('swErr').textContent = 'Ingresa correo y contraseña.'; return; }
+      const btn = $('btnSwitchUser'); btn.disabled = true; btn.textContent = 'Cambiando...';
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { $('swErr').textContent = error.message; return; }
+        closeModal('modalSwitchUser');
+        toast('Sesión cambiada a ' + email);
+        await loadAllData(true);
+      } catch (e) {
+        $('swErr').textContent = e.message;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar con este Usuario';
+      }
+    }
+
+    // SELF-HEALING SCHEMA & METADATA CACHE
+    function inferColsFromLoaded(table, rows) {
+      if (Array.isArray(rows) && rows.length > 0) {
+        TABLE_COLS[table] = TABLE_COLS[table] || new Set();
+        rows.forEach(r => Object.keys(r || {}).forEach(k => TABLE_COLS[table].add(k)));
+      }
+    }
+    function buildAdaptivePayload(table, rawPayload) {
+      const cols = TABLE_COLS[table];
+      const out = { ...rawPayload };
+      if (table === 'contacts') {
+        if (cols && !cols.has('full_name') && cols.has('name') && out.full_name !== undefined) {
+          out.name = out.full_name; delete out.full_name;
+        }
+        if (cols && !cols.has('doc_id') && cols.has('document_id') && out.doc_id !== undefined) {
+          out.document_id = out.doc_id; delete out.doc_id;
+        }
+      }
+      if (cols && cols.size > 0) {
+        Object.keys(out).forEach(k => { if (!cols.has(k)) delete out[k]; });
+      }
+      return out;
+    }
+    async function smartMutate(table, op, rawPayload, matchCol = 'id', matchVal = null, client = sb) {
+      let payload = buildAdaptivePayload(table, rawPayload);
+      for (let attempt = 0; attempt < 10; attempt++) {
+        let q;
+        if (op === 'insert') q = client.from(table).insert(payload).select().maybeSingle();
+        else if (op === 'update') q = client.from(table).update(payload).eq(matchCol, matchVal).select().maybeSingle();
+        else if (op === 'upsert') q = client.from(table).upsert(payload).select().maybeSingle();
+        const res = await q;
+        if (!res.error) return res;
+        const msg = String(res.error.message || '');
+        const m = msg.match(/Could not find the '([^']+)' column/);
+        if (m) {
+          const badCol = m[1];
+          TABLE_COLS[table] = TABLE_COLS[table] || new Set();
+          TABLE_COLS[table].delete(badCol);
+          if (badCol === 'full_name' && payload.full_name !== undefined) {
+            payload.name = payload.full_name;
+          }
+          delete payload[badCol];
+          continue;
+        }
+        return res;
+      }
+      return { data: null, error: { message: 'No se pudo adaptar esquema de ' + table } };
+    }
+
+    function getLocalMap(key) { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; } }
+    function setLocalMap(key, id, val) {
+      const m = getLocalMap(key); m[id] = { ...(m[id] || {}), ...val };
+      localStorage.setItem(key, JSON.stringify(m));
+    }
 
     function getRolePermissions() {
       try {
@@ -1035,26 +1263,87 @@
       try { return JSON.parse(localStorage.getItem('cl_firm_settings') || '{}'); } catch { return {}; }
     }
 
-    function parseMeta(notes) {
+    function normalizeStage(st) {
+      const s = String(st || '').toLowerCase();
+      if (s.includes('trámite') || s.includes('tramite') || s.includes('proceso')) return 'En Trámite';
+      if (s.includes('tribunal') || s.includes('espera') || s.includes('audiencia')) return 'En Tribunal / Espera';
+      if (s.includes('cerrado') || s.includes('archivado') || s.includes('conclu')) return 'Cerrado / Archivado';
+      return 'Admisión';
+    }
+
+    function getContactName(c) { return c?.full_name || c?.name || 'Sin nombre'; }
+    function getContactMeta(c) {
+      const local = c?.id ? (getLocalMap('cl_contact_meta_v1')[c.id] || {}) : {};
+      return {
+        full_name: c?.full_name || c?.name || local.full_name || '',
+        doc_id: c?.doc_id || c?.document_id || local.doc_id || '',
+        phone: c?.phone || local.phone || '',
+        email: c?.email || local.email || '',
+        type: c?.type || local.type || 'Cliente',
+        address: c?.address || local.address || '',
+        notes: c?.notes || local.notes || ''
+      };
+    }
+
+    function parseMeta(notes, matterId = null) {
       const str = String(notes || '');
       const m = str.match(/<!--CL_META:([\s\S]*?)-->/);
       let meta = {};
       if (m) { try { meta = JSON.parse(m[1]); } catch {} }
-      return { meta, clean: str.replace(/<!--CL_META:[\s\S]*?-->/g, '').trim() };
+      const local = matterId ? (getLocalMap('cl_matter_meta_v1')[matterId] || {}) : {};
+      return { meta: { ...local, ...meta }, clean: str.replace(/<!--CL_META:[\s\S]*?-->/g, '').trim() };
     }
     function encodeMeta(cleanNotes, meta) {
       return (cleanNotes ? cleanNotes.trim() + '\n' : '') + `<!--CL_META:${JSON.stringify(meta)}-->`;
     }
+    function getMatterCode(m) {
+      const { meta } = parseMeta(m?.notes, m?.id);
+      return m?.matter_number || meta.matter_number || 'S/N';
+    }
+    function isMatterCritical(m) {
+      const st = normalizeStage(m.status);
+      if (st === 'Cerrado / Archivado') return false;
+      const { meta } = parseMeta(m.notes, m.id);
+      if (!meta.fecha_limite) return false;
+      const diff = Math.ceil((new Date(meta.fecha_limite + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 86400000);
+      return diff <= 5;
+    }
     function getMatterStatusBadge(m) {
-      const { meta } = parseMeta(m.notes);
+      const { meta } = parseMeta(m.notes, m.id);
       const dl = meta.fecha_limite;
-      if (m.status === 'Cerrado / Archivado') return '<span class="badge b-gray">Cerrado</span>';
+      if (normalizeStage(m.status) === 'Cerrado / Archivado') return '<span class="badge b-gray">Cerrado</span>';
       if (!dl) return '<span class="badge b-blue">Sin plazo</span>';
       const diff = Math.ceil((new Date(dl + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 86400000);
       if (diff < 0) return `<span class="badge b-red">Vencido (${Math.abs(diff)}d)</span>`;
       if (diff <= 5) return `<span class="badge b-amber">Urgente (${diff}d)</span>`;
       return `<span class="badge b-green">En término (${diff}d)</span>`;
     }
+
+    // AUTO-UPDATE FROM GITHUB PAGES
+    function isAutoUpdateEnabled() { return localStorage.getItem('cl_auto_update') !== '0'; }
+    async function checkForUpdates(manual = false) {
+      try {
+        const res = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) { if (manual) toast('No se pudo verificar actualizaciones'); return; }
+        const txt = await res.text();
+        const m = txt.match(/const APP_VERSION\s*=\s*'([^']+)'/);
+        const remoteVer = m ? m[1] : null;
+        if (remoteVer && remoteVer !== APP_VERSION) {
+          $('newVerText').textContent = remoteVer;
+          $('updateBanner').classList.add('on');
+          if (isAutoUpdateEnabled() && !manual) forceAppUpdate();
+        } else if (manual) {
+          toast(`Ya estás en la última versión (${APP_VERSION})`);
+        }
+      } catch { if (manual) toast('Error consultando versión en GitHub'); }
+    }
+    function forceAppUpdate() {
+      const url = new URL(location.href);
+      url.searchParams.set('v', Date.now());
+      location.replace(url.toString());
+    }
+    setInterval(() => { if (isAutoUpdateEnabled()) checkForUpdates(false); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && isAutoUpdateEnabled()) checkForUpdates(false); });
 
     // AUTH
     function wipeAuthTokens() {
@@ -1099,13 +1388,13 @@
       if (!data?.session) $('authScreen').classList.add('on');
     })();
 
-    // LOAD DATA (13 tables)
-    async function loadAllData() {
+    // LOAD DATA (13 tables, adaptive sorting)
+    async function loadAllData(showToast = false) {
       if (isLoadingData || !S.user) return;
       isLoadingData = true;
       try {
         const { data: prof } = await sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle();
-        S.profile = prof || { id: S.user.id, full_name: S.user.email, role: 'admin', firm_id: null };
+        S.profile = prof || { id: S.user.id, full_name: S.user.user_metadata?.full_name || S.user.email, role: S.user.user_metadata?.role || 'admin', firm_id: null };
         if (getDisabledUsers().includes(S.user.id)) {
           alert('Tu acceso ha sido suspendido por un administrador.');
           await doLogout();
@@ -1116,7 +1405,7 @@
         const [firmsR, mattersR, contactsR, tasksR, eventsR, leadsR, docsR, invR, commR, profsR, timeR, expR, fundR] = await Promise.all([
           fid ? sb.from('firms').select('*').eq('id', fid).maybeSingle() : Promise.resolve({ data: null }),
           q('matters').order('created_at', { ascending: false }),
-          q('contacts').order('full_name', { ascending: true }),
+          q('contacts').order('created_at', { ascending: false }),
           q('tasks').order('due_date', { ascending: true }),
           q('events').order('start_time', { ascending: true }),
           q('leads').order('created_at', { ascending: false }),
@@ -1130,19 +1419,29 @@
         ]);
 
         S.firm = firmsR.data || { name: 'Castillo Law Firm' };
-        S.matters = mattersR.data || []; S.contacts = contactsR.data || [];
+        S.matters = mattersR.data || [];
+        S.contacts = (contactsR.data || []).sort((a, b) => getContactName(a).localeCompare(getContactName(b)));
         S.tasks = tasksR.data || []; S.events = eventsR.data || [];
         S.leads = leadsR.data || []; S.documents = docsR.data || [];
         S.invoices = invR.data || []; S.communications = commR.data || [];
         S.profiles = profsR.data || []; S.time_entries = timeR.data || [];
         S.expenses = expR.data || []; S.funds = fundR.data || [];
 
+        inferColsFromLoaded('matters', S.matters);
+        inferColsFromLoaded('contacts', S.contacts);
+        inferColsFromLoaded('profiles', S.profiles);
+        inferColsFromLoaded('tasks', S.tasks);
+        inferColsFromLoaded('events', S.events);
+
         const prefs = getFirmPrefs();
+        const displayName = S.profile.full_name || S.user.user_metadata?.full_name || S.user.email.split('@')[0];
         $('sbFirmName').textContent = prefs.firmName || S.firm?.name || 'Castillo Law Firm';
         $('sbVersionRole').textContent = `Rol: ${S.profile.role || 'admin'} · ${APP_VERSION}`;
         $('sbUserEmail').textContent = S.user.email;
-        $('topUserName').textContent = S.profile.full_name || S.user.email.split('@')[0];
-        $('topAvatar').textContent = ($('topUserName').textContent[0] || 'U').toUpperCase();
+        $('topUserName').textContent = displayName;
+        $('topAvatar').textContent = (displayName[0] || 'U').toUpperCase();
+        $('udFullName').textContent = displayName;
+        $('udEmailRole').textContent = `${S.user.email} · ${S.profile.role || 'admin'}`;
         $('sbConnPill').classList.remove('off'); $('sbConnPill').innerHTML = '<span class="conn-dot"></span> Conectado';
 
         $('navBilling').classList.toggle('hidden', !can('seeFinancials'));
@@ -1151,6 +1450,7 @@
 
         updateCounts();
         renderCurrentView();
+        if (showToast) toast('Datos sincronizados correctamente');
       } catch (err) {
         console.error(err);
         $('sbConnPill').classList.add('off'); $('sbConnPill').innerHTML = '<span class="conn-dot"></span> Sin conexión';
@@ -1175,6 +1475,14 @@
       renderCurrentView();
     }
 
+    function openMattersWithFilter(filter, area = '') {
+      matterFilter = filter;
+      matterAreaFilter = area;
+      globalFilter = '';
+      if ($('globalSearch')) $('globalSearch').value = '';
+      navTo('matters');
+    }
+
     function renderCurrentView() {
       if (currentView === 'dashboard') renderDashboard();
       else if (currentView === 'calendar') renderCalendar();
@@ -1188,7 +1496,10 @@
       else if (currentView === 'settings') renderSettings();
     }
 
-    function onGlobalSearch(val) { globalFilter = val.trim().toLowerCase(); renderCurrentView(); }
+    function onGlobalSearch(val) {
+      globalFilter = val.trim().toLowerCase();
+      renderCurrentView();
+    }
 
     async function logAudit(action, detail) {
       const entry = { ts: new Date().toISOString(), user: S.user?.email || 'sistema', action, detail };
@@ -1200,32 +1511,52 @@
       } catch {}
     }
 
-    // DASHBOARD
+    // DASHBOARD (100% ACCIONABLE)
     function renderDashboard() {
-      const activeMatters = S.matters.filter(m => m.status !== 'Cerrado / Archivado').length;
+      const activeMatters = S.matters.filter(m => normalizeStage(m.status) !== 'Cerrado / Archivado').length;
       const pendingTasks = S.tasks.filter(t => t.status !== 'Completada').length;
       let totalBudget = 0, totalPaid = 0, urgentCount = 0;
       S.matters.forEach(m => {
-        const { meta } = parseMeta(m.notes);
+        const { meta } = parseMeta(m.notes, m.id);
         totalBudget += Number(meta.presupuesto || 0); totalPaid += Number(meta.pagado || 0);
-        if (meta.fecha_limite) {
-          const diff = Math.ceil((new Date(meta.fecha_limite + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 86400000);
-          if (diff <= 5 && m.status !== 'Cerrado / Archivado') urgentCount++;
-        }
+        if (isMatterCritical(m)) urgentCount++;
       });
+
       $('dashKpis').innerHTML = `
-        <div class="kpi-card"><div class="kpi-label">Expedientes Activos</div><div class="kpi-val">${activeMatters}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Plazos Críticos (&le;5d)</div><div class="kpi-val" style="color:var(--clio-red);">${urgentCount}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Tareas Pendientes</div><div class="kpi-val">${pendingTasks}</div></div>
-        ${can('seeFinancials') ? `<div class="kpi-card"><div class="kpi-label">Por Cobrar</div><div class="kpi-val" style="color:var(--clio-green);font-size:20px;">${fmtRD(Math.max(0, totalBudget - totalPaid))}</div></div>` : ''}
+        <div class="kpi-card clickable" onclick="openMattersWithFilter('activos')" title="Ver expedientes activos">
+          <div class="kpi-label"><span>Expedientes Activos</span><span>📁</span></div>
+          <div class="kpi-val">${activeMatters}</div>
+          <div class="kpi-hint">Ver expedientes →</div>
+        </div>
+        <div class="kpi-card clickable" onclick="openMattersWithFilter('criticos')" title="Ver plazos críticos">
+          <div class="kpi-label"><span>Plazos Críticos (&le;5d)</span><span>⚠️</span></div>
+          <div class="kpi-val" style="color:var(--clio-red);">${urgentCount}</div>
+          <div class="kpi-hint">Ver urgentes →</div>
+        </div>
+        <div class="kpi-card clickable" onclick="navTo('tasks')" title="Ir a Tareas y Plazos">
+          <div class="kpi-label"><span>Tareas Pendientes</span><span>✅</span></div>
+          <div class="kpi-val">${pendingTasks}</div>
+          <div class="kpi-hint">Gestionar tareas →</div>
+        </div>
+        ${can('seeFinancials') ? `
+        <div class="kpi-card clickable" onclick="navTo('billing')" title="Ir a Finanzas y Tiempo">
+          <div class="kpi-label"><span>Por Cobrar</span><span>💳</span></div>
+          <div class="kpi-val" style="color:var(--clio-green);font-size:20px;">${fmtRD(Math.max(0, totalBudget - totalPaid))}</div>
+          <div class="kpi-hint">Ver finanzas →</div>
+        </div>` : ''}
       `;
+
       const alerts = S.tasks.filter(t => t.status !== 'Completada').slice(0, 6);
       $('dashAlerts').innerHTML = alerts.length
-        ? alerts.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;">
-            <span><strong>${esc(t.title)}</strong> <small style="color:var(--clio-muted);">(${esc(t.due_date || 'Sin fecha')})</small></span>
-            <span class="badge b-amber">${esc(t.priority || 'Media')}</span>
+        ? alerts.map(t => `<div style="padding:8px 4px;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;" onclick="${t.matter_id ? `openMatterDetail('${t.matter_id}')` : `openTaskModal('${t.id}')`}">
+              <input type="checkbox" onclick="event.stopPropagation();toggleTaskDone('${t.id}')" title="Marcar completada" />
+              <span><strong>${esc(t.title)}</strong> <small style="color:var(--clio-muted);">(${esc(t.due_date || 'Sin fecha')})</small></span>
+            </div>
+            <span class="badge b-amber" style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(t.priority || 'Media')}</span>
           </div>`).join('')
         : '<div style="color:var(--clio-muted);font-size:13px;">No hay tareas pendientes próximas.</div>';
+
       renderDashboardCharts();
     }
 
@@ -1235,7 +1566,7 @@
       const byArea = {};
       S.matters.forEach(m => {
         const area = m.practice_area || 'General';
-        const { meta } = parseMeta(m.notes);
+        const { meta } = parseMeta(m.notes, m.id);
         if (!byArea[area]) byArea[area] = { count: 0, paid: 0, pend: 0 };
         byArea[area].count++;
         const b = Number(meta.presupuesto || 0), p = Number(meta.pagado || 0);
@@ -1250,19 +1581,26 @@
             { label: 'Cobrado RD$', data: labels.map(l => byArea[l].paid), backgroundColor: '#16a34a' },
             { label: 'Pendiente RD$', data: labels.map(l => byArea[l].pend), backgroundColor: '#f59e0b' }
           ]},
-          options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { x: { stacked: true }, y: { stacked: true } },
+            onClick: (_, els) => { if (els.length) openMattersWithFilter('todos', labels[els[0].index]); }
+          }
         });
       }
       if ($('chartCaseload')) {
         _caseChart = new Chart($('chartCaseload'), {
           type: 'doughnut',
           data: { labels, datasets: [{ data: labels.map(l => byArea[l].count), backgroundColor: ['#0070e0','#16a34a','#f59e0b','#dc2626','#8b5cf6','#06b6d4','#64748b'] }] },
-          options: { responsive: true, maintainAspectRatio: false }
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            onClick: (_, els) => { if (els.length) openMattersWithFilter('todos', labels[els[0].index]); }
+          }
         });
       }
     }
 
-    // CALENDAR
+    // CALENDAR (EVENTOS CLICABLES PARA EDITAR/ELIMINAR)
     function setCalMode(m) {
       calMode = m;
       ['day','week','month','list'].forEach(k => $('cm-'+k).className = 'btn btn-sm ' + (k===m?'btn-primary':'btn-outline'));
@@ -1277,8 +1615,8 @@
     function goCalendarToday() { calDate = new Date(); renderCalendar(); }
     function getCalItemsForDay(iso) {
       const items = [];
-      if ($('calShowEvents').checked) S.events.filter(e => (e.start_time||'').slice(0,10)===iso).forEach(e => items.push({ type:'ev', title:e.title, time:(e.start_time||'').slice(11,16) }));
-      if ($('calShowTasks').checked) S.tasks.filter(t => t.due_date===iso && t.status!=='Completada').forEach(t => items.push({ type:'tk', title:'Plazo: '+t.title, time:'' }));
+      if ($('calShowEvents').checked) S.events.filter(e => (e.start_time||'').slice(0,10)===iso).forEach(e => items.push({ type:'ev', id:e.id, title:e.title, time:(e.start_time||'').slice(11,16) }));
+      if ($('calShowTasks').checked) S.tasks.filter(t => t.due_date===iso && t.status!=='Completada').forEach(t => items.push({ type:'tk', id:t.id, title:'Plazo: '+t.title, time:'' }));
       return items;
     }
     function renderCalendar() {
@@ -1295,7 +1633,7 @@
           const iso = cur.toISOString().slice(0, 10), items = getCalItemsForDay(iso);
           html += `<div class="cal-cell ${cur.getMonth()!==m?'other':''} ${iso===tIso?'today':''}" onclick="openEventModal(null,'${iso}')">
             <div class="cal-day-num">${cur.getDate()}</div>
-            ${items.slice(0,3).map(it => `<span class="cal-pill ${it.type}">${esc((it.time?it.time+' ':'')+it.title)}</span>`).join('')}
+            ${items.slice(0,3).map(it => `<span class="cal-pill ${it.type}" onclick="event.stopPropagation();${it.type==='ev'?`openEventModal('${it.id}')`:`openTaskModal('${it.id}')`}">${esc((it.time?it.time+' ':'')+it.title)}</span>`).join('')}
           </div>`;
         }
         body.innerHTML = html + '</div>';
@@ -1308,7 +1646,7 @@
           html += `<div class="cal-week-col"><div style="font-weight:700;font-size:12px;margin-bottom:8px;display:flex;justify-content:space-between;">
             <span>${cur.toLocaleDateString('es-DO',{weekday:'short',day:'numeric'})}</span>
             <button class="btn btn-xs btn-outline" onclick="openEventModal(null,'${iso}')">+</button></div>
-            ${items.map(it => `<div class="cal-pill ${it.type}">${esc((it.time?it.time+' ':'')+it.title)}</div>`).join('') || '<span style="font-size:11px;color:var(--clio-muted);">Libre</span>'}
+            ${items.map(it => `<div class="cal-pill ${it.type}" onclick="${it.type==='ev'?`openEventModal('${it.id}')`:`openTaskModal('${it.id}')`}">${esc((it.time?it.time+' ':'')+it.title)}</div>`).join('') || '<span style="font-size:11px;color:var(--clio-muted);">Libre</span>'}
           </div>`;
         }
         body.innerHTML = html + '</div>';
@@ -1316,40 +1654,50 @@
         const iso = calDate.toISOString().slice(0, 10), items = getCalItemsForDay(iso);
         body.innerHTML = `<div style="margin-bottom:10px;display:flex;justify-content:space-between;"><strong>${iso}</strong>
           <div class="actions-row"><button class="btn btn-outline btn-sm" onclick="openTaskModal(null,null,'${iso}')">+ Plazo</button><button class="btn btn-primary btn-sm" onclick="openEventModal(null,'${iso}')">+ Audiencia</button></div></div>` +
-          (items.map(it => `<div style="padding:8px;border:1px solid var(--clio-border);border-radius:6px;margin-bottom:6px;"><span class="badge ${it.type==='ev'?'b-blue':'b-amber'}">${it.type==='ev'?'Audiencia':'Plazo'}</span> <strong>${esc(it.title)}</strong></div>`).join('') || '<p style="color:var(--clio-muted);">Día libre.</p>');
+          (items.map(it => `<div style="padding:8px;border:1px solid var(--clio-border);border-radius:6px;margin-bottom:6px;cursor:pointer;" onclick="${it.type==='ev'?`openEventModal('${it.id}')`:`openTaskModal('${it.id}')`}"><span class="badge ${it.type==='ev'?'b-blue':'b-amber'}">${it.type==='ev'?'Audiencia':'Plazo'}</span> <strong>${esc(it.title)}</strong></div>`).join('') || '<p style="color:var(--clio-muted);">Día libre.</p>');
       } else {
         const all = [];
-        if ($('calShowEvents').checked) S.events.forEach(e => all.push({ date:(e.start_time||'').slice(0,10), type:'Audiencia', title:e.title }));
-        if ($('calShowTasks').checked) S.tasks.filter(t=>t.status!=='Completada').forEach(t => all.push({ date:t.due_date||'9999', type:'Plazo', title:t.title }));
+        if ($('calShowEvents').checked) S.events.forEach(e => all.push({ id:e.id, date:(e.start_time||'').slice(0,10), type:'Audiencia', title:e.title }));
+        if ($('calShowTasks').checked) S.tasks.filter(t=>t.status!=='Completada').forEach(t => all.push({ id:t.id, date:t.due_date||'9999', type:'Plazo', title:t.title }));
         all.sort((a,b) => a.date.localeCompare(b.date));
-        body.innerHTML = `<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th></tr></thead><tbody>${all.map(x => `<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.title)}</td></tr>`).join('')}</tbody></table>`;
+        body.innerHTML = `<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Acción</th></tr></thead><tbody>${all.map(x => `<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.title)}</td><td><button class="btn btn-xs btn-outline" onclick="${x.type==='Audiencia'?`openEventModal('${x.id}')`:`openTaskModal('${x.id}')`}">Editar</button></td></tr>`).join('')}</tbody></table>`;
       }
     }
 
-    // MATTERS & KANBAN QUICK ACTIONS (V0.1 RESTORED) + INLINE CLIENT
+    // MATTERS, FILTERS & KANBAN
     function generateNextMatterCode(extraOffset = 0) {
       const prefix = (getFirmPrefs().casePrefix || 'CLF').toUpperCase();
       const year = new Date().getFullYear();
       let maxSeq = 0;
       const re = new RegExp(`^${prefix}-(\\d{4})-(\\d+)$`, 'i');
       S.matters.forEach(m => {
-        const match = String(m.matter_number || '').match(re);
+        const match = String(getMatterCode(m)).match(re);
         if (match && Number(match[1]) === year) maxSeq = Math.max(maxSeq, parseInt(match[2], 10));
       });
       return `${prefix}-${year}-${String(maxSeq + 1 + extraOffset).padStart(3, '0')}`;
     }
     function regenerateMatterCode() { $('mCode').value = generateNextMatterCode(); }
     function setMatterView(v) { matterViewMode = v; renderMatters(); }
+    function setMatterFilter(f, area = '') {
+      matterFilter = f;
+      matterAreaFilter = area;
+      if (f === 'todos' && !area) {
+        globalFilter = '';
+        if ($('globalSearch')) $('globalSearch').value = '';
+      }
+      renderMatters();
+    }
 
     async function moveMatterStage(id, dir, ev) {
       if (ev) ev.stopPropagation();
       const m = S.matters.find(x => x.id === id);
       if (!m) return;
-      const idx = STAGES.indexOf(m.status || 'Admisión');
+      const curSt = normalizeStage(m.status);
+      const idx = STAGES.indexOf(curSt);
       const next = STAGES[Math.max(0, Math.min(STAGES.length - 1, idx + dir))];
-      if (next === m.status) return;
-      await sb.from('matters').update({ status: next }).eq('id', id);
-      logAudit('MOVER_ETAPA', `${m.matter_number} -> ${next}`);
+      if (next === curSt) return;
+      await smartMutate('matters', 'update', { status: next }, 'id', id);
+      logAudit('MOVER_ETAPA', `${getMatterCode(m)} -> ${next}`);
       await loadAllData();
     }
 
@@ -1357,32 +1705,47 @@
       if (ev) ev.stopPropagation();
       if (!can('deleteRecords')) { toast('No tienes permiso para eliminar expedientes'); return; }
       const m = S.matters.find(x => x.id === id);
-      if (!confirm(`¿Eliminar el expediente ${m?.matter_number || ''}? Esta acción no se puede deshacer.`)) return;
+      if (!confirm(`¿Eliminar el expediente ${getMatterCode(m)}? Esta acción no se puede deshacer.`)) return;
       await sb.from('matters').delete().eq('id', id);
-      logAudit('ELIMINAR_EXPEDIENTE', m?.matter_number || id);
+      logAudit('ELIMINAR_EXPEDIENTE', getMatterCode(m));
       toast('Expediente eliminado');
       await loadAllData();
     }
 
     function renderMatters() {
-      const wrap = $('mattersWrap');
+      const activosCount = S.matters.filter(m => normalizeStage(m.status) !== 'Cerrado / Archivado').length;
+      const critCount = S.matters.filter(m => isMatterCritical(m)).length;
+      const areas = [...new Set(S.matters.map(m => m.practice_area || 'General'))];
+
+      $('matterFilterBar').innerHTML = `
+        <span style="font-size:12px;color:var(--clio-muted);font-weight:600;">Filtro:</span>
+        <button class="filter-pill ${matterFilter==='todos'&&!matterAreaFilter?'active':''}" onclick="setMatterFilter('todos','')">Todos (${S.matters.length})</button>
+        <button class="filter-pill ${matterFilter==='activos'?'active':''}" onclick="setMatterFilter('activos','')">Activos (${activosCount})</button>
+        <button class="filter-pill ${matterFilter==='criticos'?'active':''}" onclick="setMatterFilter('criticos','')">Plazos Críticos (${critCount})</button>
+        ${areas.map(a => `<button class="filter-pill ${matterAreaFilter===a?'active':''}" onclick="setMatterFilter('todos','${esc(a)}')">${esc(a)}</button>`).join('')}
+      `;
+
       const list = S.matters.filter(m => {
+        if (matterFilter === 'activos' && normalizeStage(m.status) === 'Cerrado / Archivado') return false;
+        if (matterFilter === 'criticos' && !isMatterCritical(m)) return false;
+        if (matterAreaFilter && (m.practice_area || 'General') !== matterAreaFilter) return false;
         if (!globalFilter) return true;
         const c = S.contacts.find(x => x.id === m.client_id);
-        return (m.matter_number + ' ' + m.title + ' ' + (c?.full_name || '') + ' ' + (m.notes || '')).toLowerCase().includes(globalFilter);
+        return (getMatterCode(m) + ' ' + m.title + ' ' + getContactName(c) + ' ' + (m.notes || '')).toLowerCase().includes(globalFilter);
       });
 
+      const wrap = $('mattersWrap');
       if (matterViewMode === 'kanban') {
         wrap.innerHTML = `<div class="kanban-board">${STAGES.map((st, sIdx) => {
-          const cols = list.filter(m => (m.status || 'Admisión') === st);
+          const cols = list.filter(m => normalizeStage(m.status) === st);
           return `<div class="kanban-col">
             <div class="kanban-head"><span>${st}</span><span class="badge b-gray">${cols.length}</span></div>
             ${cols.map(m => {
               const c = S.contacts.find(x => x.id === m.client_id);
-              const { meta } = parseMeta(m.notes);
+              const { meta } = parseMeta(m.notes, m.id);
               return `<div class="k-card" onclick="openMatterDetail('${m.id}')">
-                <div class="k-code">${esc(m.matter_number || 'S/N')}</div>
-                <div class="k-client">${esc(c?.full_name || 'Sin cliente')}</div>
+                <div class="k-code">${esc(getMatterCode(m))}</div>
+                <div class="k-client">${esc(c ? getContactName(c) : 'Sin cliente')}</div>
                 <div class="k-desc">${esc(m.title)} ${meta.tribunal ? '· ' + esc(meta.tribunal) : ''}</div>
                 <div class="k-meta"><span>${esc(m.practice_area || 'General')}</span>${getMatterStatusBadge(m)}</div>
                 <div class="k-actions">
@@ -1402,9 +1765,10 @@
           <tbody>${list.map(m => {
             const c = S.contacts.find(x => x.id === m.client_id);
             return `<tr>
-              <td><a href="javascript:void(0)" onclick="openMatterDetail('${m.id}')" style="color:var(--clio-blue);font-weight:700;">${esc(m.matter_number)}</a></td>
-              <td>${esc(c?.full_name || '—')}</td><td>${esc(m.practice_area)}</td><td>${esc(m.title)}</td>
-              <td>${esc(m.status)}</td><td>${getMatterStatusBadge(m)}</td>
+              <td><a href="javascript:void(0)" onclick="openMatterDetail('${m.id}')" style="color:var(--clio-blue);font-weight:700;">${esc(getMatterCode(m))}</a></td>
+              <td>${c ? `<a href="javascript:void(0)" onclick="openContactModal('${c.id}')" style="color:var(--clio-navy);font-weight:600;">${esc(getContactName(c))}</a>` : '—'}</td>
+              <td>${esc(m.practice_area || 'General')}</td><td>${esc(m.title)}</td>
+              <td>${esc(normalizeStage(m.status))}</td><td>${getMatterStatusBadge(m)}</td>
               <td><button class="btn btn-xs btn-outline" onclick="openMatterModal('${m.id}')">Editar</button>
                   ${can('deleteRecords') ? `<button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteMatter('${m.id}',event)">×</button>` : ''}</td>
             </tr>`;
@@ -1415,7 +1779,10 @@
 
     function populateClientSelect(selectedId = '') {
       $('mClient').innerHTML = '<option value="">-- Seleccionar cliente --</option>' +
-        S.contacts.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${esc(c.full_name)}${c.doc_id ? ' (' + esc(c.doc_id) + ')' : ''}</option>`).join('');
+        S.contacts.map(c => {
+          const cm = getContactMeta(c);
+          return `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${esc(getContactName(c))}${cm.doc_id ? ' (' + esc(cm.doc_id) + ')' : ''}</option>`;
+        }).join('');
     }
     function toggleInlineNewClient(show) {
       const box = $('inlineNewClientBox');
@@ -1430,13 +1797,14 @@
       if (!full_name) { toast('El nombre del cliente es obligatorio'); return; }
       const btn = $('btnSaveInlineClient'); btn.disabled = true; btn.textContent = 'Guardando...';
       try {
-        const { data, error } = await sb.from('contacts').insert({
-          firm_id: S.profile?.firm_id || null, full_name,
-          doc_id: $('incDoc').value.trim() || null, phone: $('incPhone').value.trim() || null,
-          email: $('incEmail').value.trim() || null, address: $('incAddr').value.trim() || null, type: 'Cliente'
-        }).select().single();
+        const doc_id = $('incDoc').value.trim() || null, phone = $('incPhone').value.trim() || null;
+        const email = $('incEmail').value.trim() || null, address = $('incAddr').value.trim() || null;
+        const { data, error } = await smartMutate('contacts', 'insert', {
+          firm_id: S.profile?.firm_id || null, full_name, doc_id, phone, email, address, type: 'Cliente'
+        });
         if (error) throw error;
-        S.contacts.push(data); S.contacts.sort((a,b) => (a.full_name||'').localeCompare(b.full_name||''));
+        if (data?.id) setLocalMap('cl_contact_meta_v1', data.id, { full_name, doc_id, phone, email, address, type: 'Cliente' });
+        S.contacts.push(data); S.contacts.sort((a,b) => getContactName(a).localeCompare(getContactName(b)));
         populateClientSelect(data.id); $('mClient').value = data.id;
         toggleInlineNewClient(false); updateCounts();
         logAudit('CREAR_CLIENTE_RAPIDO', full_name); toast('Cliente creado y seleccionado');
@@ -1450,11 +1818,11 @@
       const m = id ? S.matters.find(x => x.id === id) : null;
       $('mmTitle').textContent = m ? 'Editar Expediente' : 'Nuevo Expediente';
       $('mId').value = m?.id || '';
-      $('mCode').value = m ? (m.matter_number || '') : generateNextMatterCode();
+      $('mCode').value = m ? getMatterCode(m) : generateNextMatterCode();
       $('mArea').value = m?.practice_area || 'Inmobiliario';
       populateClientSelect(m?.client_id || '');
-      $('mTitle').value = m?.title || ''; $('mStage').value = m?.status || 'Admisión';
-      const { meta, clean } = parseMeta(m?.notes || '');
+      $('mTitle').value = m?.title || ''; $('mStage').value = m ? normalizeStage(m.status) : 'Admisión';
+      const { meta, clean } = parseMeta(m?.notes || '', m?.id);
       $('mTribunal').value = meta.tribunal || ''; $('mPhase').value = meta.fase_procesal || '';
       $('mOwner').value = meta.persona_cargo || S.profile?.full_name || '';
       $('mDeadline').value = meta.fecha_limite || ''; $('mLocation').value = meta.ubicacion_fisica || '';
@@ -1467,35 +1835,43 @@
     async function saveMatter() {
       const id = $('mId').value, title = $('mTitle').value.trim();
       if (!title) { toast('El asunto es obligatorio'); return; }
-      const oldMeta = id ? parseMeta(S.matters.find(x => x.id === id)?.notes).meta : {};
+      const code = $('mCode').value.trim() || generateNextMatterCode();
+      const oldMeta = id ? parseMeta(S.matters.find(x => x.id === id)?.notes, id).meta : {};
       const meta = {
-        ...oldMeta, tribunal: $('mTribunal').value.trim(), fase_procesal: $('mPhase').value.trim(),
+        ...oldMeta, matter_number: code, tribunal: $('mTribunal').value.trim(), fase_procesal: $('mPhase').value.trim(),
         persona_cargo: $('mOwner').value.trim(), fecha_limite: $('mDeadline').value,
         ubicacion_fisica: $('mLocation').value.trim(), presupuesto: Number($('mBudget').value || 0),
         pagado: Number($('mPaid').value || 0), link_drive: $('mDrive').value.trim(),
         ultima_actuacion: $('mLastAct').value.trim(), proxima_accion: $('mNextAct').value.trim()
       };
       const payload = {
-        firm_id: S.profile?.firm_id || null,
-        matter_number: $('mCode').value.trim() || generateNextMatterCode(),
+        firm_id: S.profile?.firm_id || null, matter_number: code,
         practice_area: $('mArea').value, client_id: $('mClient').value || null,
         title, status: $('mStage').value, notes: encodeMeta($('mNotes').value, meta)
       };
-      const res = id ? await sb.from('matters').update(payload).eq('id', id) : await sb.from('matters').insert(payload);
+      const res = id
+        ? await smartMutate('matters', 'update', payload, 'id', id)
+        : await smartMutate('matters', 'insert', payload);
       if (res.error) { toast('Error: ' + res.error.message); return; }
-      logAudit(id ? 'EDITAR_EXPEDIENTE' : 'CREAR_EXPEDIENTE', `${payload.matter_number} - ${title}`);
+      if (res.data?.id) setLocalMap('cl_matter_meta_v1', res.data.id, meta);
+      logAudit(id ? 'EDITAR_EXPEDIENTE' : 'CREAR_EXPEDIENTE', `${code} - ${title}`);
       closeModal('modalMatter'); toast('Expediente guardado'); await loadAllData();
     }
 
-    // MATTER 360 DETAIL (INCLUDING BITÁCORA TAB RESTORED)
+    // MATTER 360 DETAIL (CON ACCESO DIRECTO AL CLIENTE)
     function openMatterDetail(id) { currentMatterId = id; currentMatterTab = 'resumen'; navTo('matter-detail'); }
     function setMatterTab(t) { currentMatterTab = t; renderMatterDetail(); }
+    function openClientFromMatter(cid) {
+      if (!cid) { toast('Este expediente no tiene un cliente asignado aún'); return; }
+      openContactModal(cid);
+    }
 
     function renderMatterDetail() {
       const m = S.matters.find(x => x.id === currentMatterId);
       if (!m) { navTo('matters'); return; }
       const c = S.contacts.find(x => x.id === m.client_id);
-      const { meta, clean } = parseMeta(m.notes);
+      const cm = c ? getContactMeta(c) : {};
+      const { meta, clean } = parseMeta(m.notes, m.id);
       const tasks = S.tasks.filter(t => t.matter_id === m.id);
       const events = S.events.filter(e => e.matter_id === m.id);
       const docs = S.documents.filter(d => d.matter_id === m.id);
@@ -1504,11 +1880,27 @@
 
       let tabBody = '';
       if (currentMatterTab === 'resumen') {
-        tabBody = `<div class="form-grid">
+        const phoneDigits = String(cm.phone || '').replace(/\D/g, '');
+        tabBody = `
+          ${c ? `<div class="card" style="background:#f0f7ff;border-color:#bae6fd;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-size:11.5px;color:var(--clio-blue-dark);font-weight:700;text-transform:uppercase;">Cliente Asociado</div>
+              <strong style="font-size:16px;color:var(--clio-navy);">${esc(getContactName(c))}</strong>
+              <span style="font-size:12.5px;color:var(--clio-muted);margin-left:8px;">${cm.doc_id ? 'Cédula/RNC: ' + esc(cm.doc_id) : ''}</span>
+            </div>
+            <div class="actions-row">
+              ${cm.phone ? `<a class="btn btn-xs btn-outline" href="tel:${esc(cm.phone)}">📞 Llamar</a>` : ''}
+              ${phoneDigits ? `<a class="btn btn-xs btn-outline" target="_blank" href="https://wa.me/${phoneDigits}">💬 WhatsApp</a>` : ''}
+              ${cm.email ? `<a class="btn btn-xs btn-outline" href="mailto:${esc(cm.email)}">✉️ Correo</a>` : ''}
+              <button class="btn btn-xs btn-primary" onclick="openClientFromMatter('${c.id}')">👤 Abrir Ficha Cliente</button>
+            </div>
+          </div>` : ''}
+          <div class="form-grid">
           <div class="card"><h4 style="margin-bottom:8px;">Información General</h4>
-            <p><strong>Cliente:</strong> ${esc(c?.full_name || 'Sin asignar')} ${c?.phone ? '· ' + esc(c.phone) : ''}</p>
-            <p><strong>Materia:</strong> ${esc(m.practice_area)}</p><p><strong>Tribunal:</strong> ${esc(meta.tribunal || '—')}</p>
-            <p><strong>Fase:</strong> ${esc(meta.fase_procesal || '—')}</p><p><strong>Ubicación Física:</strong> ${esc(meta.ubicacion_fisica || '—')}</p>
+            <p><strong>Materia:</strong> ${esc(m.practice_area || 'General')}</p>
+            <p><strong>Tribunal:</strong> ${esc(meta.tribunal || '—')}</p>
+            <p><strong>Fase:</strong> ${esc(meta.fase_procesal || '—')}</p>
+            <p><strong>Ubicación Física:</strong> ${esc(meta.ubicacion_fisica || '—')}</p>
             <p><strong>Notas:</strong> ${esc(clean || '—')}</p></div>
           <div class="card"><h4 style="margin-bottom:8px;">Seguimiento Procesal</h4>
             <p><strong>Última Actuación:</strong> ${esc(meta.ultima_actuacion || '—')}</p>
@@ -1527,12 +1919,12 @@
           </div>`).join('') : '<p style="color:var(--clio-muted);">Sin movimientos registrados.</p>') + '</div>';
       } else if (currentMatterTab === 'tareas') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openTaskModal(null,'${m.id}')">+ Nueva Tarea</button> <button class="btn btn-outline btn-sm" onclick="openSopModal('${m.id}')">📋 Aplicar SOP</button></div>` +
-          (tasks.length ? tasks.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;">
-            <span><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/> <strong>${esc(t.title)}</strong> (${esc(t.due_date||'—')})</span>
-            <span class="badge b-blue">${esc(t.status||'Pendiente')}</span></div>`).join('') : '<p style="color:var(--clio-muted);">Sin tareas.</p>') + '</div>';
+          (tasks.length ? tasks.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;">
+            <span><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/> <strong style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(t.title)}</strong> (${esc(t.due_date||'—')})</span>
+            <div class="actions-row"><span class="badge b-blue">${esc(t.status||'Pendiente')}</span><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button></div></div>`).join('') : '<p style="color:var(--clio-muted);">Sin tareas.</p>') + '</div>';
       } else if (currentMatterTab === 'calendario') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openEventModal(null,null,'${m.id}')">+ Nueva Audiencia</button></div>` +
-          (events.length ? events.map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);"><strong>${esc(e.title)}</strong> · ${esc((e.start_time||'').replace('T',' ').slice(0,16))}</div>`).join('') : '<p style="color:var(--clio-muted);">Sin audiencias.</p>') + '</div>';
+          (events.length ? events.map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;"><span><strong>${esc(e.title)}</strong> · ${esc((e.start_time||'').replace('T',' ').slice(0,16))}</span><button class="btn btn-xs btn-outline" onclick="openEventModal('${e.id}')">Editar</button></div>`).join('') : '<p style="color:var(--clio-muted);">Sin audiencias.</p>') + '</div>';
       } else if (currentMatterTab === 'finanzas') {
         tabBody = `<div class="card"><div class="kpi-grid">
           <div class="kpi-card"><div class="kpi-label">Presupuesto</div><div class="kpi-val" style="font-size:18px;">${fmtRD(budget)}</div></div>
@@ -1541,17 +1933,18 @@
         </div><div class="actions-row"><button class="btn btn-success btn-sm" onclick="openPaymentModal('${m.id}')">+ Registrar Abono</button><button class="btn btn-outline btn-sm" onclick="sendWhatsAppReminder('${m.id}')">💬 WhatsApp</button></div></div>`;
       } else {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openDocModal('${m.id}')">+ Vincular</button> <button class="btn btn-outline btn-sm" onclick="openTemplateModal('${m.id}')">📝 Generar .doc</button></div>` +
-          (docs.length ? docs.map(d => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);"><a target="_blank" href="${esc(d.file_url||'#')}">${esc(d.title)}</a></div>`).join('') : '<p style="color:var(--clio-muted);">Sin documentos.</p>') + '</div>';
+          (docs.length ? docs.map(d => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;"><a target="_blank" href="${esc(d.file_url||'#')}">${esc(d.title)}</a><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteDocument('${d.id}')">×</button></div>`).join('') : '<p style="color:var(--clio-muted);">Sin documentos.</p>') + '</div>';
       }
 
       $('matterDetailWrap').innerHTML = `
         <div class="page-head">
           <div>
             <button class="btn btn-outline btn-xs" onclick="navTo('matters')" style="margin-bottom:6px;">← Volver a Expedientes</button>
-            <h2>${esc(m.matter_number)} · ${esc(m.title)}</h2>
-            <div class="page-sub">Cliente: ${esc(c?.full_name || '—')} · Etapa: ${esc(m.status)}</div>
+            <h2>${esc(getMatterCode(m))} · ${esc(m.title)}</h2>
+            <div class="page-sub">Cliente: ${esc(c ? getContactName(c) : '—')} · Etapa: ${esc(normalizeStage(m.status))}</div>
           </div>
           <div class="actions-row">
+            ${c ? `<button class="btn btn-outline btn-sm" onclick="openClientFromMatter('${c.id}')">👤 Abrir Cliente</button>` : ''}
             <button class="btn btn-outline btn-sm" onclick="openMatterModal('${m.id}')">✏️ Editar</button>
             <button class="btn btn-outline btn-sm" onclick="openDeadlineModal('${m.id}')">⏱️ Plazos</button>
           </div>
@@ -1568,39 +1961,90 @@
       `;
     }
 
-    // EXCEL IMPORT / EXPORT
+    // EXCEL IMPORT / EXPORT (TOLERANTE AL ESQUEMA)
+    function excelDateToISO(v) {
+      if (!v) return '';
+      if (typeof v === 'number') {
+        const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+        return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+      }
+      const s = String(v).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+      if (m) return `${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+      return '';
+    }
+
     function handleMasterExcel(input) {
       const file = input.files[0]; if (!file) return;
+      input.value = '';
       const reader = new FileReader();
       reader.onload = async (e) => {
         const wb = XLSX.read(e.target.result, { type: 'array' });
-        const ws = wb.Sheets['Tablero Maestro'] || wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws);
-        let added = 0;
-        for (const r of rows) {
+        const sheetName = wb.SheetNames.find(n => n.toLowerCase().includes('maestro')) || wb.SheetNames[0];
+        const ws = wb.Sheets[sheetName];
+        const raw = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        let hIdx = raw.findIndex(r => Array.isArray(r) && r.some(c => /id\s*caso|cliente|asunto/i.test(String(c||''))));
+        if (hIdx < 0) hIdx = 0;
+        const rows = XLSX.utils.sheet_to_json(ws, { range: hIdx });
+        let createdM = 0, updatedM = 0, createdC = 0, errs = [];
+
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
           const clientName = String(r['Cliente'] || '').trim();
-          let client = S.contacts.find(c => c.full_name?.toLowerCase() === clientName.toLowerCase());
+          const title = String(r['Asunto / Proceso'] || '').trim();
+          const code = String(r['ID Caso'] || '').trim();
+          if (!clientName && !title && !code) continue;
+
+          let client = S.contacts.find(c => getContactName(c).toLowerCase() === clientName.toLowerCase());
           if (!client && clientName) {
-            const { data } = await sb.from('contacts').insert({ firm_id: S.profile?.firm_id||null, full_name: clientName, type: 'Cliente' }).select().single();
-            if (data) { client = data; S.contacts.push(data); }
+            const cRes = await smartMutate('contacts', 'insert', {
+              firm_id: S.profile?.firm_id || null, full_name: clientName, type: 'Cliente'
+            });
+            if (cRes.error) errs.push(`Fila ${i+2} (Cliente "${clientName}"): ${cRes.error.message}`);
+            else if (cRes.data) { client = cRes.data; S.contacts.push(client); createdC++; }
           }
-          const code = String(r['ID Caso'] || '').trim() || generateNextMatterCode(added);
+
+          const finalCode = code || generateNextMatterCode(createdM);
           const meta = {
-            tribunal: r['Institución / Tribunal']||'', fase_procesal: r['Fase Procesal']||'',
-            ultima_actuacion: r['Última Actuación']||'', proxima_accion: r['Próxima Acción']||'',
-            fecha_limite: r['Fecha Límite'] ? String(r['Fecha Límite']).slice(0,10) : '',
-            persona_cargo: r['Persona a Cargo']||'', ubicacion_fisica: r['Ubicación Física']||'',
-            presupuesto: Number(r['Presupuesto Acordado (RD$)']||0), pagado: Number(r['Total Pagado (RD$)']||0),
-            link_drive: r['Link Carpeta Drive']||''
+            matter_number: finalCode,
+            tribunal: String(r['Institución / Tribunal'] || ''), fase_procesal: String(r['Fase Procesal'] || ''),
+            ultima_actuacion: String(r['Última Actuación'] || ''), proxima_accion: String(r['Próxima Acción'] || ''),
+            fecha_limite: excelDateToISO(r['Fecha Límite']), persona_cargo: String(r['Persona a Cargo'] || ''),
+            ubicacion_fisica: String(r['Ubicación Física'] || ''),
+            presupuesto: Number(r['Presupuesto Acordado (RD$)'] || 0), pagado: Number(r['Total Pagado (RD$)'] || 0),
+            link_drive: String(r['Link Carpeta Drive'] || '')
           };
-          await sb.from('matters').insert({
-            firm_id: S.profile?.firm_id||null, matter_number: code, client_id: client?.id||null,
-            practice_area: r['Materia']||'Inmobiliario', title: r['Asunto / Proceso']||'Caso Importado',
-            status: 'Admisión', notes: encodeMeta(r['Notas y Observaciones']||'', meta)
-          });
-          added++;
+          const existing = S.matters.find(m => getMatterCode(m).toLowerCase() === finalCode.toLowerCase());
+          const mPayload = {
+            firm_id: S.profile?.firm_id || null, matter_number: finalCode, client_id: client?.id || null,
+            practice_area: String(r['Materia'] || 'General'), title: title || 'Caso Importado',
+            status: normalizeStage(r['Estatus de Plazo'] || 'Admisión'),
+            notes: encodeMeta(String(r['Notas y Observaciones'] || ''), meta)
+          };
+
+          if (existing) {
+            const mRes = await smartMutate('matters', 'update', mPayload, 'id', existing.id);
+            if (mRes.error) errs.push(`Fila ${i+2} (${finalCode}): ${mRes.error.message}`);
+            else { setLocalMap('cl_matter_meta_v1', existing.id, meta); updatedM++; }
+          } else {
+            const mRes = await smartMutate('matters', 'insert', mPayload);
+            if (mRes.error) errs.push(`Fila ${i+2} (${finalCode}): ${mRes.error.message}`);
+            else if (mRes.data) { setLocalMap('cl_matter_meta_v1', mRes.data.id, meta); createdM++; }
+          }
         }
-        toast(`Importados ${added} expedientes`); await loadAllData();
+
+        $('importSummaryBody').innerHTML = `
+          <p style="font-size:13px;margin-bottom:12px;">Hoja leída: <strong>${esc(sheetName)}</strong></p>
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="kpi-card"><div class="kpi-label">Nuevos</div><div class="kpi-val" style="color:var(--clio-green);">${createdM}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Actualizados</div><div class="kpi-val" style="color:var(--clio-blue);">${updatedM}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Clientes</div><div class="kpi-val">${createdC}</div></div>
+          </div>
+          ${errs.length ? `<div style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:6px;font-size:12px;max-height:160px;overflow:auto;"><strong>Errores (${errs.length}):</strong><br>${errs.map(esc).join('<br>')}</div>` : '<p class="badge b-green">✅ Importación completada sin errores.</p>'}
+        `;
+        openModal('modalImportSummary');
+        await loadAllData();
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1608,14 +2052,14 @@
     function exportMasterExcel() {
       const rows = S.matters.map(m => {
         const c = S.contacts.find(x => x.id === m.client_id);
-        const { meta, clean } = parseMeta(m.notes);
+        const { meta, clean } = parseMeta(m.notes, m.id);
         const b = Number(meta.presupuesto||0), p = Number(meta.pagado||0);
         return {
-          'ID Caso': m.matter_number||'', 'Cliente': c?.full_name||'', 'Materia': m.practice_area||'',
+          'ID Caso': getMatterCode(m), 'Cliente': c ? getContactName(c) : '', 'Materia': m.practice_area||'',
           'Asunto / Proceso': m.title||'', 'Institución / Tribunal': meta.tribunal||'',
           'Fase Procesal': meta.fase_procesal||'', 'Última Actuación': meta.ultima_actuacion||'',
           'Próxima Acción': meta.proxima_accion||'', 'Fecha Límite': meta.fecha_limite||'',
-          'Estatus de Plazo': m.status||'', 'Persona a Cargo': meta.persona_cargo||'',
+          'Estatus de Plazo': normalizeStage(m.status), 'Persona a Cargo': meta.persona_cargo||'',
           'Ubicación Física': meta.ubicacion_fisica||'', 'Notas y Observaciones': clean,
           'Presupuesto Acordado (RD$)': b, 'Total Pagado (RD$)': p, 'Balance Pendiente (RD$)': Math.max(0,b-p),
           'Estado de Pago': p>=b&&b>0?'Saldado':(p>0?'Abono':'Pendiente'), 'Link Carpeta Drive': meta.link_drive||''
@@ -1626,34 +2070,75 @@
       XLSX.writeFile(wb, `Tablero_Maestro_Castillo_${todayISO()}.xlsx`);
     }
 
-    // CONTACTS
+    // CONTACTS (CON SMARTMUTATE + ENLACES DIRECTOS)
     function checkConflict(q) {
       const v = q.trim().toLowerCase();
       if (!v) { $('conflictResult').innerHTML = ''; return; }
-      const hits = S.contacts.filter(c => (c.full_name + ' ' + (c.doc_id||'')).toLowerCase().includes(v));
+      const hits = S.contacts.filter(c => {
+        const cm = getContactMeta(c);
+        return (getContactName(c) + ' ' + cm.doc_id).toLowerCase().includes(v);
+      });
       $('conflictResult').innerHTML = hits.length
-        ? `<span class="badge b-amber">⚠️ ${hits.length} coincidencia(s): ${hits.map(h => esc(h.full_name)).join(', ')}</span>`
+        ? `<span class="badge b-amber">⚠️ ${hits.length} coincidencia(s): ${hits.map(h => esc(getContactName(h))).join(', ')}</span>`
         : '<span class="badge b-green">✅ Sin conflictos</span>';
     }
+    function viewClientMatters(cid) {
+      const c = S.contacts.find(x => x.id === cid);
+      matterFilter = 'todos'; matterAreaFilter = '';
+      globalFilter = getContactName(c).toLowerCase();
+      if ($('globalSearch')) $('globalSearch').value = getContactName(c);
+      navTo('matters');
+    }
     function renderContacts() {
-      const list = S.contacts.filter(c => !globalFilter || (c.full_name + ' ' + (c.doc_id||'') + ' ' + (c.phone||'')).toLowerCase().includes(globalFilter));
+      const list = S.contacts.filter(c => {
+        if (!globalFilter) return true;
+        const cm = getContactMeta(c);
+        return (getContactName(c) + ' ' + cm.doc_id + ' ' + cm.phone + ' ' + cm.email).toLowerCase().includes(globalFilter);
+      });
       $('contactsTableWrap').innerHTML = `<table><thead><tr><th>Nombre</th><th>Cédula / RNC</th><th>Teléfono</th><th>Correo</th><th>Tipo</th><th>Acciones</th></tr></thead>
-        <tbody>${list.map(c => `<tr><td><strong>${esc(c.full_name)}</strong></td><td>${esc(c.doc_id||'—')}</td><td>${esc(c.phone||'—')}</td><td>${esc(c.email||'—')}</td><td><span class="badge b-blue">${esc(c.type||'Cliente')}</span></td>
-        <td><button class="btn btn-xs btn-outline" onclick="openContactModal('${c.id}')">Editar</button> ${can('deleteRecords')?`<button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteContact('${c.id}')">×</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+        <tbody>${list.map(c => {
+          const cm = getContactMeta(c);
+          return `<tr>
+            <td><strong style="cursor:pointer;color:var(--clio-blue);" onclick="openContactModal('${c.id}')">${esc(getContactName(c))}</strong></td>
+            <td>${esc(cm.doc_id||'—')}</td>
+            <td>${cm.phone ? `<a href="tel:${esc(cm.phone)}">${esc(cm.phone)}</a>` : '—'}</td>
+            <td>${cm.email ? `<a href="mailto:${esc(cm.email)}">${esc(cm.email)}</a>` : '—'}</td>
+            <td><span class="badge b-blue">${esc(cm.type||'Cliente')}</span></td>
+            <td class="actions-row">
+              <button class="btn btn-xs btn-outline" onclick="viewClientMatters('${c.id}')">📁 Casos</button>
+              <button class="btn btn-xs btn-outline" onclick="openContactModal('${c.id}')">Editar</button>
+              ${can('deleteRecords')?`<button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteContact('${c.id}')">×</button>`:''}
+            </td></tr>`;
+        }).join('')}</tbody></table>`;
     }
     function openContactModal(id = null) {
       const c = id ? S.contacts.find(x => x.id === id) : null;
+      const cm = c ? getContactMeta(c) : {};
       $('mcTitle').textContent = c ? 'Editar Contacto' : 'Nuevo Contacto';
-      $('cId').value = c?.id||''; $('cName').value = c?.full_name||''; $('cDoc').value = c?.doc_id||'';
-      $('cPhone').value = c?.phone||''; $('cEmail').value = c?.email||''; $('cType').value = c?.type||'Cliente'; $('cAddr').value = c?.address||'';
+      $('cId').value = c?.id||''; $('cName').value = cm.full_name||''; $('cDoc').value = cm.doc_id||'';
+      $('cPhone').value = cm.phone||''; $('cEmail').value = cm.email||''; $('cType').value = cm.type||'Cliente';
+      $('cAddr').value = cm.address||''; $('cNotes').value = cm.notes||'';
       openModal('modalContact');
     }
     async function saveContact() {
-      const id = $('cId').value, full_name = $('cName').value.trim(); if (!full_name) return;
-      const payload = { firm_id: S.profile?.firm_id||null, full_name, doc_id: $('cDoc').value.trim()||null, phone: $('cPhone').value.trim()||null, email: $('cEmail').value.trim()||null, type: $('cType').value, address: $('cAddr').value.trim()||null };
-      const res = id ? await sb.from('contacts').update(payload).eq('id', id) : await sb.from('contacts').insert(payload);
-      if (res.error) { toast(res.error.message); return; }
-      closeModal('modalContact'); toast('Contacto guardado'); await loadAllData();
+      const id = $('cId').value, full_name = $('cName').value.trim();
+      if (!full_name) { toast('El nombre es obligatorio'); return; }
+      const btn = $('btnSaveContact'); btn.disabled = true; btn.textContent = 'Guardando...';
+      try {
+        const metaObj = {
+          full_name, doc_id: $('cDoc').value.trim()||null, phone: $('cPhone').value.trim()||null,
+          email: $('cEmail').value.trim()||null, type: $('cType').value, address: $('cAddr').value.trim()||null,
+          notes: $('cNotes').value.trim()||null
+        };
+        const payload = { firm_id: S.profile?.firm_id||null, ...metaObj };
+        const res = id
+          ? await smartMutate('contacts', 'update', payload, 'id', id)
+          : await smartMutate('contacts', 'insert', payload);
+        if (res.error) { toast('Error guardando contacto: ' + res.error.message); return; }
+        const savedId = res.data?.id || id;
+        if (savedId) setLocalMap('cl_contact_meta_v1', savedId, metaObj);
+        closeModal('modalContact'); toast('Contacto guardado'); await loadAllData();
+      } finally { btn.disabled = false; btn.textContent = 'Guardar Contacto'; }
     }
     async function deleteContact(id) {
       if (!confirm('¿Eliminar este contacto?')) return;
@@ -1663,20 +2148,36 @@
     // LEADS
     function renderLeads() {
       $('leadsTableWrap').innerHTML = `<table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Materia</th><th>Notas</th><th>Acción</th></tr></thead>
-        <tbody>${S.leads.map(l => `<tr><td><strong>${esc(l.full_name)}</strong></td><td>${esc(l.phone||'—')}</td><td>${esc(l.practice_area||'—')}</td><td>${esc(l.notes||'—')}</td>
-        <td><button class="btn btn-xs btn-success" onclick="convertLead('${l.id}')">Convertir a Caso</button></td></tr>`).join('')}</tbody></table>`;
+        <tbody>${S.leads.map(l => `<tr><td><strong>${esc(l.full_name || l.name)}</strong></td><td>${esc(l.phone||'—')}</td><td>${esc(l.practice_area||'—')}</td><td>${esc(l.notes||'—')}</td>
+        <td class="actions-row">
+          <button class="btn btn-xs btn-success" onclick="convertLead('${l.id}')">Convertir a Caso</button>
+          <button class="btn btn-xs btn-outline" onclick="openLeadModal('${l.id}')">Editar</button>
+          ${can('deleteRecords') ? `<button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteLead('${l.id}')">×</button>` : ''}
+        </td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--clio-muted);">No hay prospectos en admisión.</td></tr>'}</tbody></table>`;
     }
-    function openLeadModal() { $('lName').value=''; $('lPhone').value=''; $('lArea').value=''; $('lNotes').value=''; openModal('modalLead'); }
+    function openLeadModal(id = null) {
+      const l = id ? S.leads.find(x => x.id === id) : null;
+      $('lId').value = l?.id || ''; $('lName').value = l?.full_name || l?.name || '';
+      $('lPhone').value = l?.phone || ''; $('lArea').value = l?.practice_area || ''; $('lNotes').value = l?.notes || '';
+      openModal('modalLead');
+    }
     async function saveLead() {
-      const full_name = $('lName').value.trim(); if (!full_name) return;
-      await sb.from('leads').insert({ firm_id: S.profile?.firm_id||null, full_name, phone: $('lPhone').value, practice_area: $('lArea').value, notes: $('lNotes').value });
+      const id = $('lId').value, full_name = $('lName').value.trim(); if (!full_name) return;
+      const payload = { firm_id: S.profile?.firm_id||null, full_name, phone: $('lPhone').value, practice_area: $('lArea').value, notes: $('lNotes').value };
+      const res = id ? await smartMutate('leads', 'update', payload, 'id', id) : await smartMutate('leads', 'insert', payload);
+      if (res.error) { toast('Error: ' + res.error.message); return; }
       closeModal('modalLead'); toast('Prospecto guardado'); await loadAllData();
+    }
+    async function deleteLead(id) {
+      if (!confirm('¿Eliminar este prospecto?')) return;
+      await sb.from('leads').delete().eq('id', id); toast('Prospecto eliminado'); await loadAllData();
     }
     async function convertLead(id) {
       const l = S.leads.find(x => x.id === id); if (!l) return;
-      const { data: c } = await sb.from('contacts').insert({ firm_id: S.profile?.firm_id||null, full_name: l.full_name, phone: l.phone, type: 'Cliente' }).select().single();
-      await sb.from('matters').insert({ firm_id: S.profile?.firm_id||null, matter_number: generateNextMatterCode(), client_id: c?.id||null, practice_area: l.practice_area||'Civil', title: 'Caso ' + l.full_name, status: 'Admisión', notes: l.notes||'' });
-      await sb.from('leads').delete().eq('id', id); toast('Convertido'); await loadAllData();
+      const cRes = await smartMutate('contacts', 'insert', { firm_id: S.profile?.firm_id||null, full_name: l.full_name || l.name, phone: l.phone, type: 'Cliente' });
+      const code = generateNextMatterCode();
+      await smartMutate('matters', 'insert', { firm_id: S.profile?.firm_id||null, matter_number: code, client_id: cRes.data?.id||null, practice_area: l.practice_area||'Civil', title: 'Caso ' + (l.full_name || l.name), status: 'Admisión', notes: encodeMeta(l.notes||'', { matter_number: code }) });
+      await sb.from('leads').delete().eq('id', id); toast('Convertido a expediente'); await loadAllData();
     }
 
     // TASKS, SOP & DEADLINES
@@ -1684,32 +2185,49 @@
     function setTaskWait(id, val) { const w = getTaskWaits(); w[id] = val; localStorage.setItem('cl_task_waits', JSON.stringify(w)); toast('Estado actualizado'); }
     function renderTasks() {
       const waits = getTaskWaits();
-      $('tasksTableWrap').innerHTML = `<table><thead><tr><th>Listo</th><th>Tarea</th><th>Expediente</th><th>Vence</th><th>Espera</th><th>Prioridad</th></tr></thead>
-        <tbody>${S.tasks.map(t => {
+      const list = S.tasks.filter(t => !globalFilter || (t.title + ' ' + (t.due_date||'')).toLowerCase().includes(globalFilter));
+      $('tasksTableWrap').innerHTML = `<table><thead><tr><th>Listo</th><th>Tarea</th><th>Expediente</th><th>Vence</th><th>Espera</th><th>Prioridad</th><th>Acciones</th></tr></thead>
+        <tbody>${list.map(t => {
           const m = S.matters.find(x => x.id === t.matter_id), w = waits[t.id] || 'Normal';
           return `<tr><td><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/></td>
             <td style="${t.status==='Completada'?'text-decoration:line-through;opacity:0.6;':''}"><strong>${esc(t.title)}</strong></td>
-            <td>${esc(m?.matter_number || 'General')}</td><td>${esc(t.due_date || '—')}</td>
+            <td>${m ? `<a href="javascript:void(0)" onclick="openMatterDetail('${m.id}')" style="color:var(--clio-blue);font-weight:600;">${esc(getMatterCode(m))}</a>` : 'General'}</td>
+            <td>${esc(t.due_date || '—')}</td>
             <td><select style="padding:3px;font-size:12px;" onchange="setTaskWait('${t.id}',this.value)">${['Normal','Esperando Secretaría','Esperando Alguacil','Esperando Cliente','Esperando Perito'].map(o=>`<option ${o===w?'selected':''}>${o}</option>`).join('')}</select></td>
-            <td><span class="badge b-amber">${esc(t.priority||'Media')}</span></td></tr>`;
-        }).join('')}</tbody></table>`;
+            <td><span class="badge b-amber">${esc(t.priority||'Media')}</span></td>
+            <td class="actions-row"><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteTask('${t.id}')">×</button></td></tr>`;
+        }).join('') || '<tr><td colspan="7" style="color:var(--clio-muted);">Sin tareas registradas.</td></tr>'}</tbody></table>`;
     }
     function openTaskModal(id=null, matterId=null, preDate=null) {
-      $('tTitle').value=''; $('tMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
-      $('tDue').value = preDate || todayISO(); openModal('modalTask');
+      const t = id ? S.tasks.find(x => x.id === id) : null;
+      $('mtTitle').textContent = t ? 'Editar Tarea / Plazo' : 'Nueva Tarea / Plazo';
+      $('tId').value = t?.id || '';
+      $('tTitle').value = t?.title || '';
+      $('tMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===(t?.matter_id||matterId)?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
+      $('tDue').value = t?.due_date || preDate || todayISO();
+      $('tPrio').value = t?.priority || 'Media';
+      $('tWait').value = (t && getTaskWaits()[t.id]) || 'Normal';
+      openModal('modalTask');
     }
     async function saveTask() {
-      const title = $('tTitle').value.trim(); if (!title) return;
-      const { data } = await sb.from('tasks').insert({ firm_id: S.profile?.firm_id||null, title, matter_id: $('tMatter').value||null, due_date: $('tDue').value||null, priority: $('tPrio').value, status: 'Pendiente' }).select().single();
-      if (data) setTaskWait(data.id, $('tWait').value);
-      closeModal('modalTask'); toast('Tarea creada'); await loadAllData();
+      const id = $('tId').value, title = $('tTitle').value.trim(); if (!title) return;
+      const payload = { firm_id: S.profile?.firm_id||null, title, matter_id: $('tMatter').value||null, due_date: $('tDue').value||null, priority: $('tPrio').value, status: id ? (S.tasks.find(x=>x.id===id)?.status || 'Pendiente') : 'Pendiente' };
+      const res = id ? await smartMutate('tasks', 'update', payload, 'id', id) : await smartMutate('tasks', 'insert', payload);
+      if (res.error) { toast('Error: ' + res.error.message); return; }
+      const savedId = res.data?.id || id;
+      if (savedId) setTaskWait(savedId, $('tWait').value);
+      closeModal('modalTask'); toast('Tarea guardada'); await loadAllData();
+    }
+    async function deleteTask(id) {
+      if (!confirm('¿Eliminar esta tarea?')) return;
+      await sb.from('tasks').delete().eq('id', id); toast('Tarea eliminada'); await loadAllData();
     }
     async function toggleTaskDone(id) {
       const t = S.tasks.find(x => x.id === id);
       await sb.from('tasks').update({ status: t?.status==='Completada'?'Pendiente':'Completada' }).eq('id', id); await loadAllData();
     }
     function openSopModal(matterId=null) {
-      $('sopMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('sopMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       $('sopTpl').innerHTML=Object.entries(SOP_TEMPLATES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
       $('sopDate').value=todayISO(); openModal('modalSop');
     }
@@ -1718,14 +2236,14 @@
       if (!mid||!tpl) return;
       for (const s of tpl.steps) {
         const d=new Date(base); d.setDate(d.getDate()+s.days);
-        const { data } = await sb.from('tasks').insert({ firm_id: S.profile?.firm_id||null, matter_id: mid, title: s.title, due_date: d.toISOString().slice(0,10), priority: 'Alta', status: 'Pendiente' }).select().single();
+        const { data } = await smartMutate('tasks', 'insert', { firm_id: S.profile?.firm_id||null, matter_id: mid, title: s.title, due_date: d.toISOString().slice(0,10), priority: 'Alta', status: 'Pendiente' });
         if (data) setTaskWait(data.id, s.wait);
       }
       closeModal('modalSop'); toast('Plantilla SOP aplicada'); await loadAllData();
     }
     function openDeadlineModal(matterId=null) {
       $('dlPreset').innerHTML=DEADLINE_PRESETS.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-      $('dlMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('dlMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       $('dlStart').value=todayISO(); calcDeadlinePreview(); openModal('modalDeadline');
     }
     function calcDeadlinePreview() {
@@ -1738,23 +2256,37 @@
     }
     async function createDeadlineAlert() {
       const due=$('dlResult').textContent, p=DEADLINE_PRESETS.find(x=>x.id===$('dlPreset').value), mid=$('dlMatter').value||null;
-      await sb.from('tasks').insert({ firm_id:S.profile?.firm_id||null, matter_id:mid, title:'VENCIMIENTO: '+p.name, due_date:due, priority:'Alta', status:'Pendiente' });
-      await sb.from('events').insert({ firm_id:S.profile?.firm_id||null, matter_id:mid, title:'Plazo: '+p.name, start_time:due+'T09:00:00' });
+      await smartMutate('tasks', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, title:'VENCIMIENTO: '+p.name, due_date:due, priority:'Alta', status:'Pendiente' });
+      await smartMutate('events', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, title:'Plazo: '+p.name, start_time:due+'T09:00:00' });
       closeModal('modalDeadline'); toast('Alerta creada'); await loadAllData();
     }
 
     // EVENTS
     function openEventModal(id=null, preDate=null, matterId=null) {
-      $('eTitle').value=''; $('eMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
-      $('eStart').value=(preDate||todayISO())+'T09:00'; $('eLoc').value=''; openModal('modalEvent');
+      const e = id ? S.events.find(x => x.id === id) : null;
+      $('meTitle').textContent = e ? 'Editar Audiencia / Cita' : 'Nueva Audiencia / Cita';
+      $('eId').value = e?.id || '';
+      $('eTitle').value = e?.title || '';
+      $('eMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===(e?.matter_id||matterId)?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
+      $('eStart').value = e?.start_time ? e.start_time.slice(0,16) : ((preDate||todayISO())+'T09:00');
+      $('eLoc').value = e?.location || '';
+      $('btnDelEvent').classList.toggle('hidden', !e);
+      openModal('modalEvent');
     }
     async function saveEvent() {
-      const title=$('eTitle').value.trim(); if (!title) return;
-      await sb.from('events').insert({ firm_id:S.profile?.firm_id||null, title, matter_id:$('eMatter').value||null, start_time:$('eStart').value, location:$('eLoc').value.trim() });
+      const id = $('eId').value, title=$('eTitle').value.trim(); if (!title) return;
+      const payload = { firm_id:S.profile?.firm_id||null, title, matter_id:$('eMatter').value||null, start_time:$('eStart').value, location:$('eLoc').value.trim() };
+      const res = id ? await smartMutate('events', 'update', payload, 'id', id) : await smartMutate('events', 'insert', payload);
+      if (res.error) { toast('Error: ' + res.error.message); return; }
       closeModal('modalEvent'); toast('Evento guardado'); await loadAllData();
     }
+    async function deleteEvent() {
+      const id = $('eId').value; if (!id || !confirm('¿Eliminar este evento?')) return;
+      await sb.from('events').delete().eq('id', id);
+      closeModal('modalEvent'); toast('Evento eliminado'); await loadAllData();
+    }
 
-    // BILLING (CON TIEMPO, GASTOS, FACTURAS Y FONDOS RESTAURADOS)
+    // BILLING
     function setBillingTab(t) {
       currentBillingTab = t;
       document.querySelectorAll('#billingTabs .clio-tab').forEach((el, i) => {
@@ -1766,7 +2298,7 @@
 
     function renderBilling() {
       let totB = 0, totP = 0;
-      S.matters.forEach(m => { const { meta } = parseMeta(m.notes); totB += Number(meta.presupuesto||0); totP += Number(meta.pagado||0); });
+      S.matters.forEach(m => { const { meta } = parseMeta(m.notes, m.id); totB += Number(meta.presupuesto||0); totP += Number(meta.pagado||0); });
       $('billingKpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">Presupuestado</div><div class="kpi-val" style="font-size:20px;">${fmtRD(totB)}</div></div>
         <div class="kpi-card"><div class="kpi-label">Cobrado</div><div class="kpi-val" style="font-size:20px;color:var(--clio-green);">${fmtRD(totP)}</div></div>
@@ -1776,23 +2308,23 @@
       if (currentBillingTab === 'cuotas') {
         wrap.innerHTML = `<table><thead><tr><th>Expediente</th><th>Cliente</th><th>Presupuesto</th><th>Pagado</th><th>Pendiente</th><th>Acciones</th></tr></thead>
           <tbody>${S.matters.map(m => {
-            const c = S.contacts.find(x => x.id === m.client_id), { meta } = parseMeta(m.notes);
+            const c = S.contacts.find(x => x.id === m.client_id), { meta } = parseMeta(m.notes, m.id);
             const b = Number(meta.presupuesto||0), p = Number(meta.pagado||0), bal = Math.max(0,b-p);
-            return `<tr><td><strong>${esc(m.matter_number)}</strong></td><td>${esc(c?.full_name||'—')}</td><td>${fmtRD(b)}</td><td style="color:var(--clio-green);">${fmtRD(p)}</td><td style="color:var(--clio-red);font-weight:700;">${fmtRD(bal)}</td>
-            <td><button class="btn btn-xs btn-success" onclick="openPaymentModal('${m.id}')">+ Abono</button> <button class="btn btn-xs btn-outline" onclick="sendWhatsAppReminder('${m.id}')">💬 WhatsApp</button></td></tr>`;
+            return `<tr><td><a href="javascript:void(0)" onclick="openMatterDetail('${m.id}')" style="color:var(--clio-blue);font-weight:700;">${esc(getMatterCode(m))}</a></td><td>${esc(c ? getContactName(c) : '—')}</td><td>${fmtRD(b)}</td><td style="color:var(--clio-green);">${fmtRD(p)}</td><td style="color:var(--clio-red);font-weight:700;">${fmtRD(bal)}</td>
+            <td class="actions-row"><button class="btn btn-xs btn-success" onclick="openPaymentModal('${m.id}')">+ Abono</button> <button class="btn btn-xs btn-outline" onclick="sendWhatsAppReminder('${m.id}')">💬 WhatsApp</button></td></tr>`;
           }).join('')}</tbody></table>`;
       } else if (currentBillingTab === 'tiempo') {
-        wrap.innerHTML = `<table><thead><tr><th>Expediente</th><th>Descripción</th><th>Horas</th><th>Tarifa</th><th>Total</th></tr></thead>
+        wrap.innerHTML = `<table><thead><tr><th>Expediente</th><th>Descripción</th><th>Horas</th><th>Tarifa</th><th>Total</th><th></th></tr></thead>
           <tbody>${S.time_entries.map(t => {
             const m = S.matters.find(x => x.id === t.matter_id);
-            return `<tr><td>${esc(m?.matter_number||'General')}</td><td>${esc(t.description||'')}</td><td>${t.hours||0}h</td><td>${fmtRD(t.rate||0)}</td><td><strong>${fmtRD((t.hours||0)*(t.rate||0))}</strong></td></tr>`;
-          }).join('') || '<tr><td colspan="5" style="color:var(--clio-muted);">Sin registros de tiempo.</td></tr>'}</tbody></table>`;
+            return `<tr><td>${m ? esc(getMatterCode(m)) : 'General'}</td><td>${esc(t.description||'')}</td><td>${t.hours||0}h</td><td>${fmtRD(t.rate||0)}</td><td><strong>${fmtRD((t.hours||0)*(t.rate||0))}</strong></td><td><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteBillingItem('time_entries','${t.id}')">×</button></td></tr>`;
+          }).join('') || '<tr><td colspan="6" style="color:var(--clio-muted);">Sin registros de tiempo.</td></tr>'}</tbody></table>`;
       } else if (currentBillingTab === 'gastos') {
-        wrap.innerHTML = `<table><thead><tr><th>Expediente</th><th>Concepto</th><th>Monto</th></tr></thead>
+        wrap.innerHTML = `<table><thead><tr><th>Expediente</th><th>Concepto</th><th>Monto</th><th></th></tr></thead>
           <tbody>${S.expenses.map(e => {
             const m = S.matters.find(x => x.id === e.matter_id);
-            return `<tr><td>${esc(m?.matter_number||'General')}</td><td>${esc(e.description||'')}</td><td><strong>${fmtRD(e.amount||0)}</strong></td></tr>`;
-          }).join('') || '<tr><td colspan="3" style="color:var(--clio-muted);">Sin gastos registrados.</td></tr>'}</tbody></table>`;
+            return `<tr><td>${m ? esc(getMatterCode(m)) : 'General'}</td><td>${esc(e.description||'')}</td><td><strong>${fmtRD(e.amount||0)}</strong></td><td><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteBillingItem('expenses','${e.id}')">×</button></td></tr>`;
+          }).join('') || '<tr><td colspan="4" style="color:var(--clio-muted);">Sin gastos registrados.</td></tr>'}</tbody></table>`;
       } else if (currentBillingTab === 'facturas') {
         wrap.innerHTML = `<table><thead><tr><th>No. Factura</th><th>Estado</th><th>Total</th></tr></thead>
           <tbody>${S.invoices.map(i => `<tr><td>${esc(i.invoice_number||i.id)}</td><td>${esc(i.status||'Pendiente')}</td><td><strong>${fmtRD(i.total||0)}</strong></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--clio-muted);">Sin facturas.</td></tr>'}</tbody></table>`;
@@ -1801,82 +2333,92 @@
           <tbody>${S.funds.map(f => `<tr><td>${esc(f.name||'Fondo')}</td><td><strong>${fmtRD(f.balance||0)}</strong></td></tr>`).join('') || '<tr><td colspan="2" style="color:var(--clio-muted);">Sin fondos en fideicomiso.</td></tr>'}</tbody></table>`;
       }
     }
+    async function deleteBillingItem(tbl, id) {
+      if (!confirm('¿Eliminar registro?')) return;
+      await sb.from(tbl).delete().eq('id', id); toast('Eliminado'); await loadAllData();
+    }
 
     function openPaymentModal(mid=null) {
-      $('pMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('pMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       $('pAmount').value=''; $('pDate').value=todayISO(); $('pNote').value=''; openModal('modalPayment');
     }
     async function savePayment() {
       const mid=$('pMatter').value, amt=Number($('pAmount').value||0); if(!mid||amt<=0) return;
-      const m=S.matters.find(x=>x.id===mid), {meta,clean}=parseMeta(m.notes);
+      const m=S.matters.find(x=>x.id===mid), {meta,clean}=parseMeta(m.notes, mid);
       meta.pagado=Number(meta.pagado||0)+amt; meta.cuotas=meta.cuotas||[];
       meta.cuotas.push({ date:$('pDate').value, amount:amt, note:$('pNote').value });
-      await sb.from('matters').update({ notes: encodeMeta(clean, meta) }).eq('id', mid);
-      logAudit('PAGO_REGISTRADO', `${m.matter_number}: ${fmtRD(amt)}`);
+      await smartMutate('matters', 'update', { notes: encodeMeta(clean, meta) }, 'id', mid);
+      setLocalMap('cl_matter_meta_v1', mid, meta);
+      logAudit('PAGO_REGISTRADO', `${getMatterCode(m)}: ${fmtRD(amt)}`);
       closeModal('modalPayment'); toast('Abono registrado'); await loadAllData();
     }
     function openTimeModal() {
-      $('tmMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}">${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('tmMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}">${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       $('tmDesc').value=''; $('tmRate').value=getFirmPrefs().defaultRate||5000; openModal('modalTime');
     }
     async function saveTimeEntry() {
       const desc=$('tmDesc').value.trim(); if(!desc) return;
-      await sb.from('time_entries').insert({ firm_id:S.profile?.firm_id||null, matter_id:$('tmMatter').value||null, description:desc, hours:Number($('tmHours').value||1), rate:Number($('tmRate').value||5000) });
+      await smartMutate('time_entries', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:$('tmMatter').value||null, description:desc, hours:Number($('tmHours').value||1), rate:Number($('tmRate').value||5000) });
       closeModal('modalTime'); toast('Tiempo registrado'); await loadAllData();
     }
     function openExpenseModal() {
-      $('exMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}">${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('exMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}">${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       $('exDesc').value=''; $('exAmt').value=''; openModal('modalExpense');
     }
     async function saveExpense() {
       const desc=$('exDesc').value.trim(), amt=Number($('exAmt').value||0); if(!desc||amt<=0) return;
-      await sb.from('expenses').insert({ firm_id:S.profile?.firm_id||null, matter_id:$('exMatter').value||null, description:desc, amount:amt });
+      await smartMutate('expenses', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:$('exMatter').value||null, description:desc, amount:amt });
       closeModal('modalExpense'); toast('Gasto registrado'); await loadAllData();
     }
     function sendWhatsAppReminder(mid) {
-      const m=S.matters.find(x=>x.id===mid), c=S.contacts.find(x=>x.id===m?.client_id), {meta}=parseMeta(m?.notes);
-      const bal=Math.max(0, Number(meta.presupuesto||0)-Number(meta.pagado||0)), phone=String(c?.phone||'').replace(/\D/g,'');
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Estimado/a ${c?.full_name||'cliente'}, le recordamos que su expediente ${m?.matter_number} (${m?.title}) tiene un balance pendiente de ${fmtRD(bal)}. Castillo Law Firm.`)}`, '_blank');
+      const m=S.matters.find(x=>x.id===mid), c=S.contacts.find(x=>x.id===m?.client_id), cm=c?getContactMeta(c):{}, {meta}=parseMeta(m?.notes, mid);
+      const bal=Math.max(0, Number(meta.presupuesto||0)-Number(meta.pagado||0)), phone=String(cm.phone||'').replace(/\D/g,'');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Estimado/a ${c?getContactName(c):'cliente'}, le recordamos que su expediente ${getMatterCode(m)} (${m?.title}) tiene un balance pendiente de ${fmtRD(bal)}. Castillo Law Firm.`)}`, '_blank');
     }
 
     // DOCUMENTS & TEMPLATES
     function renderDocuments() {
-      $('docsTableWrap').innerHTML = `<table><thead><tr><th>Documento</th><th>Expediente</th><th>Enlace</th></tr></thead>
+      $('docsTableWrap').innerHTML = `<table><thead><tr><th>Documento</th><th>Expediente</th><th>Acciones</th></tr></thead>
         <tbody>${S.documents.map(d => {
           const m = S.matters.find(x => x.id === d.matter_id);
-          return `<tr><td><strong>${esc(d.title)}</strong></td><td>${esc(m?.matter_number||'General')}</td><td><a class="btn btn-xs btn-outline" target="_blank" href="${esc(d.file_url||'#')}">Abrir</a></td></tr>`;
-        }).join('')}</tbody></table>`;
+          return `<tr><td><strong>${esc(d.title)}</strong></td><td>${m ? esc(getMatterCode(m)) : 'General'}</td>
+          <td class="actions-row"><a class="btn btn-xs btn-outline" target="_blank" href="${esc(d.file_url||'#')}">Abrir</a><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteDocument('${d.id}')">×</button></td></tr>`;
+        }).join('') || '<tr><td colspan="3" style="color:var(--clio-muted);">Sin documentos vinculados.</td></tr>'}</tbody></table>`;
     }
     function openDocModal(mid=null) {
       $('dName').value=''; $('dUrl').value='';
-      $('dMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('dMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       openModal('modalDoc');
     }
     async function saveDocument() {
       const title=$('dName').value.trim(); if(!title) return;
-      await sb.from('documents').insert({ firm_id:S.profile?.firm_id||null, title, matter_id:$('dMatter').value||null, file_url:$('dUrl').value.trim() });
+      await smartMutate('documents', 'insert', { firm_id:S.profile?.firm_id||null, title, matter_id:$('dMatter').value||null, file_url:$('dUrl').value.trim() });
       closeModal('modalDoc'); toast('Documento vinculado'); await loadAllData();
     }
+    async function deleteDocument(id) {
+      if (!confirm('¿Eliminar este enlace de documento?')) return;
+      await sb.from('documents').delete().eq('id', id); toast('Documento eliminado'); await loadAllData();
+    }
     function openTemplateModal(mid=null) {
-      $('tplMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('tplMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       $('tplType').innerHTML=Object.entries(DOC_TEMPLATES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
       openModal('modalTemplate');
     }
     function generateDocTemplate() {
-      const m=S.matters.find(x=>x.id===$('tplMatter').value), c=S.contacts.find(x=>x.id===m?.client_id), tpl=DOC_TEMPLATES[$('tplType').value];
-      const html=`<html><meta charset="utf-8"><body><h2>${tpl}</h2><p><strong>Expediente:</strong> ${m?.matter_number||''} - ${m?.title||''}</p><p><strong>Cliente:</strong> ${c?.full_name||''} (${c?.doc_id||'—'})</p><p><strong>Fecha:</strong> ${todayISO()}</p></body></html>`;
+      const m=S.matters.find(x=>x.id===$('tplMatter').value), c=S.contacts.find(x=>x.id===m?.client_id), cm=c?getContactMeta(c):{}, tpl=DOC_TEMPLATES[$('tplType').value];
+      const html=`<html><meta charset="utf-8"><body><h2>${tpl}</h2><p><strong>Expediente:</strong> ${getMatterCode(m)} - ${m?.title||''}</p><p><strong>Cliente:</strong> ${c?getContactName(c):''} (${cm.doc_id||'—'})</p><p><strong>Fecha:</strong> ${todayISO()}</p></body></html>`;
       const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'application/msword'}));
-      a.download=`${tpl.replace(/\s+/g,'_')}_${m?.matter_number||'Doc'}.doc`; a.click(); closeModal('modalTemplate');
+      a.download=`${tpl.replace(/\s+/g,'_')}_${getMatterCode(m)}.doc`; a.click(); closeModal('modalTemplate');
     }
 
     // QUICK LOG & VOICE
     function openQuickLogModal(mid = null) {
-      $('qMatter').innerHTML = S.matters.map(m => `<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.matter_number)} - ${esc(m.title)}</option>`).join('');
+      $('qMatter').innerHTML = S.matters.map(m => `<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(getMatterCode(m))} - ${esc(m.title)}</option>`).join('');
       $('qText').value = ''; openModal('modalQuickLog');
     }
     function toggleVoiceDictation() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { toast('Dictado no soportado'); return; }
+      if (!SR) { toast('Dictado no soportado en este navegador'); return; }
       if (_recognition) { _recognition.stop(); _recognition=null; $('btnVoice').textContent='🎤 Iniciar Dictado (es-DO)'; return; }
       _recognition = new SR(); _recognition.lang = 'es-DO'; _recognition.continuous = true;
       _recognition.onresult = (e) => {
@@ -1889,29 +2431,49 @@
       const mid=$('qMatter').value, txt=$('qText').value.trim(); if(!mid||!txt) return;
       const m=S.matters.find(x=>x.id===mid);
       if ($('qUpdateLast').checked && m) {
-        const {meta,clean}=parseMeta(m.notes); meta.ultima_actuacion=txt;
-        await sb.from('matters').update({ notes: encodeMeta(clean, meta) }).eq('id', mid);
+        const {meta,clean}=parseMeta(m.notes, mid); meta.ultima_actuacion=txt;
+        await smartMutate('matters', 'update', { notes: encodeMeta(clean, meta) }, 'id', mid);
+        setLocalMap('cl_matter_meta_v1', mid, meta);
       }
-      await sb.from('communications').insert({ firm_id:S.profile?.firm_id||null, matter_id:mid, channel:'BITACORA', subject:'Actuación rápida', body:txt });
-      logAudit('BITACORA_RAPIDA', `${m?.matter_number}: ${txt}`);
+      await smartMutate('communications', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, channel:'BITACORA', subject:'Actuación rápida', body:txt });
+      logAudit('BITACORA_RAPIDA', `${getMatterCode(m)}: ${txt}`);
       closeModal('modalQuickLog'); toast('Actuación guardada'); await loadAllData();
     }
 
-    // SETTINGS: USERS, PERMISSIONS, ACCESS & DIAGNOSTICS (V0.9)
+    // TEAM USERS MERGE & SETTINGS
+    function getMergedTeamUsers() {
+      const map = new Map();
+      S.profiles.forEach(p => {
+        const key = (p.email || p.id).toLowerCase();
+        map.set(key, { id: p.id, email: p.email || p.id, full_name: p.full_name || p.name || '', role: p.role || 'admin', source: 'cloud' });
+      });
+      try {
+        const localUsers = JSON.parse(localStorage.getItem('cl_team_users_v1') || '[]');
+        localUsers.forEach(u => {
+          const key = (u.email || u.id || '').toLowerCase();
+          if (key && !map.has(key)) map.set(key, u);
+        });
+      } catch {}
+      if (S.user?.email && !map.has(S.user.email.toLowerCase())) {
+        map.set(S.user.email.toLowerCase(), {
+          id: S.user.id, email: S.user.email, full_name: S.profile?.full_name || S.user.email, role: S.profile?.role || 'admin', source: 'session'
+        });
+      }
+      return Array.from(map.values());
+    }
+
     function renderSettings() {
       const prefs = getFirmPrefs();
       const perms = getRolePermissions();
       const disabled = getDisabledUsers();
       const audit = JSON.parse(localStorage.getItem('cl_audit_log') || '[]').slice(0, 15);
       const isMgr = can('manageUsers');
+      const teamUsers = getMergedTeamUsers();
 
       const permCols = [
-        ['seeFinancials', 'Finanzas'],
-        ['editMatters', 'Editar Casos'],
-        ['deleteRecords', 'Eliminar'],
-        ['importExport', 'Excel'],
-        ['manageUsers', 'Usuarios'],
-        ['viewAudit', 'Auditoría']
+        ['seeFinancials', 'Finanzas'], ['editMatters', 'Editar Casos'],
+        ['deleteRecords', 'Eliminar'], ['importExport', 'Excel'],
+        ['manageUsers', 'Usuarios'], ['viewAudit', 'Auditoría']
       ];
 
       $('settingsWrap').innerHTML = `
@@ -1927,12 +2489,17 @@
             <button class="btn btn-primary btn-sm" onclick="saveFirmSettings()">Guardar Configuración</button>
           </div>
           <div class="card">
-            <h3 style="font-size:15px;margin-bottom:12px;">💾 Respaldos, Conexión y Diagnóstico</h3>
-            <p style="font-size:12.5px;color:var(--clio-muted);margin-bottom:10px;">Versión: <strong>${APP_VERSION}</strong> · Endpoint: <code>uhkdodatbenihlmjhvzq.supabase.co</code></p>
+            <h3 style="font-size:15px;margin-bottom:12px;">🚀 Actualizaciones GitHub, Respaldos y Diagnóstico</h3>
+            <p style="font-size:12.5px;color:var(--clio-muted);margin-bottom:8px;">Versión actual: <strong>${APP_VERSION}</strong></p>
+            <div class="fg" style="display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" id="chkAutoUpdate" ${isAutoUpdateEnabled()?'checked':''} onchange="localStorage.setItem('cl_auto_update', this.checked?'1':'0')" style="width:auto;" />
+              <label for="chkAutoUpdate" style="margin:0;cursor:pointer;">Actualizar automáticamente al subir nuevo index a GitHub</label>
+            </div>
             <div class="actions-row" style="margin-bottom:10px;">
+              <button class="btn btn-primary btn-sm" onclick="checkForUpdates(true)">🔍 Buscar Actualización</button>
+              <button class="btn btn-outline btn-sm" onclick="forceAppUpdate()">🔄 Recargar App</button>
               <button class="btn btn-outline btn-sm" onclick="exportFullJsonBackup()">📦 Respaldo JSON</button>
-              <button class="btn btn-outline btn-sm" onclick="exportMasterExcel()">📊 Maestro Excel</button>
-              <button class="btn btn-outline btn-sm" onclick="runDiagnostics()">🩺 Diagnóstico Tablas</button>
+              <button class="btn btn-outline btn-sm" onclick="runDiagnostics()">🩺 Diagnóstico BD</button>
               <button class="btn btn-outline btn-sm" onclick="clearLocalPrefs()">🧹 Limpiar Caché</button>
             </div>
             <div id="diagResult" style="font-size:12px;"></div>
@@ -1941,21 +2508,21 @@
 
         <div class="card table-wrap">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-            <h3 style="font-size:15px;">👥 Administración de Usuarios y Accesos</h3>
+            <h3 style="font-size:15px;">👥 Administración de Usuarios y Accesos (${teamUsers.length})</h3>
             ${isMgr ? `<button class="btn btn-primary btn-sm" onclick="openModal('modalUser')">+ Crear Nuevo Usuario</button>` : ''}
           </div>
           <table><thead><tr><th>Nombre</th><th>Correo / ID</th><th>Rol</th><th>Acceso</th><th>Acciones</th></tr></thead>
-            <tbody>${S.profiles.map(p => {
+            <tbody>${teamUsers.map(p => {
               const isOff = disabled.includes(p.id);
-              const isMe = p.id === S.user?.id;
+              const isMe = p.id === S.user?.id || p.email === S.user?.email;
               return `<tr>
-                <td><strong>${esc(p.full_name || 'Usuario')}</strong> ${isMe ? '<span class="badge b-blue">Tú</span>' : ''}</td>
+                <td><strong>${esc(p.full_name || p.email)}</strong> ${isMe ? '<span class="badge b-blue">Tú</span>' : ''}</td>
                 <td>${esc(p.email || p.id)}</td>
                 <td><select ${!isMgr?'disabled':''} onchange="changeTeamRole('${p.id}', this.value)" style="padding:4px;">
                   ${['admin','socio','abogado_senior','asistente','contabilidad'].map(r => `<option value="${r}" ${(p.role||'admin')===r?'selected':''}>${r}</option>`).join('')}
                 </select></td>
                 <td><span class="badge ${isOff?'b-red':'b-green'}">${isOff?'Suspendido':'Activo'}</span></td>
-                <td>
+                <td class="actions-row">
                   ${isMgr && !isMe ? `<button class="btn btn-xs btn-outline" onclick="toggleUserAccess('${p.id}')">${isOff?'Reactivar':'Suspender'}</button>` : ''}
                   ${p.email ? `<button class="btn btn-xs btn-outline" onclick="sendPasswordReset('${esc(p.email)}')">🔑 Clave</button>` : ''}
                 </td>
@@ -1993,16 +2560,23 @@
         const { data, error } = await tempSb.auth.signUp({
           email, password, options: { data: { full_name, role, firm_id: S.profile?.firm_id || null } }
         });
-        if (error) throw error;
-        if (data?.user?.id) {
-          await sb.from('profiles').upsert({
-            id: data.user.id, email, full_name, role, firm_id: S.profile?.firm_id || null
-          });
+        if (error) {
+          if (String(error.message).toLowerCase().includes('rate limit')) {
+            throw new Error('Límite de correos de Supabase alcanzado. Desactiva "Confirm email" en Supabase → Authentication → Providers → Email.');
+          }
+          throw error;
         }
+        const uid = data?.user?.id || ('local_' + Date.now());
+        if (data?.user?.id) {
+          await smartMutate('profiles', 'upsert', { id: data.user.id, email, full_name, role, firm_id: S.profile?.firm_id || null });
+        }
+        const localUsers = JSON.parse(localStorage.getItem('cl_team_users_v1') || '[]').filter(u => (u.email||'').toLowerCase() !== email.toLowerCase());
+        localUsers.push({ id: uid, email, full_name, role, source: 'local' });
+        localStorage.setItem('cl_team_users_v1', JSON.stringify(localUsers));
         logAudit('CREAR_USUARIO', `${email} (${role})`);
         closeModal('modalUser'); toast('Usuario creado exitosamente');
         await loadAllData();
-      } catch (e) { toast('Error: ' + e.message); }
+      } catch (e) { toast('Error creando usuario: ' + e.message); }
       finally { btn.disabled = false; btn.textContent = 'Crear Usuario'; }
     }
 
@@ -2051,7 +2625,7 @@
       $('sbFirmName').textContent = prefs.firmName; toast('Configuración guardada');
     }
     async function changeTeamRole(pid, role) {
-      await sb.from('profiles').update({ role }).eq('id', pid);
+      await smartMutate('profiles', 'update', { role }, 'id', pid);
       logAudit('CAMBIAR_ROL', `${pid} -> ${role}`);
       toast('Rol actualizado'); await loadAllData();
     }
