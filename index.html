@@ -34,7 +34,7 @@
       document.getElementById("appManifest").href = URL.createObjectURL(blob);
     })();
   </script>
-  <title>Castillo Legal OS - Cloud (V0.9.4)</title>
+  <title>Castillo Legal OS - Cloud (V0.9.6)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -394,7 +394,7 @@
         <div class="auth-badge">CL</div>
         <div>
           <h1>Castillo Legal OS</h1>
-          <span>Cloud Jurídico · V0.9.4</span>
+          <span>Cloud Jurídico · V0.9.6</span>
         </div>
       </div>
       <div class="fg">
@@ -421,7 +421,7 @@
         <div class="sb-brand-icon">CL</div>
         <div>
           <div class="sb-brand-text" id="sbFirmName">Castillo Law Firm</div>
-          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.4</div>
+          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.6</div>
         </div>
       </div>
       <nav class="sb-nav">
@@ -1023,6 +1023,41 @@
     </div>
   </div>
 
+  
+  <!-- MODAL: AUTH SQL HELPER -->
+  <div class="modal-backdrop" id="modalAuthSql">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔗 Conectar Usuarios de Supabase Auth</h3>
+        <button class="modal-close" onclick="closeModal('modalAuthSql')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;margin-bottom:10px;">Para que esta tabla muestre automáticamente todos los usuarios registrados en <strong>Supabase → Authentication → Users</strong>, ejecuta este código una sola vez en <strong>Supabase → SQL Editor</strong>:</p>
+        <textarea id="authSqlBox" rows="10" readonly style="width:100%;font-family:monospace;font-size:12px;padding:10px;border:1px solid var(--clio-border);border-radius:6px;background:#f8fafc;">create or replace function public.get_team_users()
+returns table (id uuid, email text, full_name text, role text, created_at timestamptz)
+language sql
+security definer
+set search_path = public, auth
+as $$
+  select
+    u.id,
+    u.email::text,
+    coalesce(p.full_name, u.raw_user_meta_data->>'full_name', split_part(u.email, '@', 1))::text as full_name,
+    coalesce(p.role, u.raw_user_meta_data->>'role', 'abogado_senior')::text as role,
+    u.created_at
+  from auth.users u
+  left join public.profiles p on p.id = u.id
+  order by u.created_at asc;
+$$;
+grant execute on function public.get_team_users() to authenticated;</textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modalAuthSql')">Cerrar</button>
+        <button class="btn btn-primary" onclick="copyAuthSql()">📋 Copiar SQL</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="modalImportSummary">
     <div class="modal">
       <div class="modal-head"><h3>📥 Resultado de Importación del Maestro</h3><button class="modal-close" onclick="closeModal('modalImportSummary')">&times;</button></div>
@@ -1032,7 +1067,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V0.9.4';
+    const APP_VERSION = 'V0.9.6';
     const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
     const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
     const sb = window.supabase.createClient(SB_URL, SB_KEY);
@@ -1041,7 +1076,8 @@
       user: null, profile: null, firm: null,
       matters: [], contacts: [], tasks: [], events: [],
       leads: [], documents: [], invoices: [], time_entries: [],
-      expenses: [], funds: [], communications: [], profiles: []
+      expenses: [], funds: [], communications: [], profiles: [],
+      authUsers: [], authRpcConnected: false
     };
     let TABLE_COLS = {};
     let isLoadingData = false;
@@ -1298,7 +1334,7 @@
     }
     function getMatterCode(m) {
       const { meta } = parseMeta(m?.notes, m?.id);
-      return m?.matter_number || meta.matter_number || 'S/N';
+      return m?.code || m?.matter_number || meta.code || meta.matter_number || 'S/N';
     }
     function isMatterCritical(m) {
       const st = normalizeStage(m.status);
@@ -1402,7 +1438,7 @@
         }
         const fid = S.profile.firm_id;
         const q = (tbl) => fid ? sb.from(tbl).select('*').eq('firm_id', fid) : sb.from(tbl).select('*');
-        const [firmsR, mattersR, contactsR, tasksR, eventsR, leadsR, docsR, invR, commR, profsR, timeR, expR, fundR] = await Promise.all([
+        const [firmsR, mattersR, contactsR, tasksR, eventsR, leadsR, docsR, invR, commR, profsR, timeR, expR, fundR, authRpcR] = await Promise.all([
           fid ? sb.from('firms').select('*').eq('id', fid).maybeSingle() : Promise.resolve({ data: null }),
           q('matters').order('created_at', { ascending: false }),
           q('contacts').order('created_at', { ascending: false }),
@@ -1412,10 +1448,11 @@
           q('documents').order('created_at', { ascending: false }),
           q('invoices').order('created_at', { ascending: false }),
           q('communications').order('created_at', { ascending: false }).limit(100),
-          q('profiles'),
+          sb.from('profiles').select('*'),
           q('time_entries').order('created_at', { ascending: false }).limit(80),
           q('expenses').order('created_at', { ascending: false }).limit(80),
-          q('funds').order('created_at', { ascending: false }).limit(80)
+          q('funds').order('created_at', { ascending: false }).limit(80),
+          sb.rpc('get_team_users').then(r => r).catch(() => ({ data: null, error: true }))
         ]);
 
         S.firm = firmsR.data || { name: 'Castillo Law Firm' };
@@ -1426,6 +1463,8 @@
         S.invoices = invR.data || []; S.communications = commR.data || [];
         S.profiles = profsR.data || []; S.time_entries = timeR.data || [];
         S.expenses = expR.data || []; S.funds = fundR.data || [];
+        S.authRpcConnected = !authRpcR?.error && Array.isArray(authRpcR?.data);
+        S.authUsers = S.authRpcConnected ? authRpcR.data : [];
 
         inferColsFromLoaded('matters', S.matters);
         inferColsFromLoaded('contacts', S.contacts);
@@ -1838,14 +1877,14 @@
       const code = $('mCode').value.trim() || generateNextMatterCode();
       const oldMeta = id ? parseMeta(S.matters.find(x => x.id === id)?.notes, id).meta : {};
       const meta = {
-        ...oldMeta, matter_number: code, tribunal: $('mTribunal').value.trim(), fase_procesal: $('mPhase').value.trim(),
+        ...oldMeta, code, matter_number: code, tribunal: $('mTribunal').value.trim(), fase_procesal: $('mPhase').value.trim(),
         persona_cargo: $('mOwner').value.trim(), fecha_limite: $('mDeadline').value,
         ubicacion_fisica: $('mLocation').value.trim(), presupuesto: Number($('mBudget').value || 0),
         pagado: Number($('mPaid').value || 0), link_drive: $('mDrive').value.trim(),
         ultima_actuacion: $('mLastAct').value.trim(), proxima_accion: $('mNextAct').value.trim()
       };
       const payload = {
-        firm_id: S.profile?.firm_id || null, matter_number: code,
+        firm_id: S.profile?.firm_id || null, code, matter_number: code,
         practice_area: $('mArea').value, client_id: $('mClient').value || null,
         title, status: $('mStage').value, notes: encodeMeta($('mNotes').value, meta)
       };
@@ -2017,7 +2056,7 @@
           };
           const existing = S.matters.find(m => getMatterCode(m).toLowerCase() === finalCode.toLowerCase());
           const mPayload = {
-            firm_id: S.profile?.firm_id || null, matter_number: finalCode, client_id: client?.id || null,
+            firm_id: S.profile?.firm_id || null, code: finalCode, matter_number: finalCode, client_id: client?.id || null,
             practice_area: String(r['Materia'] || 'General'), title: title || 'Caso Importado',
             status: normalizeStage(r['Estatus de Plazo'] || 'Admisión'),
             notes: encodeMeta(String(r['Notas y Observaciones'] || ''), meta)
@@ -2176,7 +2215,7 @@
       const l = S.leads.find(x => x.id === id); if (!l) return;
       const cRes = await smartMutate('contacts', 'insert', { firm_id: S.profile?.firm_id||null, full_name: l.full_name || l.name, phone: l.phone, type: 'Cliente' });
       const code = generateNextMatterCode();
-      await smartMutate('matters', 'insert', { firm_id: S.profile?.firm_id||null, matter_number: code, client_id: cRes.data?.id||null, practice_area: l.practice_area||'Civil', title: 'Caso ' + (l.full_name || l.name), status: 'Admisión', notes: encodeMeta(l.notes||'', { matter_number: code }) });
+      await smartMutate('matters', 'insert', { firm_id: S.profile?.firm_id||null, code, matter_number: code, client_id: cRes.data?.id||null, practice_area: l.practice_area||'Civil', title: 'Caso ' + (l.full_name || l.name), status: 'Admisión', notes: encodeMeta(l.notes||'', { code, matter_number: code }) });
       await sb.from('leads').delete().eq('id', id); toast('Convertido a expediente'); await loadAllData();
     }
 
@@ -2443,9 +2482,14 @@
     // TEAM USERS MERGE & SETTINGS
     function getMergedTeamUsers() {
       const map = new Map();
+      (S.authUsers || []).forEach(u => {
+        const key = (u.email || u.id || '').toLowerCase();
+        if (key) map.set(key, { id: u.id, email: u.email || u.id, full_name: u.full_name || u.email || '', role: u.role || 'abogado_senior', source: 'auth' });
+      });
       S.profiles.forEach(p => {
         const key = (p.email || p.id).toLowerCase();
-        map.set(key, { id: p.id, email: p.email || p.id, full_name: p.full_name || p.name || '', role: p.role || 'admin', source: 'cloud' });
+        const prev = map.get(key) || {};
+        map.set(key, { ...prev, id: p.id, email: p.email || prev.email || p.id, full_name: p.full_name || p.name || prev.full_name || '', role: p.role || prev.role || 'admin', source: 'cloud' });
       });
       try {
         const localUsers = JSON.parse(localStorage.getItem('cl_team_users_v1') || '[]');
@@ -2508,8 +2552,14 @@
 
         <div class="card table-wrap">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-            <h3 style="font-size:15px;">👥 Administración de Usuarios y Accesos (${teamUsers.length})</h3>
-            ${isMgr ? `<button class="btn btn-primary btn-sm" onclick="openModal('modalUser')">+ Crear Nuevo Usuario</button>` : ''}
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 style="font-size:15px;">👥 Administración de Usuarios y Accesos (${teamUsers.length})</h3>
+              <span class="badge ${S.authRpcConnected?'b-green':'b-amber'}">${S.authRpcConnected?'✅ Supabase Auth conectado':'⚠️ Solo perfiles locales'}</span>
+            </div>
+            <div class="actions-row">
+              ${!S.authRpcConnected ? `<button class="btn btn-outline btn-sm" onclick="openModal('modalAuthSql')">🔗 Conectar Auth Users (SQL)</button>` : ''}
+              ${isMgr ? `<button class="btn btn-primary btn-sm" onclick="openModal('modalUser')">+ Crear Nuevo Usuario</button>` : ''}
+            </div>
           </div>
           <table><thead><tr><th>Nombre</th><th>Correo / ID</th><th>Rol</th><th>Acceso</th><th>Acciones</th></tr></thead>
             <tbody>${teamUsers.map(p => {
@@ -2525,6 +2575,7 @@
                 <td class="actions-row">
                   ${isMgr && !isMe ? `<button class="btn btn-xs btn-outline" onclick="toggleUserAccess('${p.id}')">${isOff?'Reactivar':'Suspender'}</button>` : ''}
                   ${p.email ? `<button class="btn btn-xs btn-outline" onclick="sendPasswordReset('${esc(p.email)}')">🔑 Clave</button>` : ''}
+                  ${p.source==='local' && isMgr ? `<button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="removeLocalUser('${esc(p.email)}')" title="Quitar de lista local">×</button>` : ''}
                 </td>
               </tr>`;
             }).join('')}</tbody>
@@ -2636,6 +2687,17 @@
     function clearLocalPrefs() {
       localStorage.removeItem('cl_firm_settings'); localStorage.removeItem('cl_task_waits');
       toast('Caché local limpiada'); renderSettings();
+    }
+
+    function copyAuthSql() {
+      navigator.clipboard.writeText($('authSqlBox').value).then(() => toast('SQL copiado al portapapeles'));
+    }
+    function removeLocalUser(email) {
+      if (!confirm('¿Quitar este usuario de la lista local?')) return;
+      const list = JSON.parse(localStorage.getItem('cl_team_users_v1') || '[]').filter(u => (u.email||'').toLowerCase() !== email.toLowerCase());
+      localStorage.setItem('cl_team_users_v1', JSON.stringify(list));
+      toast('Usuario local eliminado');
+      renderSettings();
     }
   </script>
 </body>
