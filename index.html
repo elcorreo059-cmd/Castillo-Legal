@@ -110,6 +110,9 @@
     #appShell.on { display: flex; }
 
     /* SIDEBAR */
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(16, 29, 49, 0.35); z-index: 35; }
+    .sidebar-backdrop.on { display: block; }
+    @media (min-width: 769px) { .sidebar-backdrop { display: none !important; } }
     .sidebar {
       width: 240px;
       background: var(--clio-navy);
@@ -416,6 +419,7 @@
 
   <!-- APP SHELL -->
   <div id="appShell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
     <aside class="sidebar" id="sidebar">
       <div class="sb-brand" onclick="navTo('dashboard')" title="Ir al Panel Operativo">
         <div class="sb-brand-icon">CL</div>
@@ -1175,7 +1179,12 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
     function openModal(id) { $(id).classList.add('on'); }
     function closeModal(id) { $(id).classList.remove('on'); }
-    function toggleSidebar() { $('sidebar').classList.toggle('open'); }
+    function toggleSidebar(force) {
+      const sbEl = $('sidebar');
+      const open = typeof force === 'boolean' ? force : !sbEl.classList.contains('open');
+      sbEl.classList.toggle('open', open);
+      $('sidebarBackdrop')?.classList.toggle('on', open);
+    }
 
     // USER DROPDOWN & ACCOUNT SWITCHER
     function toggleUserDropdown(ev) {
@@ -1570,7 +1579,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       document.querySelectorAll('.sb-item').forEach(el => el.classList.toggle('active', el.dataset.v === v));
       document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
       const target = $('v-' + v); if (target) target.classList.remove('hidden');
-      $('sidebar').classList.remove('open');
+      toggleSidebar(false);
       renderCurrentView();
     }
 
