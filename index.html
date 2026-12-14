@@ -34,7 +34,7 @@
       document.getElementById("appManifest").href = URL.createObjectURL(blob);
     })();
   </script>
-  <title>Castillo Legal OS - Cloud (V0.9.7.1)</title>
+  <title>Castillo Legal OS - Cloud (V0.9.7.2)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -397,7 +397,7 @@
         <div class="auth-badge">CL</div>
         <div>
           <h1>Castillo Legal OS</h1>
-          <span>Cloud Jurídico · V0.9.7.1</span>
+          <span>Cloud Jurídico · V0.9.7.2</span>
         </div>
       </div>
       <div class="fg">
@@ -425,7 +425,7 @@
         <div class="sb-brand-icon">CL</div>
         <div>
           <div class="sb-brand-text" id="sbFirmName">Castillo Law Firm</div>
-          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.7.1</div>
+          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.7.2</div>
         </div>
       </div>
       <nav class="sb-nav">
@@ -511,11 +511,14 @@
           </div>
           <div class="kpi-grid" id="dashKpis"></div>
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
               <h3 style="font-size:14px;color:var(--clio-navy);">⚠️ Plazos y Tareas Próximas</h3>
-              <button class="btn btn-xs btn-outline" onclick="navTo('tasks')">Ver todas</button>
+              <div class="actions-row">
+                <button class="btn btn-xs btn-primary" onclick="openTaskModal()">+ Nueva Tarea</button>
+                <button class="btn btn-xs btn-outline" onclick="navTo('tasks')">Ver todas</button>
+              </div>
             </div>
-            <div id="dashAlerts"></div>
+            <div id="dashAlerts" class="table-wrap"></div>
           </div>
           <div class="card">
             <h3 style="font-size:14px;margin-bottom:10px;color:var(--clio-navy);">Carga de Casos por Materia</h3>
@@ -1011,13 +1014,17 @@
 
   <div class="modal-backdrop" id="modalQuickLog">
     <div class="modal">
-      <div class="modal-head"><h3>🎙️ Registro Rápido / Bitácora</h3><button class="modal-close" onclick="closeModal('modalQuickLog')">&times;</button></div>
+      <div class="modal-head"><h3>🎙️ Nueva Acción / Bitácora</h3><button class="modal-close" onclick="closeModal('modalQuickLog')">&times;</button></div>
       <div class="modal-body">
         <div class="fg"><label>Expediente</label><select id="qMatter"></select></div>
         <div class="fg"><label>Actuación o nota</label><textarea id="qText" rows="3"></textarea></div>
         <div class="fg" style="display:flex;align-items:center;gap:8px;">
           <input type="checkbox" id="qUpdateLast" checked style="width:auto;" />
           <label for="qUpdateLast" style="margin:0;">Actualizar también "Última Actuación"</label>
+        </div>
+        <div class="fg" style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="qUpdateNext" style="width:auto;" />
+          <label for="qUpdateNext" style="margin:0;">Actualizar también "Próxima Acción"</label>
         </div>
         <button type="button" class="btn btn-outline btn-sm" id="btnVoice" onclick="toggleVoiceDictation()">🎤 Iniciar Dictado (es-DO)</button>
       </div>
@@ -1069,7 +1076,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
   </div>
 
   <script>
-    const APP_VERSION = 'V0.9.7.1';
+    const APP_VERSION = 'V0.9.7.2';
     const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
     const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
     const sb = window.supabase.createClient(SB_URL, SB_KEY);
@@ -1654,16 +1661,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         </div>` : ''}
       `;
 
-      const alerts = S.tasks.filter(t => t.status !== 'Completada').slice(0, 6);
-      $('dashAlerts').innerHTML = alerts.length
-        ? alerts.map(t => `<div style="padding:8px 4px;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;" onclick="${t.matter_id ? `openMatterDetail('${t.matter_id}')` : `openTaskModal('${t.id}')`}">
-              <input type="checkbox" onclick="event.stopPropagation();toggleTaskDone('${t.id}')" title="Marcar completada" />
-              <span><strong>${esc(getTaskTitle(t))}</strong> <small style="color:var(--clio-muted);">(${esc(t.due_date || 'Sin fecha')})</small></span>
-            </div>
-            <span class="badge b-amber" style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(t.priority || 'Media')}</span>
-          </div>`).join('')
-        : '<div style="color:var(--clio-muted);font-size:13px;">No hay tareas pendientes próximas.</div>';
+      const alerts = S.tasks.filter(t => t.status !== 'Completada');
+      $('dashAlerts').innerHTML = buildTasksTableHTML(alerts, 'No hay tareas pendientes próximas.');
 
       renderDashboardCharts();
     }
@@ -1976,7 +1975,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       closeModal('modalMatter'); toast('Expediente guardado'); await loadAllData();
     }
 
-    // MATTER 360 DETAIL (CON ACCESO DIRECTO AL CLIENTE)
+    // MATTER 360 DETAIL (CON ACCESO DIRECTO AL CLIENTE + NUEVA TAREA / NUEVA ACCIÓN)
     function openMatterDetail(id) { currentMatterId = id; currentMatterTab = 'resumen'; navTo('matter-detail'); }
     function setMatterTab(t) { currentMatterTab = t; renderMatterDetail(); }
     function openClientFromMatter(cid) {
@@ -2025,7 +2024,12 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
             <p><strong>Próxima Acción:</strong> ${esc(meta.proxima_accion || '—')}</p>
             <p><strong>Fecha Límite:</strong> ${esc(meta.fecha_limite || 'Sin fecha')} ${getMatterStatusBadge(m)}</p>
             <p><strong>Responsable:</strong> ${esc(meta.persona_cargo || '—')}</p>
-            ${meta.link_drive ? `<p style="margin-top:8px;"><a class="btn btn-outline btn-sm" target="_blank" href="${esc(meta.link_drive)}">📂 Abrir Drive</a></p>` : ''}</div>
+            <div class="actions-row" style="margin-top:10px;">
+              <button class="btn btn-primary btn-xs" onclick="openTaskModal(null,'${m.id}')">✅ + Nueva Tarea</button>
+              <button class="btn btn-outline btn-xs" onclick="openQuickLogModal('${m.id}')">📝 + Nueva Acción</button>
+              ${meta.link_drive ? `<a class="btn btn-outline btn-xs" target="_blank" href="${esc(meta.link_drive)}">📂 Abrir Drive</a>` : ''}
+            </div>
+          </div>
         </div>`;
       } else if (currentMatterTab === 'bitacora') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openQuickLogModal('${m.id}')">+ Registrar Movimiento / Actuación</button></div>` +
@@ -2038,7 +2042,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       } else if (currentMatterTab === 'tareas') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openTaskModal(null,'${m.id}')">+ Nueva Tarea</button> <button class="btn btn-outline btn-sm" onclick="openSopModal('${m.id}')">📋 Aplicar SOP</button></div>` +
           (tasks.length ? tasks.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;">
-            <span><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/> <strong style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(t.title)}</strong> (${esc(t.due_date||'—')})</span>
+            <span><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/> <strong style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(getTaskTitle(t))}</strong> (${esc(t.due_date||'—')})</span>
             <div class="actions-row"><span class="badge b-blue">${esc(t.status||'Pendiente')}</span><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button></div></div>`).join('') : '<p style="color:var(--clio-muted);">Sin tareas.</p>') + '</div>';
       } else if (currentMatterTab === 'calendario') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openEventModal(null,null,'${m.id}')">+ Nueva Audiencia</button></div>` +
@@ -2062,6 +2066,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
             <div class="page-sub">Cliente: ${esc(c ? getContactName(c) : '—')} · Etapa: ${esc(getMatterStage(m))}</div>
           </div>
           <div class="actions-row">
+            <button class="btn btn-primary btn-sm" onclick="openTaskModal(null,'${m.id}')">✅ + Nueva Tarea</button>
+            <button class="btn btn-outline btn-sm" onclick="openQuickLogModal('${m.id}')">📝 + Nueva Acción</button>
             ${c ? `<button class="btn btn-outline btn-sm" onclick="openClientFromMatter('${c.id}')">👤 Abrir Cliente</button>` : ''}
             <button class="btn btn-outline btn-sm" onclick="openMatterModal('${m.id}')">✏️ Editar</button>
             <button class="btn btn-outline btn-sm" onclick="openDeadlineModal('${m.id}')">⏱️ Plazos</button>
@@ -2304,10 +2310,9 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     // TASKS, SOP & DEADLINES
     function getTaskWaits() { try { return JSON.parse(localStorage.getItem('cl_task_waits') || '{}'); } catch { return {}; } }
     function setTaskWait(id, val) { const w = getTaskWaits(); w[id] = val; localStorage.setItem('cl_task_waits', JSON.stringify(w)); toast('Estado actualizado'); }
-    function renderTasks() {
+    function buildTasksTableHTML(list, emptyMsg = 'Sin tareas registradas.') {
       const waits = getTaskWaits();
-      const list = S.tasks.filter(t => !globalFilter || (getTaskTitle(t) + ' ' + (t.due_date||'')).toLowerCase().includes(globalFilter));
-      $('tasksTableWrap').innerHTML = `<table><thead><tr><th>Listo</th><th>Tarea</th><th>Expediente</th><th>Vence</th><th>Espera</th><th>Prioridad</th><th>Acciones</th></tr></thead>
+      return `<table><thead><tr><th>Listo</th><th>Tarea</th><th>Expediente</th><th>Vence</th><th>Espera</th><th>Prioridad</th><th>Acciones</th></tr></thead>
         <tbody>${list.map(t => {
           const m = S.matters.find(x => x.id === t.matter_id), w = waits[t.id] || 'Normal';
           return `<tr><td><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/></td>
@@ -2317,7 +2322,11 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
             <td><select style="padding:3px;font-size:12px;" onchange="setTaskWait('${t.id}',this.value)">${['Normal','Esperando Secretaría','Esperando Alguacil','Esperando Cliente','Esperando Perito'].map(o=>`<option ${o===w?'selected':''}>${o}</option>`).join('')}</select></td>
             <td><span class="badge b-amber">${esc(t.priority||'Media')}</span></td>
             <td class="actions-row"><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteTask('${t.id}')">×</button></td></tr>`;
-        }).join('') || '<tr><td colspan="7" style="color:var(--clio-muted);">Sin tareas registradas.</td></tr>'}</tbody></table>`;
+        }).join('') || `<tr><td colspan="7" style="color:var(--clio-muted);">${emptyMsg}</td></tr>`}</tbody></table>`;
+    }
+    function renderTasks() {
+      const list = S.tasks.filter(t => !globalFilter || (getTaskTitle(t) + ' ' + (t.due_date||'')).toLowerCase().includes(globalFilter));
+      $('tasksTableWrap').innerHTML = buildTasksTableHTML(list, 'Sin tareas registradas.');
     }
     function openTaskModal(id=null, matterId=null, preDate=null) {
       const t = id ? S.tasks.find(x => x.id === id) : null;
@@ -2536,7 +2545,10 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     // QUICK LOG & VOICE
     function openQuickLogModal(mid = null) {
       $('qMatter').innerHTML = S.matters.map(m => `<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
-      $('qText').value = ''; openModal('modalQuickLog');
+      $('qText').value = '';
+      $('qUpdateLast').checked = true;
+      $('qUpdateNext').checked = false;
+      openModal('modalQuickLog');
     }
     function toggleVoiceDictation() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2552,12 +2564,15 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     async function saveQuickLog() {
       const mid=$('qMatter').value, txt=$('qText').value.trim(); if(!mid||!txt) return;
       const m=S.matters.find(x=>x.id===mid);
-      if ($('qUpdateLast').checked && m) {
-        const {meta,clean}=parseMeta(m.notes, mid); meta.ultima_actuacion=txt;
+      const updLast = $('qUpdateLast').checked, updNext = $('qUpdateNext').checked;
+      if ((updLast || updNext) && m) {
+        const {meta,clean}=parseMeta(m.notes, mid);
+        if (updLast) meta.ultima_actuacion=txt;
+        if (updNext) meta.proxima_accion=txt;
         await smartMutate('matters', 'update', { notes: encodeMeta(clean, meta) }, 'id', mid);
         setLocalMap('cl_matter_meta_v1', mid, meta);
       }
-      await smartMutate('communications', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, channel:'BITACORA', subject:'Actuación rápida', body:txt });
+      await smartMutate('communications', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, channel:'BITACORA', subject: updNext && !updLast ? 'Próxima acción' : 'Actuación rápida', body:txt });
       logAudit('BITACORA_RAPIDA', `${getMatterCode(m)}: ${txt}`);
       closeModal('modalQuickLog'); toast('Actuación guardada'); await loadAllData();
     }
