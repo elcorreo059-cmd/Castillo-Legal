@@ -1258,7 +1258,10 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         stage: raw.stage || raw.status || 'Admisión',
         status: raw.status || raw.stage || 'Pendiente',
         priority: raw.priority || 'Media',
-        due_date: raw.due_date || todayISO(),
+        due_date: raw.due_date || raw.deadline || raw.due_at || todayISO(),
+        deadline: raw.deadline || raw.due_date || raw.due_at || todayISO(),
+        due_at: raw.due_at || raw.due_date || raw.deadline || todayISO(),
+        fecha_limite: raw.fecha_limite || raw.due_date || raw.deadline || todayISO(),
         start_time: raw.start_time || (todayISO() + 'T09:00:00'),
         file_url: raw.file_url || raw.url || '',
         url: raw.url || raw.file_url || '',
@@ -1392,6 +1395,11 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
     function getMatterStage(m) { return normalizeStage(m?.status || m?.stage); }
     function getTaskTitle(t) { return t?.title || t?.description || 'Sin descripción'; }
+    function getTaskDue(t) {
+      const localDue = t?.id ? (getLocalMap('cl_task_meta_v1')[t.id]?.due_date || '') : '';
+      const raw = t?.due_date || t?.deadline || t?.due_at || t?.due || t?.fecha_limite || t?.limit_date || localDue || '';
+      return raw ? String(raw).slice(0, 10) : '';
+    }
     function getLeadName(l) { return l?.full_name || l?.name || 'Sin nombre'; }
     function getLeadArea(l) { return l?.practice_area || l?.practice || '—'; }
     function getDocTitle(d) { return d?.title || d?.name || 'Documento'; }
@@ -1529,7 +1537,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         S.firm = firmsR.data || { name: 'Castillo Law Firm' };
         S.matters = mattersR.data || [];
         S.contacts = (contactsR.data || []).sort((a, b) => getContactName(a).localeCompare(getContactName(b)));
-        S.tasks = tasksR.data || []; S.events = eventsR.data || [];
+        S.tasks = (tasksR.data || []).sort((a, b) => (getTaskDue(a) || '9999-12-31').localeCompare(getTaskDue(b) || '9999-12-31'));
+        S.events = eventsR.data || [];
         S.leads = leadsR.data || []; S.documents = docsR.data || [];
         S.invoices = invR.data || []; S.communications = commR.data || [];
         S.profiles = profsR.data || []; S.time_entries = timeR.data || [];
@@ -1732,7 +1741,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     function getCalItemsForDay(iso) {
       const items = [];
       if ($('calShowEvents').checked) S.events.filter(e => (e.start_time||'').slice(0,10)===iso).forEach(e => items.push({ type:'ev', id:e.id, title:e.title, time:(e.start_time||'').slice(11,16) }));
-      if ($('calShowTasks').checked) S.tasks.filter(t => t.due_date===iso && t.status!=='Completada').forEach(t => items.push({ type:'tk', id:t.id, title:'Plazo: '+getTaskTitle(t), time:'' }));
+      if ($('calShowTasks').checked) S.tasks.filter(t => getTaskDue(t)===iso && t.status!=='Completada').forEach(t => items.push({ type:'tk', id:t.id, title:'Plazo: '+getTaskTitle(t), time:'' }));
       return items;
     }
     function renderCalendar() {
@@ -1774,7 +1783,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       } else {
         const all = [];
         if ($('calShowEvents').checked) S.events.forEach(e => all.push({ id:e.id, date:(e.start_time||'').slice(0,10), type:'Audiencia', title:e.title }));
-        if ($('calShowTasks').checked) S.tasks.filter(t=>t.status!=='Completada').forEach(t => all.push({ id:t.id, date:t.due_date||'9999', type:'Plazo', title:getTaskTitle(t) }));
+        if ($('calShowTasks').checked) S.tasks.filter(t=>t.status!=='Completada').forEach(t => all.push({ id:t.id, date:getTaskDue(t)||'9999', type:'Plazo', title:getTaskTitle(t) }));
         all.sort((a,b) => a.date.localeCompare(b.date));
         body.innerHTML = `<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Acción</th></tr></thead><tbody>${all.map(x => `<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.title)}</td><td><button class="btn btn-xs btn-outline" onclick="${x.type==='Audiencia'?`openEventModal('${x.id}')`:`openTaskModal('${x.id}')`}">Editar</button></td></tr>`).join('')}</tbody></table>`;
       }
@@ -2042,7 +2051,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       } else if (currentMatterTab === 'tareas') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openTaskModal(null,'${m.id}')">+ Nueva Tarea</button> <button class="btn btn-outline btn-sm" onclick="openSopModal('${m.id}')">📋 Aplicar SOP</button></div>` +
           (tasks.length ? tasks.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;">
-            <span><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/> <strong style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(getTaskTitle(t))}</strong> (${esc(t.due_date||'—')})</span>
+            <span><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/> <strong style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t)||'—')})</span>
             <div class="actions-row"><span class="badge b-blue">${esc(t.status||'Pendiente')}</span><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button></div></div>`).join('') : '<p style="color:var(--clio-muted);">Sin tareas.</p>') + '</div>';
       } else if (currentMatterTab === 'calendario') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openEventModal(null,null,'${m.id}')">+ Nueva Audiencia</button></div>` +
@@ -2310,22 +2319,38 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     // TASKS, SOP & DEADLINES
     function getTaskWaits() { try { return JSON.parse(localStorage.getItem('cl_task_waits') || '{}'); } catch { return {}; } }
     function setTaskWait(id, val) { const w = getTaskWaits(); w[id] = val; localStorage.setItem('cl_task_waits', JSON.stringify(w)); toast('Estado actualizado'); }
+    function buildTaskPayload(title, matterId, dueVal, prio, status) {
+      return {
+        firm_id: S.profile?.firm_id || null,
+        title,
+        description: title,
+        matter_id: matterId || null,
+        due_date: dueVal || null,
+        deadline: dueVal || null,
+        due_at: dueVal || null,
+        due: dueVal || null,
+        fecha_limite: dueVal || null,
+        limit_date: dueVal || null,
+        priority: prio || 'Media',
+        status: status || 'Pendiente'
+      };
+    }
     function buildTasksTableHTML(list, emptyMsg = 'Sin tareas registradas.') {
       const waits = getTaskWaits();
       return `<table><thead><tr><th>Listo</th><th>Tarea</th><th>Expediente</th><th>Vence</th><th>Espera</th><th>Prioridad</th><th>Acciones</th></tr></thead>
         <tbody>${list.map(t => {
-          const m = S.matters.find(x => x.id === t.matter_id), w = waits[t.id] || 'Normal';
+          const m = S.matters.find(x => x.id === t.matter_id), w = waits[t.id] || 'Normal', due = getTaskDue(t);
           return `<tr><td><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/></td>
             <td style="${t.status==='Completada'?'text-decoration:line-through;opacity:0.6;':''}"><strong>${esc(getTaskTitle(t))}</strong></td>
             <td>${m ? `<a href="javascript:void(0)" onclick="openMatterDetail('${m.id}')" style="color:var(--clio-blue);font-weight:600;">${esc(getMatterCode(m))}</a>` : 'General'}</td>
-            <td>${esc(t.due_date || '—')}</td>
+            <td>${esc(due || '—')}</td>
             <td><select style="padding:3px;font-size:12px;" onchange="setTaskWait('${t.id}',this.value)">${['Normal','Esperando Secretaría','Esperando Alguacil','Esperando Cliente','Esperando Perito'].map(o=>`<option ${o===w?'selected':''}>${o}</option>`).join('')}</select></td>
             <td><span class="badge b-amber">${esc(t.priority||'Media')}</span></td>
             <td class="actions-row"><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteTask('${t.id}')">×</button></td></tr>`;
         }).join('') || `<tr><td colspan="7" style="color:var(--clio-muted);">${emptyMsg}</td></tr>`}</tbody></table>`;
     }
     function renderTasks() {
-      const list = S.tasks.filter(t => !globalFilter || (getTaskTitle(t) + ' ' + (t.due_date||'')).toLowerCase().includes(globalFilter));
+      const list = S.tasks.filter(t => !globalFilter || (getTaskTitle(t) + ' ' + getTaskDue(t)).toLowerCase().includes(globalFilter));
       $('tasksTableWrap').innerHTML = buildTasksTableHTML(list, 'Sin tareas registradas.');
     }
     function openTaskModal(id=null, matterId=null, preDate=null) {
@@ -2334,18 +2359,23 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       $('tId').value = t?.id || '';
       $('tTitle').value = t ? getTaskTitle(t) : '';
       $('tMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===(t?.matter_id||matterId)?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
-      $('tDue').value = t?.due_date || preDate || todayISO();
+      $('tDue').value = (t && getTaskDue(t)) || preDate || todayISO();
       $('tPrio').value = t?.priority || 'Media';
       $('tWait').value = (t && getTaskWaits()[t.id]) || 'Normal';
       openModal('modalTask');
     }
     async function saveTask() {
       const id = $('tId').value, title = $('tTitle').value.trim(); if (!title) return;
-      const payload = { firm_id: S.profile?.firm_id||null, title, description: title, matter_id: $('tMatter').value||null, due_date: $('tDue').value||null, priority: $('tPrio').value, status: id ? (S.tasks.find(x=>x.id===id)?.status || 'Pendiente') : 'Pendiente' };
+      const dueVal = $('tDue').value || null;
+      const status = id ? (S.tasks.find(x=>x.id===id)?.status || 'Pendiente') : 'Pendiente';
+      const payload = buildTaskPayload(title, $('tMatter').value, dueVal, $('tPrio').value, status);
       const res = id ? await smartMutate('tasks', 'update', payload, 'id', id) : await smartMutate('tasks', 'insert', payload);
       if (res.error) { toast('Error: ' + res.error.message); return; }
       const savedId = res.data?.id || id;
-      if (savedId) setTaskWait(savedId, $('tWait').value);
+      if (savedId) {
+        setTaskWait(savedId, $('tWait').value);
+        setLocalMap('cl_task_meta_v1', savedId, { due_date: dueVal || '' });
+      }
       closeModal('modalTask'); toast('Tarea guardada'); await loadAllData();
     }
     async function deleteTask(id) {
@@ -2366,8 +2396,12 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       if (!mid||!tpl) return;
       for (const s of tpl.steps) {
         const d=new Date(base); d.setDate(d.getDate()+s.days);
-        const { data } = await smartMutate('tasks', 'insert', { firm_id: S.profile?.firm_id||null, matter_id: mid, title: s.title, description: s.title, due_date: d.toISOString().slice(0,10), priority: 'Alta', status: 'Pendiente' });
-        if (data) setTaskWait(data.id, s.wait);
+        const dueStr = d.toISOString().slice(0,10);
+        const { data } = await smartMutate('tasks', 'insert', buildTaskPayload(s.title, mid, dueStr, 'Alta', 'Pendiente'));
+        if (data) {
+          setTaskWait(data.id, s.wait);
+          setLocalMap('cl_task_meta_v1', data.id, { due_date: dueStr });
+        }
       }
       closeModal('modalSop'); toast('Plantilla SOP aplicada'); await loadAllData();
     }
@@ -2386,7 +2420,9 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
     async function createDeadlineAlert() {
       const due=$('dlResult').textContent, p=DEADLINE_PRESETS.find(x=>x.id===$('dlPreset').value), mid=$('dlMatter').value||null;
-      const dlTit = 'VENCIMIENTO: '+p.name; await smartMutate('tasks', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, title:dlTit, description:dlTit, due_date:due, priority:'Alta', status:'Pendiente' });
+      const dlTit = 'VENCIMIENTO: '+p.name;
+      const { data } = await smartMutate('tasks', 'insert', buildTaskPayload(dlTit, mid, due, 'Alta', 'Pendiente'));
+      if (data) setLocalMap('cl_task_meta_v1', data.id, { due_date: due });
       await smartMutate('events', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, title:'Plazo: '+p.name, description:'Plazo: '+p.name, start_time:due+'T09:00:00' });
       closeModal('modalDeadline'); toast('Alerta creada'); await loadAllData();
     }
