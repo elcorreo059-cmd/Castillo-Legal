@@ -34,7 +34,7 @@
       document.getElementById("appManifest").href = URL.createObjectURL(blob);
     })();
   </script>
-  <title>Castillo Legal OS - Cloud (V0.9.7)</title>
+  <title>Castillo Legal OS - Cloud (V0.9.7.1)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -394,7 +394,7 @@
         <div class="auth-badge">CL</div>
         <div>
           <h1>Castillo Legal OS</h1>
-          <span>Cloud Jurídico · V0.9.7</span>
+          <span>Cloud Jurídico · V0.9.7.1</span>
         </div>
       </div>
       <div class="fg">
@@ -421,7 +421,7 @@
         <div class="sb-brand-icon">CL</div>
         <div>
           <div class="sb-brand-text" id="sbFirmName">Castillo Law Firm</div>
-          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.7</div>
+          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.7.1</div>
         </div>
       </div>
       <nav class="sb-nav">
@@ -506,22 +506,16 @@
             </div>
           </div>
           <div class="kpi-grid" id="dashKpis"></div>
-          <div class="charts-grid">
-            <div class="card" id="cardChartRevenue">
-              <h3 style="font-size:14px;margin-bottom:10px;color:var(--clio-navy);">Ingresos por Materia (Cobrado vs. Pendiente RD$)</h3>
-              <div class="chart-box"><canvas id="chartRevenue"></canvas></div>
-            </div>
-            <div class="card">
-              <h3 style="font-size:14px;margin-bottom:10px;color:var(--clio-navy);">Carga de Casos por Materia</h3>
-              <div class="chart-box"><canvas id="chartCaseload"></canvas></div>
-            </div>
-          </div>
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
               <h3 style="font-size:14px;color:var(--clio-navy);">⚠️ Plazos y Tareas Próximas</h3>
               <button class="btn btn-xs btn-outline" onclick="navTo('tasks')">Ver todas</button>
             </div>
             <div id="dashAlerts"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:14px;margin-bottom:10px;color:var(--clio-navy);">Carga de Casos por Materia</h3>
+            <div class="chart-box"><canvas id="chartCaseload"></canvas></div>
           </div>
         </section>
 
@@ -650,6 +644,10 @@
             </div>
           </div>
           <div class="kpi-grid" id="billingKpis"></div>
+          <div class="card" id="cardChartRevenue">
+            <h3 style="font-size:14px;margin-bottom:10px;color:var(--clio-navy);">Ingresos por Materia (Cobrado vs. Pendiente RD$)</h3>
+            <div class="chart-box"><canvas id="chartRevenue"></canvas></div>
+          </div>
           <div class="clio-tabs" id="billingTabs">
             <div class="clio-tab active" onclick="setBillingTab('cuotas')">Presupuestos y Cuotas</div>
             <div class="clio-tab" onclick="setBillingTab('tiempo')">Control de Tiempo</div>
@@ -1067,7 +1065,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
   </div>
 
   <script>
-    const APP_VERSION = 'V0.9.7';
+    const APP_VERSION = 'V0.9.7.1';
     const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
     const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
     const sb = window.supabase.createClient(SB_URL, SB_KEY);
@@ -1661,9 +1659,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       renderDashboardCharts();
     }
 
-    function renderDashboardCharts() {
-      if (_revChart) { _revChart.destroy(); _revChart = null; }
-      if (_caseChart) { _caseChart.destroy(); _caseChart = null; }
+    function getAreaStats() {
       const byArea = {};
       S.matters.forEach(m => {
         const area = getMatterArea(m);
@@ -1673,22 +1669,12 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         const b = Number(meta.presupuesto || 0), p = Number(meta.pagado || 0);
         byArea[area].paid += p; byArea[area].pend += Math.max(0, b - p);
       });
+      return byArea;
+    }
+    function renderDashboardCharts() {
+      if (_caseChart) { _caseChart.destroy(); _caseChart = null; }
+      const byArea = getAreaStats();
       const labels = Object.keys(byArea);
-      $('cardChartRevenue').classList.toggle('hidden', !can('seeFinancials'));
-      if (can('seeFinancials') && $('chartRevenue')) {
-        _revChart = new Chart($('chartRevenue'), {
-          type: 'bar',
-          data: { labels, datasets: [
-            { label: 'Cobrado RD$', data: labels.map(l => byArea[l].paid), backgroundColor: '#16a34a' },
-            { label: 'Pendiente RD$', data: labels.map(l => byArea[l].pend), backgroundColor: '#f59e0b' }
-          ]},
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            scales: { x: { stacked: true }, y: { stacked: true } },
-            onClick: (_, els) => { if (els.length) openMattersWithFilter('todos', labels[els[0].index]); }
-          }
-        });
-      }
       if ($('chartCaseload')) {
         _caseChart = new Chart($('chartCaseload'), {
           type: 'doughnut',
@@ -1699,6 +1685,27 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
           }
         });
       }
+    }
+    function renderRevenueChart() {
+      if (_revChart) { _revChart.destroy(); _revChart = null; }
+      const card = $('cardChartRevenue');
+      if (!card) return;
+      card.classList.toggle('hidden', !can('seeFinancials'));
+      if (!can('seeFinancials') || !$('chartRevenue')) return;
+      const byArea = getAreaStats();
+      const labels = Object.keys(byArea);
+      _revChart = new Chart($('chartRevenue'), {
+        type: 'bar',
+        data: { labels, datasets: [
+          { label: 'Cobrado RD$', data: labels.map(l => byArea[l].paid), backgroundColor: '#16a34a' },
+          { label: 'Pendiente RD$', data: labels.map(l => byArea[l].pend), backgroundColor: '#f59e0b' }
+        ]},
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true } },
+          onClick: (_, els) => { if (els.length) openMattersWithFilter('todos', labels[els[0].index]); }
+        }
+      });
     }
 
     // CALENDAR (EVENTOS CLICABLES PARA EDITAR/ELIMINAR)
@@ -2402,6 +2409,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
 
     function renderBilling() {
+      renderRevenueChart();
       let totB = 0, totP = 0;
       S.matters.forEach(m => { const { meta } = parseMeta(m.notes, m.id); totB += Number(meta.presupuesto||0); totP += Number(meta.pagado||0); });
       $('billingKpis').innerHTML = `
