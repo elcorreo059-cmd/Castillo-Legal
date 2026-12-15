@@ -1032,7 +1032,6 @@
     </div>
   </div>
 
-  
   <!-- MODAL: AUTH SQL HELPER -->
   <div class="modal-backdrop" id="modalAuthSql">
     <div class="modal">
@@ -1284,6 +1283,9 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
     async function smartMutate(table, op, rawPayload, matchCol = 'id', matchVal = null, client = sb) {
       let payload = buildAdaptivePayload(table, rawPayload);
+      if (op === 'update' && Object.keys(payload).length === 0) {
+        return { data: null, error: null };
+      }
       for (let attempt = 0; attempt < 15; attempt++) {
         let q;
         if (op === 'insert') q = client.from(table).insert(payload).select().maybeSingle();
@@ -1307,6 +1309,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
           if (badCol === 'status' && payload.status !== undefined && !payload.stage) payload.stage = payload.status;
           if (badCol === 'file_url' && payload.file_url !== undefined && !payload.url) payload.url = payload.file_url;
           delete payload[badCol];
+          if (op === 'update' && Object.keys(payload).length === 0) return { data: null, error: null };
           continue;
         }
         const mNull = msg.match(/null value in column "([^"]+)"/);
@@ -1399,6 +1402,22 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       const localDue = t?.id ? (getLocalMap('cl_task_meta_v1')[t.id]?.due_date || '') : '';
       const raw = t?.due_date || t?.deadline || t?.due_at || t?.due || t?.fecha_limite || t?.limit_date || localDue || '';
       return raw ? String(raw).slice(0, 10) : '';
+    }
+    function isTaskDone(t) {
+      if (!t) return false;
+      const localMeta = t.id ? (getLocalMap('cl_task_meta_v1')[t.id] || {}) : {};
+      if (localMeta.forceLocal && typeof localMeta.completed === 'boolean') return localMeta.completed;
+      const st = String(t.status ?? '').toLowerCase().trim();
+      if (st === 'completada' || st === 'completed' || st === 'done' || st === 'listo') return true;
+      if (st === 'pendiente' || st === 'pending' || st === 'open' || st === 'todo') {
+        if (t.completed === true || t.is_completed === true || t.done === true) return true;
+        return false;
+      }
+      if (typeof t.completed === 'boolean') return t.completed;
+      if (typeof t.is_completed === 'boolean') return t.is_completed;
+      if (typeof t.done === 'boolean') return t.done;
+      if (typeof localMeta.completed === 'boolean') return localMeta.completed;
+      return false;
     }
     function getLeadName(l) { return l?.full_name || l?.name || 'Sin nombre'; }
     function getLeadArea(l) { return l?.practice_area || l?.practice || '—'; }
@@ -1585,7 +1604,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     function updateCounts() {
       $('cntMatters').textContent = S.matters.length;
       $('cntContacts').textContent = S.contacts.length;
-      $('cntTasks').textContent = S.tasks.filter(t => t.status !== 'Completada').length;
+      $('cntTasks').textContent = S.tasks.filter(t => !isTaskDone(t)).length;
       $('cntEvents').textContent = S.events.length;
       $('cntLeads').textContent = S.leads.length;
     }
@@ -1638,7 +1657,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     // DASHBOARD (100% ACCIONABLE)
     function renderDashboard() {
       const activeMatters = S.matters.filter(m => getMatterStage(m) !== 'Cerrado / Archivado').length;
-      const pendingTasks = S.tasks.filter(t => t.status !== 'Completada').length;
+      const pendingTasks = S.tasks.filter(t => !isTaskDone(t)).length;
       let totalBudget = 0, totalPaid = 0, urgentCount = 0;
       S.matters.forEach(m => {
         const { meta } = parseMeta(m.notes, m.id);
@@ -1670,7 +1689,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         </div>` : ''}
       `;
 
-      const alerts = S.tasks.filter(t => t.status !== 'Completada');
+      const alerts = S.tasks.filter(t => !isTaskDone(t));
       $('dashAlerts').innerHTML = buildTasksTableHTML(alerts, 'No hay tareas pendientes próximas.');
 
       renderDashboardCharts();
@@ -1741,7 +1760,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     function getCalItemsForDay(iso) {
       const items = [];
       if ($('calShowEvents').checked) S.events.filter(e => (e.start_time||'').slice(0,10)===iso).forEach(e => items.push({ type:'ev', id:e.id, title:e.title, time:(e.start_time||'').slice(11,16) }));
-      if ($('calShowTasks').checked) S.tasks.filter(t => getTaskDue(t)===iso && t.status!=='Completada').forEach(t => items.push({ type:'tk', id:t.id, title:'Plazo: '+getTaskTitle(t), time:'' }));
+      if ($('calShowTasks').checked) S.tasks.filter(t => getTaskDue(t)===iso && !isTaskDone(t)).forEach(t => items.push({ type:'tk', id:t.id, title:'Plazo: '+getTaskTitle(t), time:'' }));
       return items;
     }
     function renderCalendar() {
@@ -1783,7 +1802,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       } else {
         const all = [];
         if ($('calShowEvents').checked) S.events.forEach(e => all.push({ id:e.id, date:(e.start_time||'').slice(0,10), type:'Audiencia', title:e.title }));
-        if ($('calShowTasks').checked) S.tasks.filter(t=>t.status!=='Completada').forEach(t => all.push({ id:t.id, date:getTaskDue(t)||'9999', type:'Plazo', title:getTaskTitle(t) }));
+        if ($('calShowTasks').checked) S.tasks.filter(t=>!isTaskDone(t)).forEach(t => all.push({ id:t.id, date:getTaskDue(t)||'9999', type:'Plazo', title:getTaskTitle(t) }));
         all.sort((a,b) => a.date.localeCompare(b.date));
         body.innerHTML = `<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Acción</th></tr></thead><tbody>${all.map(x => `<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.title)}</td><td><button class="btn btn-xs btn-outline" onclick="${x.type==='Audiencia'?`openEventModal('${x.id}')`:`openTaskModal('${x.id}')`}">Editar</button></td></tr>`).join('')}</tbody></table>`;
       }
@@ -2050,9 +2069,9 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
           </div>`).join('') : '<p style="color:var(--clio-muted);">Sin movimientos registrados.</p>') + '</div>';
       } else if (currentMatterTab === 'tareas') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openTaskModal(null,'${m.id}')">+ Nueva Tarea</button> <button class="btn btn-outline btn-sm" onclick="openSopModal('${m.id}')">📋 Aplicar SOP</button></div>` +
-          (tasks.length ? tasks.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;">
-            <span><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/> <strong style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t)||'—')})</span>
-            <div class="actions-row"><span class="badge b-blue">${esc(t.status||'Pendiente')}</span><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button></div></div>`).join('') : '<p style="color:var(--clio-muted);">Sin tareas.</p>') + '</div>';
+          (tasks.length ? tasks.map(t => { const done = isTaskDone(t); return `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="${done?'text-decoration:line-through;opacity:0.6;':''}"><input type="checkbox" ${done?'checked':''} onclick="event.stopPropagation()" onchange="toggleTaskDone('${t.id}')"/> <strong style="cursor:pointer;" onclick="openTaskModal('${t.id}')">${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t)||'—')})</span>
+            <div class="actions-row"><span class="badge ${done?'b-green':'b-blue'}">${done?'Completada':esc(t.status||'Pendiente')}</span><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button></div></div>`; }).join('') : '<p style="color:var(--clio-muted);">Sin tareas.</p>') + '</div>';
       } else if (currentMatterTab === 'calendario') {
         tabBody = `<div class="card"><div style="margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openEventModal(null,null,'${m.id}')">+ Nueva Audiencia</button></div>` +
           (events.length ? events.map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--clio-border);display:flex;justify-content:space-between;align-items:center;"><span><strong>${esc(e.title)}</strong> · ${esc((e.start_time||'').replace('T',' ').slice(0,16))}</span><button class="btn btn-xs btn-outline" onclick="openEventModal('${e.id}')">Editar</button></div>`).join('') : '<p style="color:var(--clio-muted);">Sin audiencias.</p>') + '</div>';
@@ -2320,6 +2339,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     function getTaskWaits() { try { return JSON.parse(localStorage.getItem('cl_task_waits') || '{}'); } catch { return {}; } }
     function setTaskWait(id, val) { const w = getTaskWaits(); w[id] = val; localStorage.setItem('cl_task_waits', JSON.stringify(w)); toast('Estado actualizado'); }
     function buildTaskPayload(title, matterId, dueVal, prio, status) {
+      const isDone = String(status || '').toLowerCase() === 'completada';
       return {
         firm_id: S.profile?.firm_id || null,
         title,
@@ -2332,16 +2352,19 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         fecha_limite: dueVal || null,
         limit_date: dueVal || null,
         priority: prio || 'Media',
-        status: status || 'Pendiente'
+        status: status || 'Pendiente',
+        completed: isDone,
+        is_completed: isDone,
+        done: isDone
       };
     }
     function buildTasksTableHTML(list, emptyMsg = 'Sin tareas registradas.') {
       const waits = getTaskWaits();
       return `<table><thead><tr><th>Listo</th><th>Tarea</th><th>Expediente</th><th>Vence</th><th>Espera</th><th>Prioridad</th><th>Acciones</th></tr></thead>
         <tbody>${list.map(t => {
-          const m = S.matters.find(x => x.id === t.matter_id), w = waits[t.id] || 'Normal', due = getTaskDue(t);
-          return `<tr><td><input type="checkbox" ${t.status==='Completada'?'checked':''} onchange="toggleTaskDone('${t.id}')"/></td>
-            <td style="${t.status==='Completada'?'text-decoration:line-through;opacity:0.6;':''}"><strong>${esc(getTaskTitle(t))}</strong></td>
+          const m = S.matters.find(x => x.id === t.matter_id), w = waits[t.id] || 'Normal', due = getTaskDue(t), done = isTaskDone(t);
+          return `<tr><td><input type="checkbox" ${done?'checked':''} onclick="event.stopPropagation()" onchange="toggleTaskDone('${t.id}')"/></td>
+            <td style="${done?'text-decoration:line-through;opacity:0.6;':''}"><strong>${esc(getTaskTitle(t))}</strong></td>
             <td>${m ? `<a href="javascript:void(0)" onclick="openMatterDetail('${m.id}')" style="color:var(--clio-blue);font-weight:600;">${esc(getMatterCode(m))}</a>` : 'General'}</td>
             <td>${esc(due || '—')}</td>
             <td><select style="padding:3px;font-size:12px;" onchange="setTaskWait('${t.id}',this.value)">${['Normal','Esperando Secretaría','Esperando Alguacil','Esperando Cliente','Esperando Perito'].map(o=>`<option ${o===w?'selected':''}>${o}</option>`).join('')}</select></td>
@@ -2354,11 +2377,11 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       $('tasksTableWrap').innerHTML = buildTasksTableHTML(list, 'Sin tareas registradas.');
     }
     function openTaskModal(id=null, matterId=null, preDate=null) {
-      const t = id ? S.tasks.find(x => x.id === id) : null;
+      const t = id ? S.tasks.find(x => String(x.id) === String(id)) : null;
       $('mtTitle').textContent = t ? 'Editar Tarea / Plazo' : 'Nueva Tarea / Plazo';
       $('tId').value = t?.id || '';
       $('tTitle').value = t ? getTaskTitle(t) : '';
-      $('tMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===(t?.matter_id||matterId)?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
+      $('tMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${String(m.id)===String(t?.matter_id||matterId||'')?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
       $('tDue').value = (t && getTaskDue(t)) || preDate || todayISO();
       $('tPrio').value = t?.priority || 'Media';
       $('tWait').value = (t && getTaskWaits()[t.id]) || 'Normal';
@@ -2367,11 +2390,12 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     async function saveTask() {
       const id = $('tId').value, title = $('tTitle').value.trim(); if (!title) return;
       const dueVal = $('tDue').value || null;
-      const status = id ? (S.tasks.find(x=>x.id===id)?.status || 'Pendiente') : 'Pendiente';
+      const existing = id ? S.tasks.find(x => String(x.id) === String(id)) : null;
+      const status = existing ? (existing.status || (isTaskDone(existing) ? 'Completada' : 'Pendiente')) : 'Pendiente';
       const payload = buildTaskPayload(title, $('tMatter').value, dueVal, $('tPrio').value, status);
-      const res = id ? await smartMutate('tasks', 'update', payload, 'id', id) : await smartMutate('tasks', 'insert', payload);
+      const res = existing ? await smartMutate('tasks', 'update', payload, 'id', existing.id) : await smartMutate('tasks', 'insert', payload);
       if (res.error) { toast('Error: ' + res.error.message); return; }
-      const savedId = res.data?.id || id;
+      const savedId = res.data?.id || existing?.id || id;
       if (savedId) {
         setTaskWait(savedId, $('tWait').value);
         setLocalMap('cl_task_meta_v1', savedId, { due_date: dueVal || '' });
@@ -2380,11 +2404,52 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
     async function deleteTask(id) {
       if (!confirm('¿Eliminar esta tarea?')) return;
-      await sb.from('tasks').delete().eq('id', id); toast('Tarea eliminada'); await loadAllData();
+      const t = S.tasks.find(x => String(x.id) === String(id));
+      const { error } = await sb.from('tasks').delete().eq('id', t ? t.id : id);
+      if (error) { toast('Error al eliminar: ' + error.message); return; }
+      toast('Tarea eliminada'); await loadAllData();
     }
     async function toggleTaskDone(id) {
-      const t = S.tasks.find(x => x.id === id);
-      await sb.from('tasks').update({ status: t?.status==='Completada'?'Pendiente':'Completada' }).eq('id', id); await loadAllData();
+      const t = S.tasks.find(x => String(x.id) === String(id));
+      if (!t) { toast('No se encontró la tarea'); return; }
+      const prevStatus = t.status;
+      const prevCompleted = t.completed;
+      const nextDone = !isTaskDone(t);
+      const nextStatus = nextDone ? 'Completada' : 'Pendiente';
+      t.status = nextStatus;
+      t.completed = nextDone;
+      setLocalMap('cl_task_meta_v1', t.id, { completed: nextDone, status: nextStatus, forceLocal: false });
+      updateCounts();
+      renderCurrentView();
+      let res = await smartMutate('tasks', 'update', {
+        status: nextStatus,
+        completed: nextDone,
+        is_completed: nextDone,
+        done: nextDone
+      }, 'id', t.id);
+      if (res.error && /check|constraint|enum|invalid input/i.test(String(res.error.message || ''))) {
+        const altStatus = nextDone ? 'completed' : 'pending';
+        res = await smartMutate('tasks', 'update', {
+          status: altStatus,
+          completed: nextDone,
+          is_completed: nextDone,
+          done: nextDone
+        }, 'id', t.id);
+      }
+      if (res.error) {
+        t.status = prevStatus;
+        t.completed = prevCompleted;
+        setLocalMap('cl_task_meta_v1', t.id, { completed: !nextDone, status: prevStatus || 'Pendiente', forceLocal: false });
+        updateCounts();
+        renderCurrentView();
+        toast('Error al actualizar tarea: ' + res.error.message);
+        return;
+      }
+      if (!res.data) {
+        setLocalMap('cl_task_meta_v1', t.id, { completed: nextDone, status: nextStatus, forceLocal: true });
+      }
+      toast(nextDone ? 'Tarea marcada como lista' : 'Tarea marcada como pendiente');
+      await loadAllData();
     }
     function openSopModal(matterId=null) {
       $('sopMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
