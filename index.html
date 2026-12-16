@@ -203,6 +203,45 @@
       overflow: hidden;
     }
     .user-dropdown.on { display: block; }
+    .notif-btn {
+      position: relative; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s;
+    }
+    .notif-btn:hover { background: rgba(255,255,255,0.28); }
+    .notif-badge {
+      position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px;
+      padding: 0 4px; border-radius: 999px; background: #dc2626; color: #fff;
+      font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--clio-blue);
+    }
+    .notif-badge.hidden { display: none; }
+    .notif-dropdown {
+      display: none; position: absolute; top: 48px; right: 70px; width: 350px; max-width: calc(100vw - 24px);
+      background: #fff; color: var(--clio-text); border: 1px solid var(--clio-border);
+      border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.18); z-index: 85; overflow: hidden;
+    }
+    .notif-dropdown.on { display: block; }
+    .notif-list { max-height: 360px; overflow-y: auto; }
+    .notif-sec-title {
+      padding: 7px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; background: #f8fafc; color: var(--clio-muted); border-bottom: 1px solid var(--clio-border);
+    }
+    .notif-item {
+      padding: 10px 14px; border-bottom: 1px solid var(--clio-border); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 12.5px;
+    }
+    .notif-item:hover { background: #f1f5f9; }
+    .notif-foot {
+      padding: 10px 12px; background: #f8fafc; border-top: 1px solid var(--clio-border);
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between;
+    }
+    .dash-notif-banner {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #fde68a;
+      background: #fffbeb; color: #78350f; font-size: 13px;
+    }
+    .dash-notif-banner.month { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
     .ud-head { padding: 12px 14px; background: #f8fafc; border-bottom: 1px solid var(--clio-border); }
     .ud-head strong { display: block; font-size: 13.5px; color: var(--clio-navy); }
     .ud-head small { color: var(--clio-muted); font-size: 11.5px; }
@@ -477,6 +516,19 @@
         </div>
         <div class="topbar-right">
           <button class="btn btn-outline btn-sm" onclick="loadAllData(true)" title="Sincronizar datos">🔄</button>
+          <button class="notif-btn" id="notifBtn" onclick="toggleNotifDropdown(event)" title="Notificaciones de vencimientos">
+            🔔<span class="notif-badge hidden" id="notifBadge">0</span>
+          </button>
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="ud-head" style="display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>🔔 Alertas de Vencimiento</strong><small id="notifSub">Tareas pendientes por semana y mes</small></div>
+            </div>
+            <div class="notif-list" id="notifListBody"></div>
+            <div class="notif-foot">
+              <button class="btn btn-xs btn-primary" onclick="sendDeadlineSummaryEmail('all', false)">📧 Enviar por Correo</button>
+              <button class="btn btn-xs btn-outline" id="btnBrowserNotif" onclick="requestBrowserNotifPermission()">🖥️ Alertas Navegador</button>
+            </div>
+          </div>
           <button class="user-chip" id="userMenuBtn" onclick="toggleUserDropdown(event)" title="Cuenta y Cambio de Usuario">
             <span class="user-avatar" id="topAvatar">U</span>
             <span id="topUserName">Usuario</span>
@@ -509,6 +561,7 @@
               <button class="btn btn-primary" onclick="openMatterModal()">+ Nuevo Expediente</button>
             </div>
           </div>
+          <div id="dashNotifBanners"></div>
           <div class="kpi-grid" id="dashKpis"></div>
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
@@ -889,10 +942,36 @@
           <div class="fg"><label>Expediente</label><select id="tMatter"></select></div>
           <div class="fg"><label>Fecha Límite</label><input type="date" id="tDue" /></div>
           <div class="fg"><label>Prioridad</label><select id="tPrio"><option value="Alta">Alta</option><option value="Media" selected>Media</option><option value="Baja">Baja</option></select></div>
-          <div class="fg"><label>Estado de Espera</label><select id="tWait"><option value="Normal">Normal</option><option value="Esperando Secretaría">Esperando Secretaría</option><option value="Esperando Alguacil">Esperando Alguacil</option><option value="Esperando Cliente">Esperando Cliente</option><option value="Esperando Perito">Esperando Perito</option></select></div>
+          <div class="fg">
+            <label>Estado de Espera</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <select id="tWait" onchange="onModalWaitSelectChange(this)" style="flex:1;"></select>
+              <button type="button" class="btn btn-outline btn-xs" onclick="toggleNewWaitInput(true)" title="Agregar nuevo estado de espera">+ Nuevo</button>
+            </div>
+            <div id="tWaitNewRow" style="display:none;margin-top:6px;gap:6px;align-items:center;">
+              <input type="text" id="tWaitNewInput" placeholder="Ej: Esperando Tribunal..." style="flex:1;padding:6px 8px;font-size:12.5px;" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmInlineNewWait();}" />
+              <button type="button" class="btn btn-primary btn-xs" onclick="confirmInlineNewWait()">Agregar</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="toggleNewWaitInput(false)">Cancelar</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalTask')">Cancelar</button><button class="btn btn-primary" onclick="saveTask()">Guardar</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW WAIT STATUS -->
+  <div class="modal-backdrop" id="modalNewWait">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head"><h3>Nuevo Estado de Espera</h3><button class="modal-close" onclick="closeNewWaitModal()">&times;</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="nwTaskId" />
+        <div class="fg">
+          <label>Nombre del estado *</label>
+          <input type="text" id="nwName" placeholder="Ej: Esperando Tribunal, En Revisión..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewWaitModal();}" />
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-outline" onclick="closeNewWaitModal()">Cancelar</button><button class="btn btn-primary" onclick="saveNewWaitModal()">Agregar</button></div>
     </div>
   </div>
 
@@ -1192,15 +1271,25 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       $('sidebarBackdrop')?.classList.toggle('on', open);
     }
 
-    // USER DROPDOWN & ACCOUNT SWITCHER
+    // USER DROPDOWN, NOTIFICATION DROPDOWN & ACCOUNT SWITCHER
     function toggleUserDropdown(ev) {
       if (ev) ev.stopPropagation();
+      closeNotifDropdown();
       $('userDropdown').classList.toggle('on');
     }
     function closeUserDropdown() { $('userDropdown')?.classList.remove('on'); }
+    function toggleNotifDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      closeUserDropdown();
+      renderNotificationCenter();
+      $('notifDropdown').classList.toggle('on');
+    }
+    function closeNotifDropdown() { $('notifDropdown')?.classList.remove('on'); }
     document.addEventListener('click', (e) => {
       const dd = $('userDropdown'), btn = $('userMenuBtn');
       if (dd && dd.classList.contains('on') && !dd.contains(e.target) && !btn.contains(e.target)) dd.classList.remove('on');
+      const nd = $('notifDropdown'), nb = $('notifBtn');
+      if (nd && nd.classList.contains('on') && !nd.contains(e.target) && !nb.contains(e.target)) nd.classList.remove('on');
     });
 
     function openSwitchUserModal() {
@@ -1592,6 +1681,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         if ($('btnExportExcel')) $('btnExportExcel').classList.toggle('hidden', !can('importExport'));
 
         updateCounts();
+        renderNotificationCenter();
+        checkPeriodDeadlineNotifications();
         renderCurrentView();
         if (showToast) toast('Datos sincronizados correctamente');
       } catch (err) {
@@ -1665,6 +1756,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         if (isMatterCritical(m)) urgentCount++;
       });
 
+      renderDashboardNotifBanners();
       $('dashKpis').innerHTML = `
         <div class="kpi-card clickable" onclick="openMattersWithFilter('activos')" title="Ver expedientes activos">
           <div class="kpi-label"><span>Expedientes Activos</span><span>📁</span></div>
@@ -2336,8 +2428,285 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
 
     // TASKS, SOP & DEADLINES
+    const DEFAULT_WAIT_STATUSES = ['Normal', 'Esperando Secretaría', 'Esperando Alguacil', 'Esperando Cliente', 'Esperando Perito'];
     function getTaskWaits() { try { return JSON.parse(localStorage.getItem('cl_task_waits') || '{}'); } catch { return {}; } }
     function setTaskWait(id, val) { const w = getTaskWaits(); w[id] = val; localStorage.setItem('cl_task_waits', JSON.stringify(w)); toast('Estado actualizado'); }
+    function getWaitStatuses() {
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem('cl_custom_wait_statuses') || '[]'); } catch { custom = []; }
+      if (!Array.isArray(custom)) custom = [];
+      const fromTasks = Object.values(getTaskWaits() || {}).filter(Boolean);
+      const merged = [];
+      [...DEFAULT_WAIT_STATUSES, ...custom, ...fromTasks].forEach(s => {
+        const val = String(s || '').trim();
+        if (val && val !== '__NEW__' && !merged.some(x => x.toLowerCase() === val.toLowerCase())) merged.push(val);
+      });
+      return merged;
+    }
+    function addCustomWaitStatus(name) {
+      const clean = String(name || '').trim();
+      if (!clean || clean === '__NEW__') return null;
+      const existing = getWaitStatuses().find(x => x.toLowerCase() === clean.toLowerCase());
+      if (existing) return existing;
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem('cl_custom_wait_statuses') || '[]'); } catch { custom = []; }
+      if (!Array.isArray(custom)) custom = [];
+      custom.push(clean);
+      localStorage.setItem('cl_custom_wait_statuses', JSON.stringify(custom));
+      toast(`Estado agregado: "${clean}"`);
+      return clean;
+    }
+    function removeCustomWaitStatus(name) {
+      if (DEFAULT_WAIT_STATUSES.includes(name)) return;
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem('cl_custom_wait_statuses') || '[]'); } catch { custom = []; }
+      custom = (Array.isArray(custom) ? custom : []).filter(x => x !== name);
+      localStorage.setItem('cl_custom_wait_statuses', JSON.stringify(custom));
+      toast(`Estado eliminado: "${name}"`);
+      if (currentView === 'settings') renderSettings();
+      if ($('modalTask')?.classList.contains('on')) populateTaskWaitSelect($('tWait').value);
+    }
+    function populateTaskWaitSelect(selectedVal = 'Normal') {
+      const sel = $('tWait');
+      if (!sel) return;
+      const statuses = getWaitStatuses();
+      sel.innerHTML = statuses.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('') + '<option value="__NEW__">+ Agregar nuevo estado...</option>';
+      sel.value = statuses.includes(selectedVal) ? selectedVal : 'Normal';
+    }
+    function toggleNewWaitInput(show) {
+      const row = $('tWaitNewRow');
+      if (!row) return;
+      row.style.display = show ? 'flex' : 'none';
+      if (show) { $('tWaitNewInput').value = ''; $('tWaitNewInput').focus(); }
+    }
+    function onModalWaitSelectChange(sel) {
+      if (sel.value === '__NEW__') {
+        sel.value = sel.dataset.prev || 'Normal';
+        toggleNewWaitInput(true);
+      } else {
+        sel.dataset.prev = sel.value;
+      }
+    }
+    function confirmInlineNewWait() {
+      const val = addCustomWaitStatus($('tWaitNewInput').value);
+      if (!val) { toast('Escribe un nombre para el estado de espera'); return; }
+      populateTaskWaitSelect(val);
+      $('tWait').dataset.prev = val;
+      toggleNewWaitInput(false);
+    }
+    function onTableWaitChange(taskId, sel) {
+      if (sel.value === '__NEW__') {
+        sel.value = getTaskWaits()[taskId] || 'Normal';
+        $('nwTaskId').value = taskId;
+        $('nwName').value = '';
+        openModal('modalNewWait');
+        setTimeout(() => $('nwName')?.focus(), 50);
+        return;
+      }
+      setTaskWait(taskId, sel.value);
+    }
+    function closeNewWaitModal() { closeModal('modalNewWait'); }
+    function saveNewWaitModal() {
+      const val = addCustomWaitStatus($('nwName').value);
+      if (!val) { toast('Escribe un nombre para el estado de espera'); return; }
+      const taskId = $('nwTaskId').value;
+      if (taskId) setTaskWait(taskId, val);
+      closeModal('modalNewWait');
+      renderCurrentView();
+    }
+
+    // DEADLINE NOTIFICATIONS (SEMANAL Y MENSUAL - APP Y CORREO)
+    function toLocalISO(d) {
+      const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function getWeekBounds(ref = new Date()) {
+      const d = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+      const day = d.getDay();
+      const diffToMon = (day === 0 ? -6 : 1 - day);
+      const mon = new Date(d); mon.setDate(d.getDate() + diffToMon);
+      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+      const jan1 = new Date(mon.getFullYear(), 0, 1);
+      const weekNum = Math.ceil((((mon - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      return { startISO: toLocalISO(mon), endISO: toLocalISO(sun), weekKey: `${mon.getFullYear()}-W${String(weekNum).padStart(2,'0')}` };
+    }
+    function getMonthBounds(ref = new Date()) {
+      const first = new Date(ref.getFullYear(), ref.getMonth(), 1);
+      const last = new Date(ref.getFullYear(), ref.getMonth() + 1, 0);
+      const monthsEs = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      return {
+        startISO: toLocalISO(first), endISO: toLocalISO(last),
+        monthKey: `${ref.getFullYear()}-${String(ref.getMonth() + 1).padStart(2, '0')}`,
+        monthLabel: `${monthsEs[ref.getMonth()]} ${ref.getFullYear()}`
+      };
+    }
+    function getDeadlineAlerts() {
+      const today = todayISO();
+      const wb = getWeekBounds();
+      const mb = getMonthBounds();
+      const pending = (S.tasks || []).filter(t => !isTaskDone(t) && getTaskDue(t));
+      const overdue = pending.filter(t => getTaskDue(t) < today).sort((a,b) => getTaskDue(a).localeCompare(getTaskDue(b)));
+      const thisWeek = pending.filter(t => { const d = getTaskDue(t); return d >= wb.startISO && d <= wb.endISO; }).sort((a,b) => getTaskDue(a).localeCompare(getTaskDue(b)));
+      const thisMonth = pending.filter(t => { const d = getTaskDue(t); return d >= mb.startISO && d <= mb.endISO; }).sort((a,b) => getTaskDue(a).localeCompare(getTaskDue(b)));
+      return { overdue, thisWeek, thisMonth, ...wb, ...mb, today };
+    }
+    function renderNotificationCenter() {
+      const badge = $('notifBadge'), body = $('notifListBody'), sub = $('notifSub'), btnBr = $('btnBrowserNotif');
+      if (!badge || !body) return;
+      const a = getDeadlineAlerts();
+      const count = a.overdue.length + a.thisWeek.length;
+      const badgeCount = count > 0 ? count : a.thisMonth.length;
+      badge.textContent = badgeCount;
+      badge.classList.toggle('hidden', badgeCount === 0);
+      if (sub) sub.textContent = `Semana (${a.startISO} al ${a.endISO}) · ${a.monthLabel}`;
+      if (btnBr) {
+        if (!('Notification' in window)) btnBr.style.display = 'none';
+        else if (Notification.permission === 'granted') btnBr.textContent = '✅ Alertas Activas';
+      }
+      const renderRow = (t, tag, tagCls) => {
+        const m = S.matters.find(x => x.id === t.matter_id);
+        return `<div class="notif-item" onclick="closeNotifDropdown();openTaskModal('${t.id}')">
+          <div>
+            <strong>${esc(getTaskTitle(t))}</strong>
+            <div style="font-size:11.5px;color:var(--clio-muted);">${m ? esc(getMatterCode(m)) : 'General'} · Espera: ${esc(getTaskWaits()[t.id] || 'Normal')}</div>
+          </div>
+          <span class="badge ${tagCls}" style="white-space:nowrap;">${esc(getTaskDue(t))}</span>
+        </div>`;
+      };
+      let html = '';
+      if (a.overdue.length) html += `<div class="notif-sec-title" style="color:var(--clio-red);">⚠️ Vencidas (${a.overdue.length})</div>` + a.overdue.map(t => renderRow(t, 'Vencida', 'b-red')).join('');
+      html += `<div class="notif-sec-title">📅 Vencen esta semana (${a.thisWeek.length})</div>` + (a.thisWeek.length ? a.thisWeek.map(t => renderRow(t, 'Semana', 'b-amber')).join('') : '<div style="padding:10px 14px;font-size:12px;color:var(--clio-muted);">Sin tareas pendientes esta semana.</div>');
+      html += `<div class="notif-sec-title">🗓️ Vencen en ${esc(a.monthLabel)} (${a.thisMonth.length})</div>` + (a.thisMonth.length ? a.thisMonth.map(t => renderRow(t, 'Mes', 'b-blue')).join('') : '<div style="padding:10px 14px;font-size:12px;color:var(--clio-muted);">Sin tareas pendientes este mes.</div>');
+      body.innerHTML = html;
+    }
+    function renderDashboardNotifBanners() {
+      const wrap = $('dashNotifBanners');
+      if (!wrap) return;
+      const prefs = getFirmPrefs();
+      const a = getDeadlineAlerts();
+      const weekSeen = localStorage.getItem('cl_notif_week_seen') === a.weekKey;
+      const monthSeen = localStorage.getItem('cl_notif_month_seen') === a.monthKey;
+      let out = '';
+      if (prefs.notifWeekly !== false && !weekSeen && (a.thisWeek.length || a.overdue.length)) {
+        const listPreview = [...a.overdue, ...a.thisWeek].slice(0, 4).map(t => `<li><strong>${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t))})</li>`).join('');
+        out += `<div class="dash-notif-banner">
+          <div>
+            <strong>📅 Resumen de Inicio de Semana (${a.startISO} al ${a.endISO}):</strong>
+            ${a.overdue.length ? `<span class="badge b-red" style="margin-left:4px;">${a.overdue.length} vencida(s)</span>` : ''}
+            <span class="badge b-amber" style="margin-left:4px;">${a.thisWeek.length} vence(n) esta semana</span>
+            <ul style="margin:6px 0 0 18px;font-size:12.5px;">${listPreview}</ul>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-xs btn-primary" onclick="sendDeadlineSummaryEmail('week', false)">📧 Enviar Correo</button>
+            <button class="btn btn-xs btn-outline" onclick="dismissPeriodNotif('week')">Entendido</button>
+          </div>
+        </div>`;
+      }
+      if (prefs.notifMonthly !== false && !monthSeen && a.thisMonth.length) {
+        const listPreview = a.thisMonth.slice(0, 4).map(t => `<li><strong>${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t))})</li>`).join('');
+        out += `<div class="dash-notif-banner month">
+          <div>
+            <strong>🗓️ Resumen de Inicio de Mes (${esc(a.monthLabel)}):</strong>
+            <span class="badge b-blue" style="margin-left:4px;">${a.thisMonth.length} tarea(s) vencen este mes</span>
+            <ul style="margin:6px 0 0 18px;font-size:12.5px;">${listPreview}</ul>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-xs btn-primary" onclick="sendDeadlineSummaryEmail('month', false)">📧 Enviar Correo</button>
+            <button class="btn btn-xs btn-outline" onclick="dismissPeriodNotif('month')">Entendido</button>
+          </div>
+        </div>`;
+      }
+      wrap.innerHTML = out;
+    }
+    function dismissPeriodNotif(type) {
+      const a = getDeadlineAlerts();
+      if (type === 'week') localStorage.setItem('cl_notif_week_seen', a.weekKey);
+      if (type === 'month') localStorage.setItem('cl_notif_month_seen', a.monthKey);
+      renderDashboardNotifBanners();
+    }
+    function requestBrowserNotifPermission() {
+      if (!('Notification' in window)) { toast('Tu navegador no soporta notificaciones de escritorio'); return; }
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') {
+          toast('Notificaciones del navegador activadas');
+          new Notification('Castillo Legal OS', { body: 'Recibirás alertas de tareas que vencen esta semana y este mes.' });
+        } else {
+          toast('Permiso de notificaciones denegado');
+        }
+        renderNotificationCenter();
+      });
+    }
+    function fireBrowserPeriodNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch {}
+      }
+    }
+    function checkPeriodDeadlineNotifications() {
+      const prefs = getFirmPrefs();
+      const a = getDeadlineAlerts();
+      if (prefs.notifWeekly !== false && localStorage.getItem('cl_notif_week_notified') !== a.weekKey && (a.thisWeek.length || a.overdue.length)) {
+        localStorage.setItem('cl_notif_week_notified', a.weekKey);
+        const msg = `Inicio de semana: ${a.thisWeek.length} tarea(s) vencen esta semana` + (a.overdue.length ? ` y ${a.overdue.length} vencida(s)` : '');
+        toast('📅 ' + msg);
+        fireBrowserPeriodNotification('Castillo Legal OS · Inicio de Semana', msg);
+        if (prefs.notifWebhook) sendDeadlineSummaryEmail('week', true);
+      }
+      if (prefs.notifMonthly !== false && localStorage.getItem('cl_notif_month_notified') !== a.monthKey && a.thisMonth.length) {
+        localStorage.setItem('cl_notif_month_notified', a.monthKey);
+        const msg = `Inicio de mes (${a.monthLabel}): ${a.thisMonth.length} tarea(s) vencen este mes`;
+        toast('🗓️ ' + msg);
+        fireBrowserPeriodNotification('Castillo Legal OS · Inicio de Mes', msg);
+        if (prefs.notifWebhook) sendDeadlineSummaryEmail('month', true);
+      }
+    }
+    function buildDeadlineEmailContent(scope = 'all') {
+      const a = getDeadlineAlerts();
+      const to = (getFirmPrefs().notifEmail || S.user?.email || '').trim();
+      const fmtList = (arr) => arr.length ? arr.map(t => {
+        const m = S.matters.find(x => x.id === t.matter_id);
+        return `- [${getTaskDue(t)}] ${getTaskTitle(t)} | Exp: ${m ? getMatterCode(m) : 'General'} | Espera: ${getTaskWaits()[t.id] || 'Normal'} | Prioridad: ${t.priority || 'Media'}`;
+      }).join('\n') : 'Sin tareas pendientes.';
+      let subject = `Castillo Legal OS · Resumen de Vencimientos (${a.today})`;
+      let sections = [];
+      if (a.overdue.length) sections.push(`⚠️ TAREAS VENCIDAS (${a.overdue.length}):\n${fmtList(a.overdue)}`);
+      if (scope === 'week' || scope === 'all') {
+        if (scope === 'week') subject = `Castillo Legal OS · Tareas que vencen esta semana (${a.startISO} al ${a.endISO})`;
+        sections.push(`📅 VENCEN ESTA SEMANA (${a.startISO} al ${a.endISO}) [${a.thisWeek.length}]:\n${fmtList(a.thisWeek)}`);
+      }
+      if (scope === 'month' || scope === 'all') {
+        if (scope === 'month') subject = `Castillo Legal OS · Tareas que vencen en ${a.monthLabel}`;
+        sections.push(`🗓️ VENCEN ESTE MES (${a.monthLabel}) [${a.thisMonth.length}]:\n${fmtList(a.thisMonth)}`);
+      }
+      const body = `Hola,\n\nEste es el resumen de tareas con fecha límite en Castillo Legal OS:\n\n${sections.join('\n\n')}\n\n— Castillo Legal OS`;
+      return { to, subject, body, alerts: a };
+    }
+    async function sendDeadlineSummaryEmail(scope = 'all', isAuto = false) {
+      const prefs = getFirmPrefs();
+      const { to, subject, body, alerts } = buildDeadlineEmailContent(scope);
+      if (prefs.notifWebhook) {
+        try {
+          const resp = await fetch(prefs.notifWebhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to, subject, text: body, scope,
+              weekRange: `${alerts.startISO} / ${alerts.endISO}`,
+              monthLabel: alerts.monthLabel,
+              overdueCount: alerts.overdue.length,
+              weekCount: alerts.thisWeek.length,
+              monthCount: alerts.thisMonth.length,
+              weekTasks: alerts.thisWeek.map(t => ({ title: getTaskTitle(t), due: getTaskDue(t), wait: getTaskWaits()[t.id] || 'Normal' })),
+              monthTasks: alerts.thisMonth.map(t => ({ title: getTaskTitle(t), due: getTaskDue(t), wait: getTaskWaits()[t.id] || 'Normal' }))
+            })
+          });
+          if (resp.ok) { if (!isAuto) toast('Resumen enviado al correo vía Webhook'); return; }
+        } catch (err) { console.warn('Webhook error:', err); }
+      }
+      if (isAuto) return;
+      if (!to) { toast('Configura un correo destino en Configuración'); return; }
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      toast('Abriendo borrador de correo con el resumen...');
+    }
     function buildTaskPayload(title, matterId, dueVal, prio, status) {
       const isDone = String(status || '').toLowerCase() === 'completada';
       return {
@@ -2367,7 +2736,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
             <td style="${done?'text-decoration:line-through;opacity:0.6;':''}"><strong>${esc(getTaskTitle(t))}</strong></td>
             <td>${m ? `<a href="javascript:void(0)" onclick="openMatterDetail('${m.id}')" style="color:var(--clio-blue);font-weight:600;">${esc(getMatterCode(m))}</a>` : 'General'}</td>
             <td>${esc(due || '—')}</td>
-            <td><select style="padding:3px;font-size:12px;" onchange="setTaskWait('${t.id}',this.value)">${['Normal','Esperando Secretaría','Esperando Alguacil','Esperando Cliente','Esperando Perito'].map(o=>`<option ${o===w?'selected':''}>${o}</option>`).join('')}</select></td>
+            <td><select style="padding:3px;font-size:12px;max-width:165px;" onchange="onTableWaitChange('${t.id}',this)">${getWaitStatuses().map(o=>`<option value="${esc(o)}" ${o===w?'selected':''}>${esc(o)}</option>`).join('')}<option value="__NEW__">+ Nuevo estado...</option></select></td>
             <td><span class="badge b-amber">${esc(t.priority||'Media')}</span></td>
             <td class="actions-row"><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteTask('${t.id}')">×</button></td></tr>`;
         }).join('') || `<tr><td colspan="7" style="color:var(--clio-muted);">${emptyMsg}</td></tr>`}</tbody></table>`;
@@ -2384,7 +2753,10 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       $('tMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${String(m.id)===String(t?.matter_id||matterId||'')?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
       $('tDue').value = (t && getTaskDue(t)) || preDate || todayISO();
       $('tPrio').value = t?.priority || 'Media';
-      $('tWait').value = (t && getTaskWaits()[t.id]) || 'Normal';
+      const currentWait = (t && getTaskWaits()[t.id]) || 'Normal';
+      populateTaskWaitSelect(currentWait);
+      $('tWait').dataset.prev = currentWait;
+      toggleNewWaitInput(false);
       openModal('modalTask');
     }
     async function saveTask() {
@@ -2749,6 +3121,37 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
           </div>
         </div>
 
+        <div class="form-grid">
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:10px;">⏳ Estados de Espera Personalizados</h3>
+            <p style="font-size:12px;color:var(--clio-muted);margin-bottom:10px;">Agrega estados adicionales para usarlos al crear tareas o directamente desde la tabla.</p>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input type="text" id="setNewWait" placeholder="Ej: Esperando Tribunal, En Revisión..." style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();addWaitFromSettings();}" />
+              <button class="btn btn-primary btn-sm" onclick="addWaitFromSettings()">+ Agregar</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${getWaitStatuses().map(w => {
+                const isDef = DEFAULT_WAIT_STATUSES.includes(w);
+                return `<span class="badge ${isDef?'b-gray':'b-blue'}" style="display:inline-flex;align-items:center;gap:5px;">${esc(w)}${!isDef?` <a href="javascript:void(0)" onclick="removeCustomWaitStatus('${esc(w)}')" style="color:inherit;text-decoration:none;font-weight:700;" title="Eliminar">×</a>`:''}</span>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:10px;">📧 Notificaciones de Vencimiento (App y Correo)</h3>
+            <div class="fg"><label>Correo destino para resúmenes</label><input type="email" id="setNotifEmail" value="${esc(prefs.notifEmail || S.user?.email || '')}" placeholder="correo@castillolaw.do" /></div>
+            <div class="fg" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;margin:0;"><input type="checkbox" id="setNotifWeekly" ${prefs.notifWeekly!==false?'checked':''} style="width:auto;" /> Alertar tareas que vencen esta semana (a principio de semana)</label>
+              <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;margin:0;"><input type="checkbox" id="setNotifMonthly" ${prefs.notifMonthly!==false?'checked':''} style="width:auto;" /> Alertar tareas que vencen este mes (a principio de mes)</label>
+            </div>
+            <div class="fg"><label>Webhook de correo automático (opcional: Make / Zapier / Apps Script)</label><input type="url" id="setNotifWebhook" value="${esc(prefs.notifWebhook || '')}" placeholder="https://hook.make.com/... (opcional)" /></div>
+            <div class="actions-row">
+              <button class="btn btn-primary btn-sm" onclick="saveFirmSettings()">Guardar Notificaciones</button>
+              <button class="btn btn-outline btn-sm" onclick="sendDeadlineSummaryEmail('all', false)">📧 Enviar Resumen Ahora</button>
+              <button class="btn btn-outline btn-sm" onclick="requestBrowserNotifPermission()">🔔 Activar Alertas</button>
+            </div>
+          </div>
+        </div>
+
         <div class="card table-wrap">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -2865,14 +3268,29 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       el.innerHTML = res.join(' ');
     }
 
+    function addWaitFromSettings() {
+      const val = addCustomWaitStatus($('setNewWait').value);
+      if (!val) { toast('Escribe un nombre para el estado de espera'); return; }
+      renderSettings();
+    }
     async function saveFirmSettings() {
+      const prev = getFirmPrefs();
       const prefs = {
-        firmName: $('setFirmName').value.trim(), firmRnc: $('setFirmRnc').value.trim(),
-        casePrefix: ($('setPrefix').value.trim() || 'CLF').toUpperCase(), defaultRate: Number($('setRate').value || 5000)
+        ...prev,
+        firmName: $('setFirmName')?.value.trim() || prev.firmName || 'Castillo Law Firm',
+        firmRnc: $('setFirmRnc')?.value.trim() ?? prev.firmRnc ?? '',
+        casePrefix: (($('setPrefix')?.value.trim() || prev.casePrefix || 'CLF')).toUpperCase(),
+        defaultRate: Number($('setRate')?.value || prev.defaultRate || 5000),
+        notifEmail: $('setNotifEmail')?.value.trim() ?? prev.notifEmail ?? '',
+        notifWeekly: $('setNotifWeekly') ? $('setNotifWeekly').checked : (prev.notifWeekly !== false),
+        notifMonthly: $('setNotifMonthly') ? $('setNotifMonthly').checked : (prev.notifMonthly !== false),
+        notifWebhook: $('setNotifWebhook')?.value.trim() ?? prev.notifWebhook ?? ''
       };
       localStorage.setItem('cl_firm_settings', JSON.stringify(prefs));
       if (S.profile?.firm_id) await sb.from('firms').update({ name: prefs.firmName }).eq('id', S.profile.firm_id);
-      $('sbFirmName').textContent = prefs.firmName; toast('Configuración guardada');
+      $('sbFirmName').textContent = prefs.firmName;
+      renderDashboardNotifBanners();
+      toast('Configuración guardada');
     }
     async function changeTeamRole(pid, role) {
       await smartMutate('profiles', 'update', { role }, 'id', pid);
