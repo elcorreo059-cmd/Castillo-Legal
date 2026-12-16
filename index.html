@@ -232,6 +232,10 @@
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 12.5px;
     }
     .notif-item:hover { background: #f1f5f9; }
+    .notif-item.unread { background: #f0f7ff; }
+    .notif-item.unread:hover { background: #e0effe; }
+    .notif-item.read { opacity: 0.72; }
+    .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--clio-blue); flex-shrink: 0; margin-top: 5px; }
     .notif-foot {
       padding: 10px 12px; background: #f8fafc; border-top: 1px solid var(--clio-border);
       display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between;
@@ -242,6 +246,15 @@
       background: #fffbeb; color: #78350f; font-size: 13px;
     }
     .dash-notif-banner.month { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
+    .dash-notif-banner.clickable { cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; }
+    .dash-notif-banner.clickable:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .dash-notif-task { cursor: pointer; padding: 3px 6px; border-radius: 5px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.12s; }
+    .dash-notif-task:hover { background: rgba(0,0,0,0.06); text-decoration: underline; }
+    .notif-sec-title.clickable { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .notif-sec-title.clickable:hover { background: #e2e8f0; }
+    @media (max-width: 768px) {
+      .notif-dropdown { position: fixed; top: 60px; left: 10px; right: 10px; width: auto; max-width: none; }
+    }
     .ud-head { padding: 12px 14px; background: #f8fafc; border-bottom: 1px solid var(--clio-border); }
     .ud-head strong { display: block; font-size: 13.5px; color: var(--clio-navy); }
     .ud-head small { color: var(--clio-muted); font-size: 11.5px; }
@@ -520,8 +533,9 @@
             🔔<span class="notif-badge hidden" id="notifBadge">0</span>
           </button>
           <div class="notif-dropdown" id="notifDropdown">
-            <div class="ud-head" style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="ud-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div><strong>🔔 Alertas de Vencimiento</strong><small id="notifSub">Tareas pendientes por semana y mes</small></div>
+              <button class="btn btn-xs btn-outline" onclick="markAllNotifsRead()" title="Marcar todas como leídas" style="white-space:nowrap;">✓ Leídas</button>
             </div>
             <div class="notif-list" id="notifListBody"></div>
             <div class="notif-foot">
@@ -687,6 +701,7 @@
               <button class="btn btn-primary" onclick="openTaskModal()">+ Nueva Tarea</button>
             </div>
           </div>
+          <div id="tasksFilterBar" class="actions-row" style="margin-bottom:12px;"></div>
           <div class="card table-wrap" id="tasksTableWrap"></div>
         </section>
 
@@ -2540,6 +2555,14 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         monthLabel: `${monthsEs[ref.getMonth()]} ${ref.getFullYear()}`
       };
     }
+    let taskFilter = 'all';
+    function openTasksWithFilter(filter = 'all') {
+      taskFilter = filter;
+      globalFilter = '';
+      if ($('globalSearch')) $('globalSearch').value = '';
+      closeNotifDropdown();
+      navTo('tasks');
+    }
     function getDeadlineAlerts() {
       const today = todayISO();
       const wb = getWeekBounds();
@@ -2548,35 +2571,91 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       const overdue = pending.filter(t => getTaskDue(t) < today).sort((a,b) => getTaskDue(a).localeCompare(getTaskDue(b)));
       const thisWeek = pending.filter(t => { const d = getTaskDue(t); return d >= wb.startISO && d <= wb.endISO; }).sort((a,b) => getTaskDue(a).localeCompare(getTaskDue(b)));
       const thisMonth = pending.filter(t => { const d = getTaskDue(t); return d >= mb.startISO && d <= mb.endISO; }).sort((a,b) => getTaskDue(a).localeCompare(getTaskDue(b)));
-      return { overdue, thisWeek, thisMonth, ...wb, ...mb, today };
+      return {
+        overdue, thisWeek, thisMonth,
+        weekStart: wb.startISO, weekEnd: wb.endISO, weekKey: wb.weekKey,
+        monthStart: mb.startISO, monthEnd: mb.endISO, monthKey: mb.monthKey, monthLabel: mb.monthLabel,
+        today
+      };
+    }
+    function getReadNotifs() {
+      try { return JSON.parse(localStorage.getItem('cl_notif_read_v1') || '{}'); } catch { return {}; }
+    }
+    function notifKey(scope, t) {
+      return `${scope}:${t.id}:${getTaskDue(t) || ''}`;
+    }
+    function isNotifRead(key) {
+      return !!getReadNotifs()[key];
+    }
+    function markNotifRead(key) {
+      const map = getReadNotifs();
+      map[key] = true;
+      localStorage.setItem('cl_notif_read_v1', JSON.stringify(map));
+    }
+    function markAllNotifsRead() {
+      const a = getDeadlineAlerts();
+      const map = getReadNotifs();
+      a.overdue.forEach(t => { map[notifKey('overdue', t)] = true; });
+      a.thisWeek.forEach(t => { map[notifKey('week', t)] = true; });
+      a.thisMonth.forEach(t => { map[notifKey('month', t)] = true; });
+      localStorage.setItem('cl_notif_read_v1', JSON.stringify(map));
+      renderNotificationCenter();
+      toast('Notificaciones marcadas como leídas');
+    }
+    function onNotifClick(scope, taskId, key) {
+      markNotifRead(key);
+      renderNotificationCenter();
+      closeNotifDropdown();
+      openTaskModal(taskId);
+    }
+    function onNotifMatterClick(matterId, key) {
+      markNotifRead(key);
+      renderNotificationCenter();
+      closeNotifDropdown();
+      openMatterDetail(matterId);
     }
     function renderNotificationCenter() {
       const badge = $('notifBadge'), body = $('notifListBody'), sub = $('notifSub'), btnBr = $('btnBrowserNotif');
       if (!badge || !body) return;
       const a = getDeadlineAlerts();
-      const count = a.overdue.length + a.thisWeek.length;
-      const badgeCount = count > 0 ? count : a.thisMonth.length;
+      const unreadUrgentIds = new Set();
+      a.overdue.forEach(t => { if (!isNotifRead(notifKey('overdue', t))) unreadUrgentIds.add(String(t.id)); });
+      a.thisWeek.forEach(t => { if (!isNotifRead(notifKey('week', t))) unreadUrgentIds.add(String(t.id)); });
+      const unreadMonthCount = a.thisMonth.filter(t => !isNotifRead(notifKey('month', t))).length;
+      const badgeCount = unreadUrgentIds.size > 0 ? unreadUrgentIds.size : unreadMonthCount;
       badge.textContent = badgeCount;
       badge.classList.toggle('hidden', badgeCount === 0);
-      if (sub) sub.textContent = `Semana (${a.startISO} al ${a.endISO}) · ${a.monthLabel}`;
+      if (sub) sub.textContent = `Semana (${a.weekStart} al ${a.weekEnd}) · ${a.monthLabel}`;
       if (btnBr) {
         if (!('Notification' in window)) btnBr.style.display = 'none';
         else if (Notification.permission === 'granted') btnBr.textContent = '✅ Alertas Activas';
       }
-      const renderRow = (t, tag, tagCls) => {
+      const renderRow = (t, scope, tagCls) => {
         const m = S.matters.find(x => x.id === t.matter_id);
-        return `<div class="notif-item" onclick="closeNotifDropdown();openTaskModal('${t.id}')">
-          <div>
-            <strong>${esc(getTaskTitle(t))}</strong>
-            <div style="font-size:11.5px;color:var(--clio-muted);">${m ? esc(getMatterCode(m)) : 'General'} · Espera: ${esc(getTaskWaits()[t.id] || 'Normal')}</div>
+        const key = notifKey(scope, t);
+        const read = isNotifRead(key);
+        return `<div class="notif-item ${read?'read':'unread'}" onclick="onNotifClick('${scope}','${t.id}','${esc(key)}')">
+          <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1;">
+            <input type="checkbox" onclick="event.stopPropagation()" onchange="markNotifRead('${esc(key)}');toggleTaskDone('${t.id}')" title="Marcar lista" style="margin-top:3px;" />
+            ${!read ? '<span class="notif-dot" title="No leída"></span>' : ''}
+            <div style="min-width:0;">
+              <strong style="display:block;word-break:break-word;">${esc(getTaskTitle(t))}</strong>
+              <div style="font-size:11.5px;color:var(--clio-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${m ? `<a href="javascript:void(0)" onclick="event.stopPropagation();onNotifMatterClick('${m.id}','${esc(key)}')" style="color:var(--clio-blue);font-weight:600;">📁 ${esc(getMatterCode(m))}</a>` : '<span>General</span>'}
+                <span>· ${esc(getTaskWaits()[t.id] || 'Normal')}</span>
+                <span>· ${read ? 'Leída' : 'Nueva'}</span>
+              </div>
+            </div>
           </div>
           <span class="badge ${tagCls}" style="white-space:nowrap;">${esc(getTaskDue(t))}</span>
         </div>`;
       };
       let html = '';
-      if (a.overdue.length) html += `<div class="notif-sec-title" style="color:var(--clio-red);">⚠️ Vencidas (${a.overdue.length})</div>` + a.overdue.map(t => renderRow(t, 'Vencida', 'b-red')).join('');
-      html += `<div class="notif-sec-title">📅 Vencen esta semana (${a.thisWeek.length})</div>` + (a.thisWeek.length ? a.thisWeek.map(t => renderRow(t, 'Semana', 'b-amber')).join('') : '<div style="padding:10px 14px;font-size:12px;color:var(--clio-muted);">Sin tareas pendientes esta semana.</div>');
-      html += `<div class="notif-sec-title">🗓️ Vencen en ${esc(a.monthLabel)} (${a.thisMonth.length})</div>` + (a.thisMonth.length ? a.thisMonth.map(t => renderRow(t, 'Mes', 'b-blue')).join('') : '<div style="padding:10px 14px;font-size:12px;color:var(--clio-muted);">Sin tareas pendientes este mes.</div>');
+      if (a.overdue.length) {
+        html += `<div class="notif-sec-title clickable" style="color:var(--clio-red);" onclick="openTasksWithFilter('overdue')"><span>⚠️ Vencidas (${a.overdue.length})</span><span>Ver todas →</span></div>` + a.overdue.map(t => renderRow(t, 'overdue', 'b-red')).join('');
+      }
+      html += `<div class="notif-sec-title clickable" onclick="openTasksWithFilter('week')"><span>📅 Vencen esta semana (${a.thisWeek.length})</span><span>Ver todas →</span></div>` + (a.thisWeek.length ? a.thisWeek.map(t => renderRow(t, 'week', 'b-amber')).join('') : '<div style="padding:10px 14px;font-size:12px;color:var(--clio-muted);">Sin tareas pendientes esta semana.</div>');
+      html += `<div class="notif-sec-title clickable" onclick="openTasksWithFilter('month')"><span>🗓️ Vencen en ${esc(a.monthLabel)} (${a.thisMonth.length})</span><span>Ver todas →</span></div>` + (a.thisMonth.length ? a.thisMonth.map(t => renderRow(t, 'month', 'b-blue')).join('') : '<div style="padding:10px 14px;font-size:12px;color:var(--clio-muted);">Sin tareas pendientes este mes.</div>');
       body.innerHTML = html;
     }
     function renderDashboardNotifBanners() {
@@ -2588,30 +2667,45 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       const monthSeen = localStorage.getItem('cl_notif_month_seen') === a.monthKey;
       let out = '';
       if (prefs.notifWeekly !== false && !weekSeen && (a.thisWeek.length || a.overdue.length)) {
-        const listPreview = [...a.overdue, ...a.thisWeek].slice(0, 4).map(t => `<li><strong>${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t))})</li>`).join('');
-        out += `<div class="dash-notif-banner">
+        const seenIds = new Set();
+        const combined = [...a.overdue, ...a.thisWeek].filter(t => {
+          const k = String(t.id);
+          if (seenIds.has(k)) return false;
+          seenIds.add(k); return true;
+        });
+        const listPreview = combined.slice(0, 5).map(t => {
+          const m = S.matters.find(x => x.id === t.matter_id);
+          const isOver = getTaskDue(t) < a.today;
+          return `<li><span class="dash-notif-task" onclick="event.stopPropagation();openTaskModal('${t.id}')"><strong>${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t))})${m ? ` · <span style="opacity:0.8;">${esc(getMatterCode(m))}</span>` : ''}${isOver ? ' <span class="badge b-red">Vencida</span>' : ''}</span></li>`;
+        }).join('');
+        out += `<div class="dash-notif-banner clickable" onclick="openTasksWithFilter('week')">
           <div>
-            <strong>📅 Resumen de Inicio de Semana (${a.startISO} al ${a.endISO}):</strong>
-            ${a.overdue.length ? `<span class="badge b-red" style="margin-left:4px;">${a.overdue.length} vencida(s)</span>` : ''}
-            <span class="badge b-amber" style="margin-left:4px;">${a.thisWeek.length} vence(n) esta semana</span>
-            <ul style="margin:6px 0 0 18px;font-size:12.5px;">${listPreview}</ul>
+            <strong>📅 Resumen de Inicio de Semana (${a.weekStart} al ${a.weekEnd}):</strong>
+            ${a.overdue.length ? `<span class="badge b-red" style="margin-left:4px;cursor:pointer;" onclick="event.stopPropagation();openTasksWithFilter('overdue')">${a.overdue.length} vencida(s)</span>` : ''}
+            <span class="badge b-amber" style="margin-left:4px;cursor:pointer;" onclick="event.stopPropagation();openTasksWithFilter('week')">${a.thisWeek.length} vence(n) esta semana</span>
+            <ul style="margin:6px 0 0 18px;font-size:12.5px;list-style:disc;">${listPreview}</ul>
           </div>
-          <div class="actions-row">
-            <button class="btn btn-xs btn-primary" onclick="sendDeadlineSummaryEmail('week', false)">📧 Enviar Correo</button>
+          <div class="actions-row" onclick="event.stopPropagation()">
+            <button class="btn btn-xs btn-primary" onclick="openTasksWithFilter('week')">Ver Tareas →</button>
+            <button class="btn btn-xs btn-outline" onclick="sendDeadlineSummaryEmail('week', false)">📧 Correo</button>
             <button class="btn btn-xs btn-outline" onclick="dismissPeriodNotif('week')">Entendido</button>
           </div>
         </div>`;
       }
       if (prefs.notifMonthly !== false && !monthSeen && a.thisMonth.length) {
-        const listPreview = a.thisMonth.slice(0, 4).map(t => `<li><strong>${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t))})</li>`).join('');
-        out += `<div class="dash-notif-banner month">
+        const listPreview = a.thisMonth.slice(0, 5).map(t => {
+          const m = S.matters.find(x => x.id === t.matter_id);
+          return `<li><span class="dash-notif-task" onclick="event.stopPropagation();openTaskModal('${t.id}')"><strong>${esc(getTaskTitle(t))}</strong> (${esc(getTaskDue(t))})${m ? ` · <span style="opacity:0.8;">${esc(getMatterCode(m))}</span>` : ''}</span></li>`;
+        }).join('');
+        out += `<div class="dash-notif-banner month clickable" onclick="openTasksWithFilter('month')">
           <div>
             <strong>🗓️ Resumen de Inicio de Mes (${esc(a.monthLabel)}):</strong>
-            <span class="badge b-blue" style="margin-left:4px;">${a.thisMonth.length} tarea(s) vencen este mes</span>
-            <ul style="margin:6px 0 0 18px;font-size:12.5px;">${listPreview}</ul>
+            <span class="badge b-blue" style="margin-left:4px;cursor:pointer;" onclick="event.stopPropagation();openTasksWithFilter('month')">${a.thisMonth.length} tarea(s) vencen este mes</span>
+            <ul style="margin:6px 0 0 18px;font-size:12.5px;list-style:disc;">${listPreview}</ul>
           </div>
-          <div class="actions-row">
-            <button class="btn btn-xs btn-primary" onclick="sendDeadlineSummaryEmail('month', false)">📧 Enviar Correo</button>
+          <div class="actions-row" onclick="event.stopPropagation()">
+            <button class="btn btn-xs btn-primary" onclick="openTasksWithFilter('month')">Ver Tareas →</button>
+            <button class="btn btn-xs btn-outline" onclick="sendDeadlineSummaryEmail('month', false)">📧 Correo</button>
             <button class="btn btn-xs btn-outline" onclick="dismissPeriodNotif('month')">Entendido</button>
           </div>
         </div>`;
@@ -2670,8 +2764,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       let sections = [];
       if (a.overdue.length) sections.push(`⚠️ TAREAS VENCIDAS (${a.overdue.length}):\n${fmtList(a.overdue)}`);
       if (scope === 'week' || scope === 'all') {
-        if (scope === 'week') subject = `Castillo Legal OS · Tareas que vencen esta semana (${a.startISO} al ${a.endISO})`;
-        sections.push(`📅 VENCEN ESTA SEMANA (${a.startISO} al ${a.endISO}) [${a.thisWeek.length}]:\n${fmtList(a.thisWeek)}`);
+        if (scope === 'week') subject = `Castillo Legal OS · Tareas que vencen esta semana (${a.weekStart} al ${a.weekEnd})`;
+        sections.push(`📅 VENCEN ESTA SEMANA (${a.weekStart} al ${a.weekEnd}) [${a.thisWeek.length}]:\n${fmtList(a.thisWeek)}`);
       }
       if (scope === 'month' || scope === 'all') {
         if (scope === 'month') subject = `Castillo Legal OS · Tareas que vencen en ${a.monthLabel}`;
@@ -2690,7 +2784,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               to, subject, text: body, scope,
-              weekRange: `${alerts.startISO} / ${alerts.endISO}`,
+              weekRange: `${alerts.weekStart} / ${alerts.weekEnd}`,
               monthLabel: alerts.monthLabel,
               overdueCount: alerts.overdue.length,
               weekCount: alerts.thisWeek.length,
@@ -2741,9 +2835,27 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
             <td class="actions-row"><button class="btn btn-xs btn-outline" onclick="openTaskModal('${t.id}')">Editar</button><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteTask('${t.id}')">×</button></td></tr>`;
         }).join('') || `<tr><td colspan="7" style="color:var(--clio-muted);">${emptyMsg}</td></tr>`}</tbody></table>`;
     }
+    function setTaskFilter(f) { taskFilter = f; renderTasks(); }
     function renderTasks() {
-      const list = S.tasks.filter(t => !globalFilter || (getTaskTitle(t) + ' ' + getTaskDue(t)).toLowerCase().includes(globalFilter));
-      $('tasksTableWrap').innerHTML = buildTasksTableHTML(list, 'Sin tareas registradas.');
+      const a = getDeadlineAlerts();
+      const bar = $('tasksFilterBar');
+      if (bar) {
+        const pills = [
+          ['all', `Todas (${S.tasks.length})`],
+          ['pending', `Pendientes (${S.tasks.filter(t => !isTaskDone(t)).length})`],
+          ['overdue', `⚠️ Vencidas (${a.overdue.length})`],
+          ['week', `📅 Esta semana (${a.thisWeek.length})`],
+          ['month', `🗓️ Este mes (${a.thisMonth.length})`]
+        ];
+        bar.innerHTML = pills.map(([k, lbl]) => `<button class="btn btn-sm ${taskFilter===k?'btn-primary':'btn-outline'}" onclick="setTaskFilter('${k}')">${lbl}</button>`).join('');
+      }
+      let base = S.tasks;
+      if (taskFilter === 'pending') base = S.tasks.filter(t => !isTaskDone(t));
+      else if (taskFilter === 'overdue') base = a.overdue;
+      else if (taskFilter === 'week') base = a.thisWeek;
+      else if (taskFilter === 'month') base = a.thisMonth;
+      const list = base.filter(t => !globalFilter || (getTaskTitle(t) + ' ' + getTaskDue(t)).toLowerCase().includes(globalFilter));
+      $('tasksTableWrap').innerHTML = buildTasksTableHTML(list, 'Sin tareas en este filtro.');
     }
     function openTaskModal(id=null, matterId=null, preDate=null) {
       const t = id ? S.tasks.find(x => String(x.id) === String(id)) : null;
@@ -2792,6 +2904,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       t.completed = nextDone;
       setLocalMap('cl_task_meta_v1', t.id, { completed: nextDone, status: nextStatus, forceLocal: false });
       updateCounts();
+      renderNotificationCenter();
       renderCurrentView();
       let res = await smartMutate('tasks', 'update', {
         status: nextStatus,
