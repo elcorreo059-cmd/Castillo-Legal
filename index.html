@@ -34,7 +34,7 @@
       document.getElementById("appManifest").href = URL.createObjectURL(blob);
     })();
   </script>
-  <title>Castillo Legal OS - Cloud (V0.9.7.2)</title>
+  <title>Castillo Legal OS - Cloud (V1.0.0)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -477,7 +477,7 @@
         <div class="sb-brand-icon">CL</div>
         <div>
           <div class="sb-brand-text" id="sbFirmName">Castillo Law Firm</div>
-          <div class="sb-brand-sub" id="sbVersionRole">Rol: admin · V0.9.7.2</div>
+          <div class="sb-brand-sub" id="sbVersionRole">Rol: — · V1.0.0</div>
         </div>
       </div>
       <nav class="sb-nav">
@@ -1169,7 +1169,23 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
   </div>
 
   <script>
-    const APP_VERSION = 'V0.9.7.2';
+    const APP_VERSION = 'V1.0.0';
+    const TZ = 'America/Santo_Domingo';
+    function toISODate(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    async function mutate(table, op, payload, id = null) {
+      let q = sb.from(table);
+      if (op === 'insert') q = q.insert(payload);
+      else if (op === 'update') q = q.update(payload).eq('id', id);
+      else if (op === 'upsert') q = q.upsert(payload);
+      const res = await q.select().single();
+      if (res.error) {
+        console.error(table, op, res.error);
+        toast('No se guardó (' + table + '): ' + res.error.message);
+      }
+      return res;
+    }
     const SB_URL = 'https://uhkdodatbenihlmjhvzq.supabase.co';
     const SB_KEY = 'sb_publishable_aFiePMc0yzafuO1PiZw6iw_jyiYPWA_';
     const sb = window.supabase.createClient(SB_URL, SB_KEY);
@@ -1447,9 +1463,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       try { return JSON.parse(localStorage.getItem('cl_disabled_users') || '[]'); } catch { return []; }
     }
     function can(perm) {
-      const role = (S.profile?.role || 'admin').toLowerCase();
-      const perms = getRolePermissions();
-      return Boolean((perms[role] || DEFAULT_PERMS.admin)[perm]);
+      if (S.perms && typeof S.perms === 'object') return S.perms[perm] === true;
+      return false;
     }
     function getFirmPrefs() {
       try { return JSON.parse(localStorage.getItem('cl_firm_settings') || '{}'); } catch { return {}; }
@@ -1468,10 +1483,10 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       const local = c?.id ? (getLocalMap('cl_contact_meta_v1')[c.id] || {}) : {};
       return {
         full_name: c?.full_name || c?.name || local.full_name || '',
-        doc_id: c?.doc_id || c?.document_id || local.doc_id || '',
+        doc_id: c?.id_num || c?.doc_id || c?.document_id || local.doc_id || '',
         phone: c?.phone || local.phone || '',
         email: c?.email || local.email || '',
-        type: c?.type || local.type || 'Cliente',
+        type: c?.role || c?.type || local.type || 'Cliente',
         address: c?.address || local.address || '',
         notes: c?.notes || local.notes || ''
       };
@@ -1503,25 +1518,12 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     function getMatterStage(m) { return normalizeStage(m?.status || m?.stage); }
     function getTaskTitle(t) { return t?.title || t?.description || 'Sin descripción'; }
     function getTaskDue(t) {
-      const localDue = t?.id ? (getLocalMap('cl_task_meta_v1')[t.id]?.due_date || '') : '';
-      const raw = t?.due_date || t?.deadline || t?.due_at || t?.due || t?.fecha_limite || t?.limit_date || localDue || '';
+      const raw = t?.due || t?.due_date || t?.deadline || '';
       return raw ? String(raw).slice(0, 10) : '';
     }
     function isTaskDone(t) {
       if (!t) return false;
-      const localMeta = t.id ? (getLocalMap('cl_task_meta_v1')[t.id] || {}) : {};
-      if (localMeta.forceLocal && typeof localMeta.completed === 'boolean') return localMeta.completed;
-      const st = String(t.status ?? '').toLowerCase().trim();
-      if (st === 'completada' || st === 'completed' || st === 'done' || st === 'listo') return true;
-      if (st === 'pendiente' || st === 'pending' || st === 'open' || st === 'todo') {
-        if (t.completed === true || t.is_completed === true || t.done === true) return true;
-        return false;
-      }
-      if (typeof t.completed === 'boolean') return t.completed;
-      if (typeof t.is_completed === 'boolean') return t.is_completed;
-      if (typeof t.done === 'boolean') return t.done;
-      if (typeof localMeta.completed === 'boolean') return localMeta.completed;
-      return false;
+      return t.done === true;
     }
     function getLeadName(l) { return l?.full_name || l?.name || 'Sin nombre'; }
     function getLeadArea(l) { return l?.practice_area || l?.practice || '—'; }
@@ -1591,7 +1593,9 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     async function doLogout() {
       isLoggingOut = true;
       try { await sb.auth.signOut(); } catch {}
-      wipeAuthTokens(); S.user = null; S.profile = null;
+      Object.keys(localStorage).forEach(k => { if (k.startsWith('sb-') || k.startsWith('cl_')) localStorage.removeItem(k); });
+      sessionStorage.clear();
+      S.user = null; S.profile = null; S.perms = {};
       $('appShell').classList.remove('on'); $('quickFab').classList.add('hidden'); $('authScreen').classList.add('on');
       setTimeout(() => { isLoggingOut = false; }, 300);
     }
@@ -1620,55 +1624,78 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       if (isLoadingData || !S.user) return;
       isLoadingData = true;
       try {
-        const { data: prof } = await sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle();
-        S.profile = prof || { id: S.user.id, full_name: S.user.user_metadata?.full_name || S.user.email, role: S.user.user_metadata?.role || 'admin', firm_id: null };
-        if (getDisabledUsers().includes(S.user.id)) {
-          alert('Tu acceso ha sido suspendido por un administrador.');
+        const { data: prof, error: profErr } = await sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle();
+        if (profErr || !prof || prof.active === false || !prof.firm_id) {
+          alert('Tu cuenta no está habilitada. Contacta al administrador.');
           await doLogout();
           return;
         }
+        S.profile = { ...prof, full_name: prof.name || prof.full_name || prof.email };
         const fid = S.profile.firm_id;
-        const safeFetch = async (tbl, orderCol = 'created_at', asc = false, lim = null) => {
-          let req = fid ? sb.from(tbl).select('*').eq('firm_id', fid) : sb.from(tbl).select('*');
+
+        const softTables = ['matters','contacts','tasks','leads','documents'];
+        const safeFetch = async (tbl, orderCol = 'created_at', asc = false) => {
+          let req = sb.from(tbl).select('*');
+          if (softTables.includes(tbl)) req = req.is('deleted_at', null);
           if (orderCol) req = req.order(orderCol, { ascending: asc });
-          if (lim) req = req.limit(lim);
-          let res = await req;
-          if (res.error) {
-            let fb = sb.from(tbl).select('*');
-            if (lim) fb = fb.limit(lim);
-            res = await fb;
-          }
+          const res = await req;
+          if (res.error) throw new Error(tbl + ': ' + res.error.message);
           return res;
         };
-        const [firmsR, mattersR, contactsR, tasksR, eventsR, leadsR, docsR, invR, commR, profsR, timeR, expR, fundR, authRpcR] = await Promise.all([
-          fid ? sb.from('firms').select('*').eq('id', fid).maybeSingle() : Promise.resolve({ data: null }),
+
+        const { data: rp, error: rpErr } = await sb.from('role_permissions').select('perm, allowed').eq('role', prof.role);
+        if (rpErr) console.error('role_permissions error:', rpErr);
+        if (rp && rp.length) {
+          S.perms = Object.fromEntries(rp.map(r => [r.perm, r.allowed]));
+        } else {
+          S.perms = {};
+          console.warn('Sin filas en role_permissions para el rol:', prof.role);
+        }
+
+        const finOk = can('seeFinancials');
+        const [firmsR, mattersR, contactsR, tasksR, eventsR, leadsR, docsR, commR, profsR, waitsR, holR, rulesR, dlR, timeR, expR, fundR, invR, balR, payR] = await Promise.all([
+          sb.from('firms').select('*').eq('id', fid).maybeSingle(),
           safeFetch('matters', 'created_at', false),
           safeFetch('contacts', 'created_at', false),
-          safeFetch('tasks', 'due_date', true),
-          safeFetch('events', 'start_time', true),
+          safeFetch('tasks', 'due', true),
+          safeFetch('events', 'date', true),
           safeFetch('leads', 'created_at', false),
           safeFetch('documents', 'created_at', false),
-          safeFetch('invoices', 'created_at', false),
-          safeFetch('communications', 'created_at', false, 100),
+          safeFetch('communications', 'created_at', false),
           sb.from('profiles').select('*'),
-          safeFetch('time_entries', 'created_at', false, 80),
-          safeFetch('expenses', 'created_at', false, 80),
-          safeFetch('funds', 'created_at', false, 80),
-          sb.rpc('get_team_users').then(r => r).catch(() => ({ data: null, error: true }))
+          sb.from('wait_statuses').select('name').order('name'),
+          sb.from('holidays').select('*').order('day'),
+          sb.from('deadline_rules').select('*').order('name'),
+          sb.from('deadlines').select('*').order('due_date'),
+          safeFetch('time_entries', 'created_at', false),
+          finOk ? safeFetch('expenses', 'created_at', false) : Promise.resolve({ data: [] }),
+          finOk ? safeFetch('funds', 'created_at', false) : Promise.resolve({ data: [] }),
+          finOk ? safeFetch('invoices', 'created_at', false) : Promise.resolve({ data: [] }),
+          finOk ? sb.from('matter_balance').select('*') : Promise.resolve({ data: [] }),
+          finOk ? sb.from('payments').select('*').order('paid_on', { ascending: false }) : Promise.resolve({ data: [] })
         ]);
 
-        S.firm = firmsR.data || { name: 'Castillo Law Firm' };
+        S.firm = firmsR.data || { name: 'Castillo Law Firm', case_prefix: 'CLF' };
         S.matters = mattersR.data || [];
         S.contacts = (contactsR.data || []).sort((a, b) => getContactName(a).localeCompare(getContactName(b)));
         S.tasks = (tasksR.data || []).sort((a, b) => (getTaskDue(a) || '9999-12-31').localeCompare(getTaskDue(b) || '9999-12-31'));
         S.events = eventsR.data || [];
-        S.leads = leadsR.data || []; S.documents = docsR.data || [];
-        S.invoices = invR.data || []; S.communications = commR.data || [];
-        S.profiles = profsR.data || []; S.time_entries = timeR.data || [];
-        S.expenses = expR.data || []; S.funds = fundR.data || [];
-        S.authRpcConnected = !authRpcR?.error && Array.isArray(authRpcR?.data);
-        S.authUsers = S.authRpcConnected ? authRpcR.data : [];
-
+        S.leads = leadsR.data || [];
+        S.documents = docsR.data || [];
+        S.communications = commR.data || [];
+        S.profiles = (profsR.data || []).map(p => ({ ...p, full_name: p.name || p.full_name || p.email }));
+        S.waitStatuses = (waitsR.data || []).map(x => x.name);
+        S.holidays = new Set((holR.data || []).map(x => x.day));
+        S.rules = rulesR.data || [];
+        S.deadlines = dlR.data || [];
+        S.time_entries = timeR.data || [];
+        S.expenses = expR.data || [];
+        S.funds = fundR.data || [];
+        S.invoices = invR.data || [];
+        S.balances = balR.data || [];
+        S.payments = payR.data || [];
+        S.authRpcConnected = true;
+        S.authUsers = S.profiles;
         inferColsFromLoaded('matters', S.matters);
         inferColsFromLoaded('contacts', S.contacts);
         inferColsFromLoaded('profiles', S.profiles);
@@ -1692,6 +1719,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         $('sbConnPill').classList.remove('off'); $('sbConnPill').innerHTML = '<span class="conn-dot"></span> Conectado';
 
         $('navBilling').classList.toggle('hidden', !can('seeFinancials'));
+        if ($('navSettings')) $('navSettings').classList.remove('hidden');
         if ($('btnImportExcel')) $('btnImportExcel').classList.toggle('hidden', !can('importExport'));
         if ($('btnExportExcel')) $('btnExportExcel').classList.toggle('hidden', !can('importExport'));
 
@@ -2444,39 +2472,44 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
 
     // TASKS, SOP & DEADLINES
     const DEFAULT_WAIT_STATUSES = ['Normal', 'Esperando Secretaría', 'Esperando Alguacil', 'Esperando Cliente', 'Esperando Perito'];
-    function getTaskWaits() { try { return JSON.parse(localStorage.getItem('cl_task_waits') || '{}'); } catch { return {}; } }
-    function setTaskWait(id, val) { const w = getTaskWaits(); w[id] = val; localStorage.setItem('cl_task_waits', JSON.stringify(w)); toast('Estado actualizado'); }
+    function getTaskWaits() {
+      const m = {};
+      (S.tasks || []).forEach(t => { m[t.id] = t.wait_status || 'Normal'; });
+      return m;
+    }
+    async function setTaskWait(id, val) {
+      const t = S.tasks.find(x => String(x.id) === String(id));
+      if (!t) return;
+      const r = await mutate('tasks', 'update', { wait_status: val }, t.id);
+      if (r.error) return;
+      t.wait_status = val;
+      toast('Estado actualizado');
+      renderCurrentView();
+    }
     function getWaitStatuses() {
-      let custom = [];
-      try { custom = JSON.parse(localStorage.getItem('cl_custom_wait_statuses') || '[]'); } catch { custom = []; }
-      if (!Array.isArray(custom)) custom = [];
-      const fromTasks = Object.values(getTaskWaits() || {}).filter(Boolean);
       const merged = [];
-      [...DEFAULT_WAIT_STATUSES, ...custom, ...fromTasks].forEach(s => {
+      [...DEFAULT_WAIT_STATUSES, ...(S.waitStatuses || []), ...(S.tasks || []).map(t => t.wait_status).filter(Boolean)].forEach(s => {
         const val = String(s || '').trim();
         if (val && val !== '__NEW__' && !merged.some(x => x.toLowerCase() === val.toLowerCase())) merged.push(val);
       });
       return merged;
     }
-    function addCustomWaitStatus(name) {
+    async function addCustomWaitStatus(name) {
       const clean = String(name || '').trim();
       if (!clean || clean === '__NEW__') return null;
       const existing = getWaitStatuses().find(x => x.toLowerCase() === clean.toLowerCase());
       if (existing) return existing;
-      let custom = [];
-      try { custom = JSON.parse(localStorage.getItem('cl_custom_wait_statuses') || '[]'); } catch { custom = []; }
-      if (!Array.isArray(custom)) custom = [];
-      custom.push(clean);
-      localStorage.setItem('cl_custom_wait_statuses', JSON.stringify(custom));
+      const { error } = await sb.from('wait_statuses').upsert({ firm_id: S.profile.firm_id, name: clean });
+      if (error) { toast('Error al guardar estado: ' + error.message); return null; }
+      S.waitStatuses = [...(S.waitStatuses || []), clean];
       toast(`Estado agregado: "${clean}"`);
       return clean;
     }
-    function removeCustomWaitStatus(name) {
+    async function removeCustomWaitStatus(name) {
       if (DEFAULT_WAIT_STATUSES.includes(name)) return;
-      let custom = [];
-      try { custom = JSON.parse(localStorage.getItem('cl_custom_wait_statuses') || '[]'); } catch { custom = []; }
-      custom = (Array.isArray(custom) ? custom : []).filter(x => x !== name);
-      localStorage.setItem('cl_custom_wait_statuses', JSON.stringify(custom));
+      const { error } = await sb.from('wait_statuses').delete().eq('firm_id', S.profile.firm_id).eq('name', name);
+      if (error) { toast('Error al eliminar estado: ' + error.message); return; }
+      S.waitStatuses = (S.waitStatuses || []).filter(x => x !== name);
       toast(`Estado eliminado: "${name}"`);
       if (currentView === 'settings') renderSettings();
       if ($('modalTask')?.classList.contains('on')) populateTaskWaitSelect($('tWait').value);
@@ -2502,8 +2535,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
         sel.dataset.prev = sel.value;
       }
     }
-    function confirmInlineNewWait() {
-      const val = addCustomWaitStatus($('tWaitNewInput').value);
+    async function confirmInlineNewWait() {
+      const val = await addCustomWaitStatus($('tWaitNewInput').value);
       if (!val) { toast('Escribe un nombre para el estado de espera'); return; }
       populateTaskWaitSelect(val);
       $('tWait').dataset.prev = val;
@@ -2521,11 +2554,11 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       setTaskWait(taskId, sel.value);
     }
     function closeNewWaitModal() { closeModal('modalNewWait'); }
-    function saveNewWaitModal() {
-      const val = addCustomWaitStatus($('nwName').value);
+    async function saveNewWaitModal() {
+      const val = await addCustomWaitStatus($('nwName').value);
       if (!val) { toast('Escribe un nombre para el estado de espera'); return; }
       const taskId = $('nwTaskId').value;
-      if (taskId) setTaskWait(taskId, val);
+      if (taskId) await setTaskWait(taskId, val);
       closeModal('modalNewWait');
       renderCurrentView();
     }
@@ -2872,69 +2905,46 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       openModal('modalTask');
     }
     async function saveTask() {
-      const id = $('tId').value, title = $('tTitle').value.trim(); if (!title) return;
-      const dueVal = $('tDue').value || null;
+      const id = $('tId').value, title = $('tTitle').value.trim();
+      if (!title) { toast('Escribe la descripción de la tarea'); return; }
+      const payload = {
+        firm_id: S.profile.firm_id,
+        description: title,
+        matter_id: $('tMatter').value || null,
+        due: $('tDue').value || null,
+        priority: $('tPrio').value || 'Media',
+        wait_status: $('tWait').value || 'Normal'
+      };
       const existing = id ? S.tasks.find(x => String(x.id) === String(id)) : null;
-      const status = existing ? (existing.status || (isTaskDone(existing) ? 'Completada' : 'Pendiente')) : 'Pendiente';
-      const payload = buildTaskPayload(title, $('tMatter').value, dueVal, $('tPrio').value, status);
-      const res = existing ? await smartMutate('tasks', 'update', payload, 'id', existing.id) : await smartMutate('tasks', 'insert', payload);
-      if (res.error) { toast('Error: ' + res.error.message); return; }
-      const savedId = res.data?.id || existing?.id || id;
-      if (savedId) {
-        setTaskWait(savedId, $('tWait').value);
-        setLocalMap('cl_task_meta_v1', savedId, { due_date: dueVal || '' });
-      }
-      closeModal('modalTask'); toast('Tarea guardada'); await loadAllData();
+      const r = existing
+        ? await mutate('tasks', 'update', payload, existing.id)
+        : await mutate('tasks', 'insert', { ...payload, done: false, assignee_id: S.profile.id });
+      if (r.error) return;
+      closeModal('modalTask');
+      toast('Tarea guardada');
+      await loadAllData();
     }
     async function deleteTask(id) {
       if (!confirm('¿Eliminar esta tarea?')) return;
       const t = S.tasks.find(x => String(x.id) === String(id));
-      const { error } = await sb.from('tasks').delete().eq('id', t ? t.id : id);
+      const { error } = await sb.from('tasks').update({ deleted_at: new Date().toISOString(), deleted_by: S.profile.id }).eq('id', t ? t.id : id);
       if (error) { toast('Error al eliminar: ' + error.message); return; }
       toast('Tarea eliminada'); await loadAllData();
     }
     async function toggleTaskDone(id) {
       const t = S.tasks.find(x => String(x.id) === String(id));
       if (!t) { toast('No se encontró la tarea'); return; }
-      const prevStatus = t.status;
-      const prevCompleted = t.completed;
       const nextDone = !isTaskDone(t);
-      const nextStatus = nextDone ? 'Completada' : 'Pendiente';
-      t.status = nextStatus;
-      t.completed = nextDone;
-      setLocalMap('cl_task_meta_v1', t.id, { completed: nextDone, status: nextStatus, forceLocal: false });
+      const r = await mutate('tasks', 'update', {
+        done: nextDone,
+        completed_at: nextDone ? new Date().toISOString() : null
+      }, t.id);
+      if (r.error) { renderCurrentView(); return; }
+      Object.assign(t, r.data);
       updateCounts();
       renderNotificationCenter();
       renderCurrentView();
-      let res = await smartMutate('tasks', 'update', {
-        status: nextStatus,
-        completed: nextDone,
-        is_completed: nextDone,
-        done: nextDone
-      }, 'id', t.id);
-      if (res.error && /check|constraint|enum|invalid input/i.test(String(res.error.message || ''))) {
-        const altStatus = nextDone ? 'completed' : 'pending';
-        res = await smartMutate('tasks', 'update', {
-          status: altStatus,
-          completed: nextDone,
-          is_completed: nextDone,
-          done: nextDone
-        }, 'id', t.id);
-      }
-      if (res.error) {
-        t.status = prevStatus;
-        t.completed = prevCompleted;
-        setLocalMap('cl_task_meta_v1', t.id, { completed: !nextDone, status: prevStatus || 'Pendiente', forceLocal: false });
-        updateCounts();
-        renderCurrentView();
-        toast('Error al actualizar tarea: ' + res.error.message);
-        return;
-      }
-      if (!res.data) {
-        setLocalMap('cl_task_meta_v1', t.id, { completed: nextDone, status: nextStatus, forceLocal: true });
-      }
       toast(nextDone ? 'Tarea marcada como lista' : 'Tarea marcada como pendiente');
-      await loadAllData();
     }
     function openSopModal(matterId=null) {
       $('sopMatter').innerHTML=S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
@@ -3284,7 +3294,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
                 <td><strong>${esc(p.full_name || p.email)}</strong> ${isMe ? '<span class="badge b-blue">Tú</span>' : ''}</td>
                 <td>${esc(p.email || p.id)}</td>
                 <td><select ${!isMgr?'disabled':''} onchange="changeTeamRole('${p.id}', this.value)" style="padding:4px;">
-                  ${['admin','socio','abogado_senior','asistente','contabilidad'].map(r => `<option value="${r}" ${(p.role||'admin')===r?'selected':''}>${r}</option>`).join('')}
+                  ${['admin','socio','abogado_senior','paralegal','contabilidad'].map(r => `<option value="${r}" ${(p.role||'admin')===r?'selected':''}>${r}</option>`).join('')}
                 </select></td>
                 <td><span class="badge ${isOff?'b-red':'b-green'}">${isOff?'Suspendido':'Activo'}</span></td>
                 <td class="actions-row">
@@ -3381,8 +3391,8 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       el.innerHTML = res.join(' ');
     }
 
-    function addWaitFromSettings() {
-      const val = addCustomWaitStatus($('setNewWait').value);
+    async function addWaitFromSettings() {
+      const val = await addCustomWaitStatus($('setNewWait').value);
       if (!val) { toast('Escribe un nombre para el estado de espera'); return; }
       renderSettings();
     }
