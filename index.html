@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>Castillo Legal OS - Cloud (V1.2.0)</title>
+  <title>Castillo Legal OS - Cloud (V1.2.1)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -426,7 +426,7 @@
         <div class="auth-badge">CL</div>
         <div>
           <h1>Castillo Legal OS</h1>
-          <span>Cloud Jurídico · V1.2.0</span>
+          <span>Cloud Jurídico · V1.2.1</span>
         </div>
       </div>
       <div class="fg">
@@ -454,7 +454,7 @@
         <div class="sb-brand-icon">CL</div>
         <div>
           <div class="sb-brand-text" id="sbFirmName">Castillo Law Firm</div>
-          <div class="sb-brand-sub" id="sbVersionRole">Rol: — · V1.2.0</div>
+          <div class="sb-brand-sub" id="sbVersionRole">Rol: — · V1.2.1</div>
         </div>
       </div>
       <nav class="sb-nav">
@@ -1191,7 +1191,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
   </div>
 
   <script>
-    const APP_VERSION = 'V1.2.0';
+    const APP_VERSION = 'V1.2.1';
     const TZ = 'America/Santo_Domingo';
     function toISODate(d) {
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1241,7 +1241,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       admin: { seeFinancials: true, editMatters: true, deleteRecords: true, importExport: true, manageUsers: true, viewAudit: true },
       socio: { seeFinancials: true, editMatters: true, deleteRecords: true, importExport: true, manageUsers: true, viewAudit: true },
       abogado_senior: { seeFinancials: true, editMatters: true, deleteRecords: false, importExport: true, manageUsers: false, viewAudit: false },
-      asistente: { seeFinancials: false, editMatters: true, deleteRecords: false, importExport: false, manageUsers: false, viewAudit: false },
+      paralegal: { seeFinancials: false, editMatters: true, deleteRecords: false, importExport: false, manageUsers: false, viewAudit: false },
       contabilidad: { seeFinancials: true, editMatters: false, deleteRecords: false, importExport: true, manageUsers: false, viewAudit: false }
     };
 
@@ -1765,13 +1765,14 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
           return res;
         };
 
-        const { data: rp, error: rpErr } = await sb.from('role_permissions').select('perm, allowed').eq('role', prof.role);
+        const { data: rp, error: rpErr } = await sb.from('role_permissions').select('perm, allowed').eq('firm_id', fid).eq('role', prof.role);
         if (rpErr) console.error('role_permissions error:', rpErr);
         if (rp && rp.length) {
           S.perms = Object.fromEntries(rp.map(r => [r.perm, r.allowed]));
         } else {
-          S.perms = {};
-          console.warn('Sin filas en role_permissions para el rol:', prof.role);
+          S.perms = { ...(DEFAULT_PERMS[prof.role] || {}) };
+          console.warn('Sin filas en role_permissions para el rol:', prof.role, '— usando DEFAULT_PERMS local (RLS sigue protegiendo en Supabase).');
+          if (rpErr) toast('Aviso permisos: ' + rpErr.message);
         }
 
         const finOk = can('seeFinancials');
