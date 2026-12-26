@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>Castillo Legal OS - Cloud (V1.1.0)</title>
+  <title>Castillo Legal OS - Cloud (V1.2.0)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -426,7 +426,7 @@
         <div class="auth-badge">CL</div>
         <div>
           <h1>Castillo Legal OS</h1>
-          <span>Cloud Jurídico · V1.1.0</span>
+          <span>Cloud Jurídico · V1.2.0</span>
         </div>
       </div>
       <div class="fg">
@@ -454,7 +454,7 @@
         <div class="sb-brand-icon">CL</div>
         <div>
           <div class="sb-brand-text" id="sbFirmName">Castillo Law Firm</div>
-          <div class="sb-brand-sub" id="sbVersionRole">Rol: — · V1.1.0</div>
+          <div class="sb-brand-sub" id="sbVersionRole">Rol: — · V1.2.0</div>
         </div>
       </div>
       <nav class="sb-nav">
@@ -1008,17 +1008,62 @@
       <div class="modal-body">
         <div class="form-grid">
           <div class="fg"><label>Tipo de Plazo</label><select id="dlPreset" onchange="calcDeadlinePreview()"></select></div>
-          <div class="fg"><label>Fecha base</label><input type="date" id="dlStart" onchange="calcDeadlinePreview()" /></div>
-          <div class="fg"><label>Días</label><input type="number" id="dlDays" value="15" oninput="calcDeadlinePreview()" /></div>
-          <div class="fg"><label>Cómputo</label><select id="dlType" onchange="calcDeadlinePreview()"><option value="cal">Días Calendario</option><option value="biz">Días Hábiles (L-V)</option></select></div>
+          <div class="fg"><label>Fecha base (acto / notificación)</label><input type="date" id="dlStart" onchange="calcDeadlinePreview()" /></div>
+          <div class="fg"><label>Días</label><input type="number" id="dlDays" value="15" min="0" oninput="calcDeadlinePreview()" /></div>
+          <div class="fg"><label>Cómputo (RD)</label><select id="dlType" onchange="calcDeadlinePreview()">
+            <option value="franco">Plazo Franco (Art. 1033 CPC)</option>
+            <option value="biz">Días Hábiles (L-V, sin feriados RD)</option>
+            <option value="cal">Días Calendario (prórroga si inhábil)</option>
+          </select></div>
+          <div class="fg"><label>Aumento por distancia (km, opcional)</label><input type="number" id="dlDistKm" value="0" min="0" step="10" oninput="calcDeadlinePreview()" placeholder="0 (1 día / 30 km)" /></div>
+          <div class="fg"><label>Verificado por abogado</label><select id="dlVerified"><option value="0">Pendiente de verificar</option><option value="1">Verificado ahora</option></select></div>
         </div>
         <div class="card" style="background:#f0f7ff;border-color:#bae6fd;">
           <div style="font-size:12px;color:var(--clio-muted);">Fecha de Vencimiento Estimada:</div>
           <div id="dlResult" style="font-size:20px;font-weight:800;color:var(--clio-blue);">—</div>
+          <div id="dlBreakdown" style="font-size:12px;color:var(--clio-muted);margin-top:6px;"></div>
         </div>
         <div class="fg"><label>Vincular a Expediente</label><select id="dlMatter"></select></div>
       </div>
       <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalDeadline')">Cerrar</button><button class="btn btn-primary" onclick="createDeadlineAlert()">Crear Alerta</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: INVOICE DGII (NCF / e-CF + ITBIS) -->
+  <div class="modal-backdrop" id="modalInvoice">
+    <div class="modal">
+      <div class="modal-head"><h3>Nueva Factura Fiscal (DGII · NCF / e-CF)</h3><button class="modal-close" onclick="closeModal('modalInvoice')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="fg"><label>Expediente</label><select id="invMatter" onchange="onInvMatterChange()"></select></div>
+          <div class="fg"><label>Cliente</label><select id="invClient"></select></div>
+          <div class="fg"><label>No. Factura</label><input type="text" id="invNumber" placeholder="FAC-2026-001" /></div>
+          <div class="fg"><label>Tipo de Comprobante (DGII)</label><select id="invNcfType" onchange="updateInvPreview()">
+            <option value="B01">B01 · Crédito Fiscal</option>
+            <option value="B02">B02 · Consumidor Final</option>
+            <option value="B14">B14 · Regímenes Especiales</option>
+            <option value="B15">B15 · Gubernamental</option>
+            <option value="E31">E31 · e-CF Crédito Fiscal</option>
+            <option value="E32">E32 · e-CF Consumidor Final</option>
+          </select></div>
+          <div class="fg"><label>NCF / e-CF</label><input type="text" id="invNcf" placeholder="B0100000001" /></div>
+          <div class="fg"><label>Moneda</label><select id="invCurrency" onchange="updateInvPreview()"><option value="DOP">DOP (RD$)</option><option value="USD">USD (US$)</option><option value="EUR">EUR (€)</option></select></div>
+          <div class="fg"><label>Fecha de Emisión</label><input type="date" id="invDate" /></div>
+          <div class="fg"><label>Fecha de Vencimiento</label><input type="date" id="invDue" /></div>
+        </div>
+        <div class="fg"><label>Concepto / Descripción de Servicios</label><input type="text" id="invDesc" placeholder="Honorarios profesionales..." /></div>
+        <div class="form-grid">
+          <div class="fg"><label>Subtotal (sin ITBIS)</label><input type="number" id="invSubtotal" value="0" min="0" step="0.01" oninput="updateInvPreview()" /></div>
+          <div class="fg" style="display:flex;align-items:flex-end;gap:8px;padding-bottom:8px;">
+            <input type="checkbox" id="invApplyItbis" checked onchange="updateInvPreview()" style="width:auto;" />
+            <label for="invApplyItbis" style="margin:0;cursor:pointer;">Aplicar ITBIS (18%)</label>
+          </div>
+        </div>
+        <div class="card" style="background:#f8fafc;">
+          <div id="invTotalsPreview" style="font-size:13.5px;font-weight:700;color:var(--clio-navy);">Subtotal: RD$ 0.00 · ITBIS: RD$ 0.00 · Total: RD$ 0.00</div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalInvoice')">Cancelar</button><button class="btn btn-primary" onclick="saveInvoice()">Guardar Factura</button></div>
     </div>
   </div>
 
@@ -1146,7 +1191,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
   </div>
 
   <script>
-    const APP_VERSION = 'V1.1.0';
+    const APP_VERSION = 'V1.2.0';
     const TZ = 'America/Santo_Domingo';
     function toISODate(d) {
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1232,6 +1277,41 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
           { title: 'Redacción de querella con constitución en actor civil', days: 4, wait: 'Normal' },
           { title: 'Depósito ante Procuraduría Fiscal', days: 7, wait: 'Esperando Secretaría' },
           { title: 'Solicitud de medida / Audiencia preliminar', days: 25, wait: 'Normal' }
+        ]
+      },
+      inm_transferencia: {
+        name: 'Inmobiliario — Transferencia de Título / Hipoteca',
+        steps: [
+          { title: 'Certificación de estado jurídico y revisión de cargas', days: 3, wait: 'Esperando Secretaría' },
+          { title: 'Firma de acto de venta / hipoteca y legalización notarial', days: 5, wait: 'Esperando Cliente' },
+          { title: 'Liquidación y pago de impuesto de transferencia (3% DGII)', days: 10, wait: 'Normal' },
+          { title: 'Depósito y retiro en Registro de Títulos', days: 25, wait: 'Esperando Secretaría' }
+        ]
+      },
+      civ_desalojo: {
+        name: 'Civil — Demanda en Desalojo / Cobro de Alquileres',
+        steps: [
+          { title: 'Intimación de pago y puesta en mora por alguacil', days: 2, wait: 'Esperando Alguacil' },
+          { title: 'Solicitud de resolución / audiencia de desalojo (Control de Alquileres o Juzgado de Paz)', days: 10, wait: 'Esperando Secretaría' },
+          { title: 'Notificación de sentencia y plazo de apelación', days: 15, wait: 'Esperando Alguacil' },
+          { title: 'Ejecución forzosa con fuerza pública si aplica', days: 30, wait: 'Normal' }
+        ]
+      },
+      soc_constitucion: {
+        name: 'Societario — Constitución de SRL / EIRL (RD)',
+        steps: [
+          { title: 'Verificación y registro de nombre comercial en ONAPI', days: 5, wait: 'Esperando Secretaría' },
+          { title: 'Pago de impuesto de constitución DGII (1% capital)', days: 7, wait: 'Esperando Cliente' },
+          { title: 'Depósito en Cámara de Comercio y Registro Mercantil', days: 12, wait: 'Esperando Secretaría' },
+          { title: 'Inscripción de RNC en DGII y alta en TSS si aplica', days: 18, wait: 'Esperando Secretaría' }
+        ]
+      },
+      pen_medida: {
+        name: 'Penal — Medida de Coerción / Revisión',
+        steps: [
+          { title: 'Recopilación de presupuestos de arraigo (trabajo, domicilio, familia)', days: 1, wait: 'Esperando Cliente' },
+          { title: 'Audiencia de conocimiento de medida de coerción', days: 2, wait: 'Normal' },
+          { title: 'Seguimiento de plazo de revisión obligatoria (3 meses)', days: 90, wait: 'Normal' }
         ]
       },
       corp_const: {
@@ -2435,14 +2515,28 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     // CONTACTS (CON SMARTMUTATE + ENLACES DIRECTOS)
     function checkConflict(q) {
       const v = q.trim().toLowerCase();
+      const digits = v.replace(/\D/g, '');
       if (!v) { $('conflictResult').innerHTML = ''; return; }
-      const hits = S.contacts.filter(c => {
+      const msgs = [];
+      const cHits = (S.contacts || []).filter(c => {
         const cm = getContactMeta(c);
-        return (getContactName(c) + ' ' + cm.doc_id).toLowerCase().includes(v);
+        const docNorm = String(cm.doc_id || c.id_num || '').replace(/\D/g, '');
+        return (getContactName(c) + ' ' + (cm.doc_id || '')).toLowerCase().includes(v) || (digits.length >= 6 && docNorm.includes(digits));
       });
-      $('conflictResult').innerHTML = hits.length
-        ? `<span class="badge b-amber">⚠️ ${hits.length} coincidencia(s): ${hits.map(h => esc(getContactName(h))).join(', ')}</span>`
-        : '<span class="badge b-green">✅ Sin conflictos</span>';
+      const lHits = (S.leads || []).filter(l => (getLeadName(l) + ' ' + (l.notes || '')).toLowerCase().includes(v));
+      const mHits = (S.matters || []).filter(m => {
+        const opp = (S.contacts || []).find(c => c.id === m.opposing_id);
+        return (getMatterCode(m) + ' ' + getMatterTitle(m) + ' ' + (opp ? getContactName(opp) : '')).toLowerCase().includes(v);
+      });
+      if (cHits.length) msgs.push(`${cHits.length} contacto(s): ${cHits.slice(0, 4).map(h => esc(getContactName(h))).join(', ')}`);
+      if (lHits.length) msgs.push(`${lHits.length} prospecto(s): ${lHits.slice(0, 3).map(h => esc(getLeadName(h))).join(', ')}`);
+      if (mHits.length) msgs.push(`${mHits.length} expediente(s): ${mHits.slice(0, 3).map(h => esc(getMatterCode(h))).join(', ')}`);
+      let docBadge = '';
+      if (digits.length === 11) docBadge = validCedula(digits) ? ' <span class="badge b-green">Cédula válida</span>' : ' <span class="badge b-red">Cédula inválida</span>';
+      else if (digits.length === 9) docBadge = validRNC(digits) ? ' <span class="badge b-green">RNC válido</span>' : ' <span class="badge b-red">RNC inválido</span>';
+      $('conflictResult').innerHTML = (msgs.length
+        ? `<span class="badge b-amber">⚠️ ${msgs.join(' · ')}</span>`
+        : '<span class="badge b-green">✅ Sin conflictos</span>') + docBadge;
     }
     function viewClientMatters(cid) {
       const c = S.contacts.find(x => x.id === cid);
@@ -3042,21 +3136,85 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
       $('dlMatter').innerHTML='<option value="">General</option>'+S.matters.map(m=>`<option value="${m.id}" ${m.id===matterId?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
       $('dlStart').value=todayISO(); calcDeadlinePreview(); openModal('modalDeadline');
     }
+    const RD_HOLIDAYS_FALLBACK = {
+      '2025-01-01':'Año Nuevo','2025-01-06':'Reyes','2025-01-21':'Altagracia','2025-01-26':'Duarte','2025-02-27':'Independencia','2025-04-18':'Viernes Santo','2025-05-05':'Día del Trabajo','2025-06-19':'Corpus Christi','2025-08-16':'Restauración','2025-09-24':'Las Mercedes','2025-11-10':'Constitución','2025-12-25':'Navidad',
+      '2026-01-01':'Año Nuevo','2026-01-05':'Reyes','2026-01-21':'Altagracia','2026-01-26':'Duarte','2026-02-27':'Independencia','2026-04-03':'Viernes Santo','2026-05-04':'Día del Trabajo','2026-06-04':'Corpus Christi','2026-08-16':'Restauración','2026-09-24':'Las Mercedes','2026-11-09':'Constitución','2026-12-25':'Navidad',
+      '2027-01-01':'Año Nuevo','2027-01-06':'Reyes','2027-01-21':'Altagracia','2027-01-25':'Duarte','2027-02-27':'Independencia','2027-03-26':'Viernes Santo','2027-05-03':'Día del Trabajo','2027-05-27':'Corpus Christi','2027-08-16':'Restauración','2027-09-24':'Las Mercedes','2027-11-08':'Constitución','2027-12-25':'Navidad'
+    };
+    function getHolidayMap() {
+      const map = { ...RD_HOLIDAYS_FALLBACK };
+      (S.holidays || []).forEach(h => { if (h.day) map[h.day] = h.name || 'Feriado RD'; });
+      return map;
+    }
+    function isNonWorkingRD(iso, hMap) {
+      const d = new Date(iso + 'T00:00:00');
+      return d.getDay() === 0 || d.getDay() === 6 || !!hMap[iso];
+    }
     function calcDeadlinePreview() {
-      const p=DEADLINE_PRESETS.find(x=>x.id===$('dlPreset').value);
-      let days=p.id==='custom'?Number($('dlDays').value||0):p.days, type=p.id==='custom'?$('dlType').value:p.type;
-      let d=new Date(($('dlStart').value||todayISO())+'T00:00:00');
-      if (type==='cal') d.setDate(d.getDate()+days);
-      else { let a=0; while(a<days){ d.setDate(d.getDate()+1); if(d.getDay()!==0&&d.getDay()!==6) a++; } }
-      $('dlResult').textContent = d.toISOString().slice(0,10);
+      const p = DEADLINE_PRESETS.find(x => x.id === $('dlPreset').value) || { id: 'custom', name: 'Personalizado', days: 15, type: 'franco' };
+      const baseDays = p.id === 'custom' ? Number($('dlDays').value || 0) : p.days;
+      const distKm = Number($('dlDistKm')?.value || 0);
+      const distExtra = distKm > 0 ? Math.ceil(distKm / 30) : 0;
+      const totalDays = Math.max(0, baseDays + distExtra);
+      const mode = $('dlType').value || (p.id === 'custom' ? 'franco' : p.type);
+      const hMap = getHolidayMap();
+      const startIso = $('dlStart').value || todayISO();
+      let d = new Date(startIso + 'T00:00:00');
+      const skipped = [];
+      let rolled = false;
+      if (mode === 'biz') {
+        let added = 0;
+        while (added < totalDays) {
+          d.setDate(d.getDate() + 1);
+          const iso = toISODate(d);
+          if (hMap[iso]) { skipped.push(`${iso} (${hMap[iso]})`); continue; }
+          if (d.getDay() === 0 || d.getDay() === 6) continue;
+          added++;
+        }
+      } else {
+        // 'franco' suma +1 día (no cuenta ni a quo ni ad quem, Art. 1033 CPC)
+        d.setDate(d.getDate() + totalDays + (mode === 'franco' ? 1 : 0));
+        while (isNonWorkingRD(toISODate(d), hMap)) {
+          const iso = toISODate(d);
+          if (hMap[iso]) skipped.push(`${iso} (${hMap[iso]})`);
+          d.setDate(d.getDate() + 1);
+          rolled = true;
+        }
+      }
+      const resIso = toISODate(d);
+      $('dlResult').textContent = resIso;
+      if ($('dlBreakdown')) {
+        const parts = [`${baseDays}d base`];
+        if (distExtra) parts.push(`+${distExtra}d distancia (${distKm} km)`);
+        if (mode === 'franco') parts.push('franco (+1d ad quem)');
+        if (rolled) parts.push('prorrogado al siguiente día hábil');
+        if (skipped.length) parts.push(`feriados RD: ${skipped.slice(0, 3).join(', ')}`);
+        $('dlBreakdown').textContent = parts.join(' · ');
+      }
     }
     async function createDeadlineAlert() {
-      const due=$('dlResult').textContent, p=DEADLINE_PRESETS.find(x=>x.id===$('dlPreset').value), mid=$('dlMatter').value||null;
-      const dlTit = 'VENCIMIENTO: '+p.name;
+      const due = $('dlResult').textContent;
+      if (!due || due === '—') return;
+      const p = DEADLINE_PRESETS.find(x => x.id === $('dlPreset').value) || { name: 'Plazo procesal' };
+      const mid = $('dlMatter').value || null;
+      const verified = $('dlVerified')?.value === '1';
+      const dlTit = 'VENCIMIENTO: ' + p.name;
       const { data } = await smartMutate('tasks', 'insert', buildTaskPayload(dlTit, mid, due, 'Alta', 'Pendiente'));
       if (data) setLocalMap('cl_task_meta_v1', data.id, { due_date: due });
-      await smartMutate('events', 'insert', { firm_id:S.profile?.firm_id||null, matter_id:mid, title:'Plazo: '+p.name, description:'Plazo: '+p.name, start_time:due+'T09:00:00' });
-      closeModal('modalDeadline'); toast('Alerta creada'); await loadAllData();
+      await smartMutate('events', 'insert', { firm_id: S.profile?.firm_id || null, matter_id: mid, title: 'Plazo: ' + p.name, date: due, time: '09:00:00', type: 'plazo', done: false });
+      try {
+        await sb.from('deadlines').insert({
+          firm_id: S.profile?.firm_id || null,
+          matter_id: mid,
+          title: p.name,
+          due_date: due,
+          status: 'pendiente',
+          computed_by: S.user?.id || null,
+          verified_at: verified ? new Date().toISOString() : null,
+          verified_by: verified ? (S.user?.id || null) : null
+        });
+      } catch (e) { console.warn('deadlines insert warning:', e); }
+      closeModal('modalDeadline'); toast(verified ? 'Plazo verificado y alerta creada' : 'Alerta creada (pendiente de verificar)'); await loadAllData();
     }
 
     // EVENTS
@@ -3125,12 +3283,79 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
             return `<tr><td>${m ? esc(getMatterCode(m)) : 'General'}</td><td>${esc(e.description||'')}</td><td><strong>${fmtRD(e.amount||0)}</strong></td><td><button class="btn btn-xs btn-outline" style="color:var(--clio-red);" onclick="deleteBillingItem('expenses','${e.id}')">×</button></td></tr>`;
           }).join('') || '<tr><td colspan="4" style="color:var(--clio-muted);">Sin gastos registrados.</td></tr>'}</tbody></table>`;
       } else if (currentBillingTab === 'facturas') {
-        wrap.innerHTML = `<table><thead><tr><th>No. Factura</th><th>Estado</th><th>Total</th></tr></thead>
-          <tbody>${S.invoices.map(i => `<tr><td>${esc(i.invoice_number||i.id)}</td><td>${esc(i.status||'Pendiente')}</td><td><strong>${fmtRD(i.total||0)}</strong></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--clio-muted);">Sin facturas.</td></tr>'}</tbody></table>`;
+        wrap.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn btn-primary btn-sm" onclick="openInvoiceModal()">+ Nueva Factura DGII</button></div>
+          <table><thead><tr><th>No. Factura</th><th>NCF / e-CF</th><th>Cliente</th><th>Subtotal</th><th>ITBIS</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody>${S.invoices.map(i => {
+            const c = S.contacts.find(x => x.id === i.client_id);
+            const cur = i.currency || 'DOP';
+            const ncfTxt = i.ecf_ncf || i.ncf || '—';
+            const st = i.status || 'emitida';
+            const badge = st === 'pagada' ? 'b-green' : (st === 'vencida' ? 'b-red' : 'b-amber');
+            return `<tr><td><strong>${esc(i.number || i.invoice_number || String(i.id).slice(0,8))}</strong></td><td>${esc(ncfTxt)}</td><td>${esc(c ? getContactName(c) : '—')}</td><td>${fmtMoney(i.subtotal || 0, cur)}</td><td>${fmtMoney(i.itbis || 0, cur)}</td><td><strong>${fmtMoney(i.total || 0, cur)}</strong></td><td><span class="badge ${badge}">${esc(st)}</span></td></tr>`;
+          }).join('') || '<tr><td colspan="7" style="color:var(--clio-muted);">Sin facturas fiscales registradas.</td></tr>'}</tbody></table>`;
       } else {
         wrap.innerHTML = `<table><thead><tr><th>Cuenta / Fondo</th><th>Balance</th></tr></thead>
           <tbody>${S.funds.map(f => `<tr><td>${esc(f.name||'Fondo')}</td><td><strong>${fmtRD(f.balance||0)}</strong></td></tr>`).join('') || '<tr><td colspan="2" style="color:var(--clio-muted);">Sin fondos en fideicomiso.</td></tr>'}</tbody></table>`;
       }
+    }
+    function openInvoiceModal(mid = null) {
+      $('invMatter').innerHTML = '<option value="">General</option>' + S.matters.map(m => `<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</option>`).join('');
+      $('invClient').innerHTML = '<option value="">— Seleccionar —</option>' + S.contacts.map(c => `<option value="${c.id}">${esc(getContactName(c))}</option>`).join('');
+      const nextNum = String((S.invoices || []).length + 1).padStart(3, '0');
+      $('invNumber').value = `FAC-${new Date().getFullYear()}-${nextNum}`;
+      $('invDate').value = todayISO();
+      const due = new Date(); due.setDate(due.getDate() + 30);
+      $('invDue').value = toISODate(due);
+      $('invNcf').value = `${$('invNcfType').value}00000${nextNum}`;
+      $('invDesc').value = 'Honorarios profesionales';
+      $('invSubtotal').value = '';
+      $('invApplyItbis').checked = true;
+      if (mid) onInvMatterChange();
+      updateInvPreview();
+      openModal('modalInvoice');
+    }
+    function onInvMatterChange() {
+      const m = S.matters.find(x => x.id === $('invMatter').value);
+      if (m?.client_id) $('invClient').value = m.client_id;
+    }
+    function updateInvPreview() {
+      const sub = Math.max(0, Number($('invSubtotal').value || 0));
+      const itbis = $('invApplyItbis').checked ? sub * 0.18 : 0;
+      const tot = sub + itbis;
+      const cur = $('invCurrency').value || 'DOP';
+      $('invTotalsPreview').textContent = `Subtotal: ${fmtMoney(sub, cur)} · ITBIS (18%): ${fmtMoney(itbis, cur)} · Total: ${fmtMoney(tot, cur)}`;
+      const t = $('invNcfType').value;
+      const curNcf = $('invNcf').value.trim();
+      if (/^[BE]\d{2}/.test(curNcf)) $('invNcf').value = t + curNcf.slice(3);
+    }
+    async function saveInvoice() {
+      const sub = Math.max(0, Number($('invSubtotal').value || 0));
+      if (sub <= 0) { toast('Indica un subtotal mayor que 0'); return; }
+      const apply = $('invApplyItbis').checked;
+      const itbis = apply ? +(sub * 0.18).toFixed(2) : 0;
+      const total = +(sub + itbis).toFixed(2);
+      const ncf = $('invNcf').value.trim() || null;
+      const isEcf = ncf && ncf.toUpperCase().startsWith('E');
+      const payload = {
+        firm_id: S.profile?.firm_id || null,
+        matter_id: $('invMatter').value || null,
+        client_id: $('invClient').value || null,
+        number: $('invNumber').value.trim(),
+        date: $('invDate').value || todayISO(),
+        due_date: $('invDue').value || null,
+        ncf: isEcf ? null : ncf,
+        ecf_ncf: isEcf ? ncf : null,
+        ecf_status: isEcf ? 'pendiente' : null,
+        currency: $('invCurrency').value || 'DOP',
+        itbis_rate: apply ? 18 : 0,
+        subtotal: sub,
+        itbis,
+        total,
+        status: 'emitida',
+        lines: [{ description: $('invDesc').value.trim() || 'Honorarios profesionales', qty: 1, unit_price: sub, total: sub }]
+      };
+      const { error } = await mutate('invoices', 'insert', payload);
+      if (!error) { closeModal('modalInvoice'); toast('Factura fiscal guardada'); await loadAllData(); }
     }
     async function deleteBillingItem(tbl, id) {
       if (!confirm('¿Eliminar registro?')) return;
@@ -3208,7 +3433,7 @@ grant execute on function public.get_team_users() to authenticated;</textarea>
     }
     function generateDocTemplate() {
       const m=S.matters.find(x=>x.id===$('tplMatter').value), c=S.contacts.find(x=>x.id===m?.client_id), cm=c?getContactMeta(c):{}, tpl=DOC_TEMPLATES[$('tplType').value];
-      const html=`<html><meta charset="utf-8"><body><h2>${tpl}</h2><p><strong>Expediente:</strong> ${getMatterCode(m)} - ${m?.title||''}</p><p><strong>Cliente:</strong> ${c?getContactName(c):''} (${cm.doc_id||'—'})</p><p><strong>Fecha:</strong> ${todayISO()}</p></body></html>`;
+      const html=`<html><head><meta charset="utf-8"><style>body{font-family:Aptos,Calibri,sans-serif;font-size:12pt;line-height:1.0;color:#000000;margin:1in;}p,h1,h2{font-family:Aptos,Calibri,sans-serif;font-size:12pt;line-height:1.0;color:#000000;margin:0pt 0pt 0pt 0pt;padding:0pt;}h1{font-weight:bold;text-align:center;text-transform:uppercase;}</style></head><body><h1>${esc(tpl)}</h1><p>&nbsp;</p><p><b>EXPEDIENTE:</b> ${esc(getMatterCode(m))} - ${esc(getMatterTitle(m))}</p><p><b>CLIENTE:</b> ${esc(c?getContactName(c):'—')} (${esc(cm.doc_id||c?.id_num||'—')})</p><p><b>TRIBUNAL / INSTANCIA:</b> ${esc(m?.court||'—')}</p><p><b>FECHA:</b> ${todayISO()}</p><p>&nbsp;</p><p><b>POR CUANTO:</b> [Exponer los hechos y antecedentes relevantes del caso].</p><p>&nbsp;</p><p><b>CONSIDERANDO:</b> [Indicar la base legal y fundamentos jurídicos aplicables].</p><p>&nbsp;</p><p><b>POR TALES MOTIVOS:</b> Se solicita muy respetuosamente...</p><p>&nbsp;</p><p>En la ciudad de Santo Domingo, República Dominicana, a los días ${todayISO()}.</p><p>&nbsp;</p><p>________________________________________</p><p>Abogado/a Representante · Castillo Law Firm</p></body></html>`;
       const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'application/msword'}));
       a.download=`${tpl.replace(/\s+/g,'_')}_${getMatterCode(m)}.doc`; a.click(); closeModal('modalTemplate');
     }
